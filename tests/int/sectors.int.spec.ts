@@ -114,7 +114,14 @@ describe('the reused block fields', () => {
     const fields = flat(tab('Comparison').fields)
     expect(fields.map((f: any) => f.name)).toEqual(['columns', 'rows', 'footnote'])
     expect(fields[0]).toMatchObject({ minRows: 2, maxRows: 4, validate: validateColumns, required: false })
-    expect(fields[1]).toMatchObject({ minRows: 2, maxRows: 10, validate: validateRows, required: false })
+    expect(fields[1]).toMatchObject({ minRows: 2, maxRows: 24, validate: validateRows, required: false })
+    // The cell images come with the rows, on the row name and in each cell,
+    // so an industry can carry screens in its comparison as a page can.
+    // Payload adds its own row id when the config loads, so it is left out.
+    const own = (list: any[]) => list.map((f: any) => f.name).filter((n: string) => n !== 'id')
+    const rowFields = (fields[1] as any).fields
+    expect(own(rowFields)).toEqual(['label', 'labelImages', 'cells'])
+    expect(own(named(rowFields, 'cells').fields)).toEqual(['text', 'images'])
   })
 })
 

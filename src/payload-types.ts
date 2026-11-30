@@ -3461,11 +3461,37 @@ export interface Sector {
     | {
         label: string;
         /**
+         * Up to three screens for this cell. They appear under the cell text and open a gallery of every image in the table. Use PNG, JPEG or WebP at least 1200px wide.
+         */
+        labelImages?:
+          | {
+              media: string | Media;
+              /**
+               * Only needed when the image's own alt text would read badly as a caption. Left empty, the gallery uses the alt text, then the row and column names.
+               */
+              caption?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
          * One cell per column, in the same order as the columns.
          */
         cells?:
           | {
               text?: string | null;
+              /**
+               * Up to three screens for this cell. They appear under the cell text and open a gallery of every image in the table. Use PNG, JPEG or WebP at least 1200px wide.
+               */
+              images?:
+                | {
+                    media: string | Media;
+                    /**
+                     * Only needed when the image's own alt text would read badly as a caption. Left empty, the gallery uses the alt text, then the row and column names.
+                     */
+                    caption?: string | null;
+                    id?: string | null;
+                  }[]
+                | null;
               id?: string | null;
             }[]
           | null;
@@ -7702,11 +7728,37 @@ export interface ComparisonTableBlock {
   rows: {
     label: string;
     /**
+     * Up to three screens for this cell. They appear under the cell text and open a gallery of every image in the table. Use PNG, JPEG or WebP at least 1200px wide.
+     */
+    labelImages?:
+      | {
+          media: string | Media;
+          /**
+           * Only needed when the image's own alt text would read badly as a caption. Left empty, the gallery uses the alt text, then the row and column names.
+           */
+          caption?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
      * One cell per column, in the same order as the columns.
      */
     cells?:
       | {
           text?: string | null;
+          /**
+           * Up to three screens for this cell. They appear under the cell text and open a gallery of every image in the table. Use PNG, JPEG or WebP at least 1200px wide.
+           */
+          images?:
+            | {
+                media: string | Media;
+                /**
+                 * Only needed when the image's own alt text would read badly as a caption. Left empty, the gallery uses the alt text, then the row and column names.
+                 */
+                caption?: string | null;
+                id?: string | null;
+              }[]
+            | null;
           id?: string | null;
         }[]
       | null;
@@ -10505,11 +10557,37 @@ export interface IndustryTopic {
       | {
           label: string;
           /**
+           * Up to three screens for this cell. They appear under the cell text and open a gallery of every image in the table. Use PNG, JPEG or WebP at least 1200px wide.
+           */
+          labelImages?:
+            | {
+                media: string | Media;
+                /**
+                 * Only needed when the image's own alt text would read badly as a caption. Left empty, the gallery uses the alt text, then the row and column names.
+                 */
+                caption?: string | null;
+                id?: string | null;
+              }[]
+            | null;
+          /**
            * One cell per column, in the same order as the columns.
            */
           cells?:
             | {
                 text?: string | null;
+                /**
+                 * Up to three screens for this cell. They appear under the cell text and open a gallery of every image in the table. Use PNG, JPEG or WebP at least 1200px wide.
+                 */
+                images?:
+                  | {
+                      media: string | Media;
+                      /**
+                       * Only needed when the image's own alt text would read badly as a caption. Left empty, the gallery uses the alt text, then the row and column names.
+                       */
+                      caption?: string | null;
+                      id?: string | null;
+                    }[]
+                  | null;
                 id?: string | null;
               }[]
             | null;
@@ -13702,10 +13780,24 @@ export interface ComparisonTableBlockSelect<T extends boolean = true> {
     | T
     | {
         label?: T;
+        labelImages?:
+          | T
+          | {
+              media?: T;
+              caption?: T;
+              id?: T;
+            };
         cells?:
           | T
           | {
               text?: T;
+              images?:
+                | T
+                | {
+                    media?: T;
+                    caption?: T;
+                    id?: T;
+                  };
               id?: T;
             };
         id?: T;
@@ -15073,10 +15165,24 @@ export interface SectorsSelect<T extends boolean = true> {
     | T
     | {
         label?: T;
+        labelImages?:
+          | T
+          | {
+              media?: T;
+              caption?: T;
+              id?: T;
+            };
         cells?:
           | T
           | {
               text?: T;
+              images?:
+                | T
+                | {
+                    media?: T;
+                    caption?: T;
+                    id?: T;
+                  };
               id?: T;
             };
         id?: T;
@@ -15534,10 +15640,24 @@ export interface IndustryTopicsSelect<T extends boolean = true> {
           | T
           | {
               label?: T;
+              labelImages?:
+                | T
+                | {
+                    media?: T;
+                    caption?: T;
+                    id?: T;
+                  };
               cells?:
                 | T
                 | {
                     text?: T;
+                    images?:
+                      | T
+                      | {
+                          media?: T;
+                          caption?: T;
+                          id?: T;
+                        };
                     id?: T;
                   };
               id?: T;
