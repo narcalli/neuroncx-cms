@@ -1,6 +1,7 @@
 import type { ArrayFieldValidation, Block, Field } from 'payload'
 import { array } from 'payload/shared'
 
+import { cellImages, validateCellImages } from '@/fields/cellImages'
 import { optionalCta } from '@/fields/optionalCta'
 
 type Column = { label?: string | null; highlight?: boolean | null }
@@ -33,23 +34,31 @@ export const validateColumns: ArrayFieldValidation = (value, options) => {
   return true
 }
 
-/** Each row has exactly one cell per column. The message names the row. */
-export const validateRows: ArrayFieldValidation = (value, options) => {
+/**
+ * Each row has exactly one cell per column. The message names the row.
+ *
+ * Then the image rules, which live here because every image on the table
+ * hangs off a row: on the row name cell or on one of its cells. They read
+ * the media documents, so this validator is async.
+ */
+export const validateRows: ArrayFieldValidation = async (value, options) => {
   const base = array(value, options)
   if (base !== true) return base
   const { siblingData } = options
   const data = siblingData as { columns?: unknown; rows?: unknown } | undefined
   const rows = rowsOf<Row>(value, data?.rows)
+  if (!rows) return true
   const columns = Array.isArray(data?.columns) ? data.columns.length : null
-  if (!rows || columns === null) return true
-  for (const [i, row] of rows.entries()) {
-    const cells = Array.isArray(row?.cells) ? row.cells.length : 0
-    if (cells !== columns) {
-      const name = row?.label?.trim() ? ` (${row.label.trim()})` : ''
-      return `Row ${i + 1}${name} has ${cells} ${cells === 1 ? 'cell' : 'cells'}, but the table has ${columns} columns. Give each row one cell per column, in column order.`
+  if (columns !== null) {
+    for (const [i, row] of rows.entries()) {
+      const cells = Array.isArray(row?.cells) ? row.cells.length : 0
+      if (cells !== columns) {
+        const name = row?.label?.trim() ? ` (${row.label.trim()})` : ''
+        return `Row ${i + 1}${name} has ${cells} ${cells === 1 ? 'cell' : 'cells'}, but the table has ${columns} columns. Give each row one cell per column, in column order.`
+      }
     }
   }
-  return true
+  return await validateCellImages(rows, options.req)
 }
 
 /**
@@ -147,6 +156,7 @@ export const ComparisonTable: Block = {
       },
       fields: [
         { name: 'label', type: 'text', label: 'Row label', required: true, maxLength: 60 },
+        cellImages('labelImages', 'Images on the row name'),
         {
           name: 'cells',
           type: 'array',
@@ -154,7 +164,10 @@ export const ComparisonTable: Block = {
           labels: { singular: 'Cell', plural: 'Cells' },
           maxRows: 4,
           admin: { description: 'One cell per column, in the same order as the columns.' },
-          fields: [{ name: 'text', type: 'text', label: 'Cell', maxLength: 140 }],
+          fields: [
+            { name: 'text', type: 'text', label: 'Cell', maxLength: 140 },
+            cellImages('images', 'Images in this cell'),
+          ],
         },
       ],
     },
