@@ -1,6 +1,6 @@
 # NeuronCx CMS: page block reference
 
-Generated 2026-11-27 from the block configs by `neuroncx-cms/scripts/block-reference.ts`. Re-run it after any field change rather than editing this file by hand.
+Generated 2026-12-08 from the block configs by `neuroncx-cms/scripts/block-reference.ts`. Re-run it after any field change rather than editing this file by hand.
 
 Read this with `ncx-content-notes.md`, which holds the writing rules and the publishing workflow. This file says what each block is for and exactly what it accepts.
 
@@ -14,7 +14,7 @@ Read this with `ncx-content-notes.md`, which holds the writing rules and the pub
 
 ## Rules for the whole page
 
-- **One H1.** These blocks render the page's main heading: `conversationHero`, `statHero`, `heroFullBackground`, `heroRightPlacement`, `heroWorkforceGrid`, `agenticHero`, `heroCustom`, `heroHarness`, `heroStack`, `integrationsLanding`. Use exactly one of them, as the first block, and set the page hero to `none`.
+- **One H1.** These blocks render the page's main heading: `conversationHero`, `statHero`, `heroFullBackground`, `heroRightPlacement`, `heroWorkforceGrid`, `agenticHero`, `heroCustom`, `heroHarness`, `heroStack`, `integrationsLanding`, `companyRecordHero`. Use exactly one of them, as the first block, and set the page hero to `none`.
 - **One highlight.** `background: navy` ("Highlight (navy)") marks the single section the page most wants read. Only one block per page may use it; a second one stops the page saving. There is no crimson background.
 - **Appearance fields.** Most blocks accept the optional set below. Leave every one at its default unless asked; the blocks are designed to look right as they are.
 
@@ -114,6 +114,32 @@ Used on: no production page yet
 - `mediaAlt` (text) "What the picture shows (optional)": max 200 characters. Leave empty when the picture is purely illustrative. Fill this in when it carries meaning a screen reader user needs to know.
 - `videoPoster` (upload from `media`) "Video poster image": images only. Only used when the media above is a video. Shown while the video loads and when motion is off.
 - `animation` (select) "Motion": one of: `on` (On), `off` (Off); default `on`. The headline words fade in and the image slowly breathes. Always off for a visitor whose device asks for reduced motion.
+
+### Company hero (record)
+
+blockType: `companyRecordHero` · appearance: **minimal** · renders the page H1
+
+Hero (record): an about or company page hero that pairs a claim with one photo and a row of plain facts about the company, such as entity name, founding year and headquarters.
+
+Used on: no production page yet
+
+- `eyebrow` (text) "Small label above the heading": max 60 characters
+- `heading` (text, **required**): max 120 characters. The main claim. Wrap the part you want in crimson in the accent field instead of here.
+- `headingAccent` (text) "Heading accent": max 80 characters. Runs on from the heading in crimson. Leave empty for a single colour heading.
+- `lede` (textarea): max 320 characters
+- `buttons` (list): up to 2 items
+  - `label` (text, **required**): max 28 characters
+  - `url` (text, **required**) "Address": max 300 characters. A page on this site such as /contact, a section on this page such as #approach, or an address starting https://.
+  - `style` (select, **required**): one of: `primary` (Solid crimson), `secondary` (Outlined); default `primary`
+- `image` (upload from `media`, **required**) "Photo"
+- `imageAlt` (text, **required**) "What the photo shows": max 160 characters
+- `badge` (group) "Floating badge": The small white card that sits over the photo. Leave the title empty to hide it.
+  - `title` (text): max 40 characters
+  - `line` (text): max 60 characters
+- `facts` (list): 2 to 4 items
+  - `label` (text, **required**): max 30 characters
+  - `value` (text, **required**): max 60 characters
+- `motion` (select) "Animation": one of: `follow` (Follow the page), `on` (On), `reduced` (Reduced (a simple fade)), `off` (Off (no animation)); default `follow`. Reduced keeps a simple fade. Off shows the block with no animation.
 
 ### Hero (custom CSS)
 
@@ -307,7 +333,7 @@ blockType: `agenticFlowDemo` · appearance: **full**
 
 An interactive trigger -> route -> resolve walkthrough. Editors define a handful of events; the page lets a visitor pick one and watch it travel through the three stages. In Agent features mode it explains the bot swarm agents instead: a visitor picks a family, then an agent, and sees what it does, its features and what it saves. Nothing about the agents is typed here; the website reads them from the agents themselves (microApps). It also had up to three static step cards below the demo; the field was removed on 24 Oct 2026. A page saved before then keeps its cards in the database, unused, until it is next saved.
 
-Used on: `/episodic-engagements`, `/harness-for-agentic-workflows`, `/home`
+Used on: `/episodic-engagements`, `/call-quality-assurance`, `/harness-for-agentic-workflows`, `/home`
 
 - `heading` (text, **required**): max 140 characters
 - `intro` (textarea): max 600 characters
@@ -378,7 +404,7 @@ blockType: `agenticStats` · appearance: **full**
 
 A row of headline numbers. Any number can be a count-up (animates from 0 to its value on view). Tick "Pending" for a figure not yet confirmed: it is left out for visitors (src/content/pending.ts), so a band whose figures are all pending does not appear, and draft preview shows it with a "figure to confirm" tag.
 
-Used on: `/call-quality-assurance`, `/harness-for-agentic-workflows`
+Used on: no production page yet
 
 - `eyebrow` (text): max 80 characters
 - `heading` (text): max 140 characters
@@ -469,7 +495,7 @@ blockType: `agenticClosing` · appearance: **full**
 
 Closing call to action on a soft animated gradient, with a button that gently follows the cursor when it is near.
 
-Used on: `/harness-for-agentic-workflows`
+Used on: no production page yet
 
 - `heading` (text, **required**): max 120 characters
 - `ctaLabel` (text, **required**) "Button text": max 40 characters
@@ -481,7 +507,7 @@ Used on: `/harness-for-agentic-workflows`
 
 blockType: `partnerStrip` · appearance: **full**
 
-Used on: `/call-quality-assurance`
+Used on: no production page yet
 
 - `intro` (text) "Opening line": max 160 characters. For example: Powering conversational commerce across industries.
 - `populateBy` (select) "Show": one of: `all` (All live integrations), `filter` (Filter by category or product), `selection` (Hand-picked), `manual` (Manual list, old style); default `manual`
@@ -637,13 +663,142 @@ Used on: `/episodic-engagements`, `/corrective-semantic-knowledge-base-for-ai-ag
     - `url` (text) "Link address": max 300 characters
     - `newTab` (checkbox) "Open in new tab": default `false`
 
+### Company pillar cards
+
+blockType: `companyPillarCards` · appearance: **full**
+
+Pillar cards: the parts of the platform as image cards, numbered in reading order. Image led and numbered, which is what separates it from productSuite2 and bentoGrid.
+
+Used on: no production page yet
+
+- `eyebrow` (text) "Small label above the heading": max 60 characters
+- `heading` (text, **required**): max 140 characters
+- `lede` (textarea): max 320 characters
+- `cards` (list, **required**): 2 to 4 items
+  - `title` (text, **required**): max 50 characters
+  - `text` (textarea, **required**): max 220 characters
+  - `image` (upload from `media`, **required**) "Photo"
+  - `imageAlt` (text, **required**) "What the photo shows": max 160 characters
+- `showNumbers` (checkbox) "Show numbers": default `true`. Shows 01, 02 and so on over each photo, numbered in the order the cards are listed.
+- `motion` (select) "Animation": one of: `follow` (Follow the page), `on` (On), `reduced` (Reduced (a simple fade)), `off` (Off (no animation)); default `follow`. Reduced keeps a simple fade. Off shows the block with no animation.
+
+### Company approach rows
+
+blockType: `companyApproachRows` · appearance: **full**
+
+Approach rows: a few decisions or principles, one per row, each with a photo, taking turns on the left and right.
+
+Used on: no production page yet
+
+- `eyebrow` (text) "Small label above the heading": max 60 characters
+- `heading` (text, **required**): max 140 characters
+- `rows` (list, **required**): 2 to 5 items
+  - `index` (text, **required**): max 40 characters. The short label above the title, such as 01 or 01 Grounded. The separator dot is added for you if you write both parts.
+  - `title` (text, **required**): max 80 characters
+  - `text` (textarea, **required**): max 320 characters
+  - `image` (upload from `media`, **required**) "Photo"
+  - `imageAlt` (text, **required**) "What the photo shows": max 160 characters
+- `motion` (select) "Animation": one of: `follow` (Follow the page), `on` (On), `reduced` (Reduced (a simple fade)), `off` (Off (no animation)); default `follow`. Reduced keeps a simple fade. Off shows the block with no animation.
+
+### Company industry banner
+
+blockType: `companyIndustryBanner` · appearance: **full**
+
+Industry banner: one wide photo with a dark wash over it, a line of copy and the industries served as chips.
+
+Used on: no production page yet
+
+- `eyebrow` (text) "Small label above the heading": max 60 characters
+- `heading` (text, **required**): max 140 characters
+- `lede` (textarea): max 320 characters
+- `image` (upload from `media`, **required**) "Banner photo"
+- `imageAlt` (text, **required**) "What the photo shows": max 160 characters
+- `bannerHeading` (text) "Heading on the photo": max 90 characters. Sits on the photo, above the chips. Leave empty for chips alone.
+- `chips` (list, **required**) "Industries": 2 to 8 items
+  - `label` (text, **required**): max 40 characters
+- `motion` (select) "Animation": one of: `follow` (Follow the page), `on` (On), `reduced` (Reduced (a simple fade)), `off` (Off (no animation)); default `follow`. Reduced keeps a simple fade. Off shows the block with no animation.
+
+### Company case cards
+
+blockType: `companyCaseCards` · appearance: **full**
+
+Case cards (typed): a few deployments written straight into the page, each as a photo card with the challenge and the outcome. caseStudyGrid reads the caseStudies collection instead, and is the better choice once the stories are in there.
+
+Used on: no production page yet
+
+- `eyebrow` (text) "Small label above the heading": max 60 characters
+- `heading` (text, **required**): max 140 characters
+- `cards` (list, **required**): 2 to 3 items
+  - `tag` (text, **required**) "Sector": max 30 characters. The sector label over the title, such as Diagnostics.
+  - `title` (text, **required**): max 90 characters
+  - `challenge` (textarea, **required**): max 260 characters
+  - `outcome` (textarea, **required**): max 260 characters
+  - `image` (upload from `media`, **required**) "Photo"
+  - `imageAlt` (text, **required**) "What the photo shows": max 160 characters
+  - `link` (group): Leave the address empty to hide the link on this card.
+    - `label` (text): max 30 characters; default `Read the case study`
+    - `url` (text) "Address": max 300 characters. A page on this site such as /case-studies/one, or an address starting https://.
+- `challengeLabel` (text) "Challenge label": max 20 characters; default `Challenge`
+- `outcomeLabel` (text) "Outcome label": max 20 characters; default `Outcome`
+- `disclosure` (textarea) "Small print": max 240 characters. The small print under the cards, for naming rules or anything still pending approval.
+- `footerLink` (group) "Footer link": Sits to the right of the small print, such as a link to every case study. Leave the address empty to hide it.
+  - `label` (text): max 30 characters
+  - `url` (text) "Address": max 300 characters. A page on this site such as /case-studies, or an address starting https://.
+- `motion` (select) "Animation": one of: `follow` (Follow the page), `on` (On), `reduced` (Reduced (a simple fade)), `off` (Off (no animation)); default `follow`. Reduced keeps a simple fade. Off shows the block with no animation.
+
+### Company founder card
+
+blockType: `companyFounderCard` · appearance: **full**
+
+Founder card: one person, with their photo, a line of facts, a short bio and something they have said.
+
+Used on: no production page yet
+
+- `eyebrow` (text) "Small label above the heading": max 60 characters
+- `heading` (text, **required**): max 140 characters
+- `photo` (upload from `media`, **required**)
+- `photoAlt` (text, **required**) "What the photo shows": max 160 characters
+- `badge` (text): max 24 characters; default `Founder`. The small crimson pill over the photo. Leave empty to hide it.
+- `name` (text, **required**): max 60 characters
+- `role` (text, **required**): max 80 characters
+- `quickFacts` (list) "Quick facts": up to 4 items. A short line of facts under the role, such as a founding year or a city.
+  - `label` (text, **required**) "Fact": max 40 characters
+- `bio` (textarea, **required**): max 420 characters
+- `quote` (group): A line in their own words. Leave the text empty to hide the whole quote.
+  - `text` (textarea) "Quote": max 320 characters
+  - `attribution` (text): max 80 characters
+- `links` (list): up to 3 items. Up to three ways to reach them. The icon is a plain line drawing, never a company logo.
+  - `label` (text, **required**): max 20 characters
+  - `url` (text, **required**) "Address": max 300 characters. An address starting https://, or mailto: and tel: for email and phone.
+  - `icon` (select, **required**): one of: `link` (External link), `email` (Email), `phone` (Phone); default `link`
+- `motion` (select) "Animation": one of: `follow` (Follow the page), `on` (On), `reduced` (Reduced (a simple fade)), `off` (Off (no animation)); default `follow`. Reduced keeps a simple fade. Off shows the block with no animation.
+
+### Company careers split
+
+blockType: `companyCareersSplit` · appearance: **full**
+
+Careers split: a short pitch to people who might join, with one photo and one button. Deliberately plainer than the closing CTA blocks, so it can sit on a page that already has one of those.
+
+Used on: no production page yet
+
+- `eyebrow` (text) "Small label above the heading": max 60 characters
+- `heading` (text, **required**): max 120 characters
+- `text` (textarea, **required**): max 420 characters
+- `button` (group): Leave the address empty to hide the button.
+  - `label` (text): max 28 characters
+  - `url` (text) "Address": max 300 characters. A page on this site such as /careers, or an address starting https://.
+- `image` (upload from `media`, **required**) "Photo"
+- `imageAlt` (text, **required**) "What the photo shows": max 160 characters
+- `imageSide` (select, **required**) "Photo side": one of: `right` (Photo on the right), `left` (Photo on the left); default `right`
+- `motion` (select) "Animation": one of: `follow` (Follow the page), `on` (On), `reduced` (Reduced (a simple fade)), `off` (Off (no animation)); default `follow`. Reduced keeps a simple fade. Off shows the block with no animation.
+
 ### Custom Visual (HTML/CSS)
 
 blockType: `customVisual` · appearance: **full**
 
 A section drawn entirely by the editor's own HTML and CSS, under an optional eyebrow, heading and intro. The visual fields are the Hero (custom CSS) ones, as they are: the same checks on save (htmlProblems and cssProblems, HeroCustom/visualRules.ts), the same preview, description, shape and widest size, and the same sealed box on the website.
 
-Used on: `/content-approval-workflow`, `/journey-aware-rag`, `/corrective-semantic-knowledge-base-for-ai-agents`
+Used on: `/content-approval-workflow`, `/journey-aware-rag`, `/call-quality-assurance`, `/corrective-semantic-knowledge-base-for-ai-agents`
 
 - `eyebrow` (text) "Small label above the heading (optional)": max 60 characters
 - `heading` (text) "Heading (optional)": max 140 characters
@@ -660,7 +815,7 @@ blockType: `productInAction` · appearance: **full**
 
 A section of large product cards: text on one side, a screenshot on the other. On large screens the cards stack as the reader scrolls (CSS only), and below that they are a plain vertical list.
 
-Used on: `/content-approval-workflow`, `/journey-aware-rag`, `/reports-and-analytics`, `/human-and-agent-allocation`, `/b2c-crm-for-hub-and-spoke`, `/corrective-semantic-knowledge-base-for-ai-agents`, `/home`
+Used on: `/content-approval-workflow`, `/journey-aware-rag`, `/reports-and-analytics`, `/human-and-agent-allocation`, `/b2c-crm-for-hub-and-spoke`, `/call-quality-assurance`, `/harness-for-agentic-workflows`, `/corrective-semantic-knowledge-base-for-ai-agents`, `/home`
 
 - `eyebrow` (text): max 60 characters
 - `heading` (text, **required**): max 140 characters
@@ -960,7 +1115,7 @@ blockType: `comparisonTable` · appearance: **full**
 
 Comparison table: NeuronCx beside other types of system, on one page. A real table: column labels across the top (one column can be highlighted, usually NeuronCx), a row label down the side, and plain-word cells. On phones the table scrolls sideways with the row labels pinned on the left.
 
-Used on: `/healthcare-comparison`, `/comparisons`
+Used on: `/neuroncx-patient360-vs-legacy-crm`, `/neuroncx-vs-legacy-crms-and-cx-platform`
 
 - `eyebrow` (text): max 60 characters. Optional. The small line above the heading.
 - `heading` (text, **required**): max 140 characters
@@ -973,8 +1128,14 @@ Used on: `/healthcare-comparison`, `/comparisons`
 - `rowHeading` (text) "Heading above the row names (optional)": max 40 characters. Shown in the empty top-left corner of the table, above the row names, e.g. "Capability". Leave empty to show nothing there.
 - `rows` (list, **required**): 2 to 24 items. Describe what each system typically covers, in plain words. No ticks or crosses, and no claims about a named product.
   - `label` (text, **required**) "Row label": max 60 characters
+  - `labelImages` (list) "Images on the row name": up to 3 items. Up to three screens for this cell. They appear under the cell text and open a gallery of every image in the table. Use PNG, JPEG or WebP at least 1200px wide.
+    - `media` (upload from `media`, **required**) "Image"
+    - `caption` (text): max 120 characters. Only needed when the image's own alt text would read badly as a caption. Left empty, the gallery uses the alt text, then the row and column names.
   - `cells` (list): up to 4 items. One cell per column, in the same order as the columns.
     - `text` (text) "Cell": max 140 characters
+    - `images` (list) "Images in this cell": up to 3 items. Up to three screens for this cell. They appear under the cell text and open a gallery of every image in the table. Use PNG, JPEG or WebP at least 1200px wide.
+      - `media` (upload from `media`, **required**) "Image"
+      - `caption` (text): max 120 characters. Only needed when the image's own alt text would read badly as a caption. Left empty, the gallery uses the alt text, then the row and column names.
 - `footnote` (text): max 160 characters. Optional. A short note under the table.
 
 ### Audience tabs
@@ -1162,6 +1323,22 @@ Used on: `/patient-360`, `/omnichannel-cx`
   - `description` (textarea, **required**): max 260 characters
   - `icon` (icon name from the icon library): default `shield`
 
+### Company statement panel
+
+blockType: `companyStatementPanel` · appearance: **minimal**
+
+Statement panel: one navy panel that states what the company is, with a photo beside it. Navy by design, so it always spends the page's one Highlight (navy) and offers no background choice.
+
+Used on: no production page yet
+
+- `eyebrow` (text) "Small label above the heading": max 60 characters
+- `heading` (text, **required**): max 160 characters
+- `lede` (textarea): max 480 characters
+- `image` (upload from `media`, **required**) "Photo"
+- `imageAlt` (text, **required**) "What the photo shows": max 160 characters
+- `imageSide` (select, **required**) "Photo side": one of: `right` (Photo on the right), `left` (Photo on the left); default `right`
+- `motion` (select) "Animation": one of: `follow` (Follow the page), `on` (On), `reduced` (Reduced (a simple fade)), `off` (Off (no animation)); default `follow`. Reduced keeps a simple fade. Off shows the block with no animation.
+
 ### Stat Band
 
 blockType: `statBand` · appearance: **minimal**
@@ -1179,7 +1356,7 @@ blockType: `expandingCardCta` · appearance: **minimal**
 
 Closing call to action as a navy card that starts small on the light page and opens out to full bleed, revealing a centred heading (one or two lines), a description and one button. Navy by design: it counts as the page's one Highlight (navy) block (collections/Pages/hooks/validateHighlight.ts, fields/layout.ts navyProblem).
 
-Used on: `/comparisons`, `/content-approval-workflow`, `/journey-aware-rag`, `/b2c-crm-for-hub-and-spoke`, `/call-quality-assurance`, `/corrective-semantic-knowledge-base-for-ai-agents`, `/omnichannel-cx`, `/home`
+Used on: `/neuroncx-vs-legacy-crms-and-cx-platform`, `/content-approval-workflow`, `/journey-aware-rag`, `/b2c-crm-for-hub-and-spoke`, `/call-quality-assurance`, `/harness-for-agentic-workflows`, `/corrective-semantic-knowledge-base-for-ai-agents`, `/omnichannel-cx`, `/home`
 
 - `headingLine1` (text, **required**) "Heading (first line)": max 48 characters. First line of the heading. It is revealed on its own line, so break the sentence where it reads well.
 - `headingLine2` (text) "Heading (second line)": max 48 characters. Second line. Leave empty for a one line heading.
@@ -1210,7 +1387,7 @@ blockType: `faq` · appearance: **own**
 
 A reusable FAQ list: a heading, an optional intro line, and a set of question/answer pairs rendered as native <details>/<summary>. With no script, or motion off, opening one is still instant, driven by the [open] attribute alone; at level on, a click is caught and played as an animation instead. Answers are intentionally restricted to short, simply formatted text, as the admin description on the array below explains. Self-contained, not wrapped with withPresentation/withMinimalPresentation: its own `background` (white/cloud) and `anchorId` fields cover the same ground as those wrappers' `background` and `htmlId`, and having both would mean two fields writing the same concept. See Pages/index.ts where this block is registered unwrapped.
 
-Used on: `/comparisons`, `/patient-360`, `/b2c-crm-for-hub-and-spoke`, `/harness-for-agentic-workflows`
+Used on: `/neuroncx-vs-legacy-crms-and-cx-platform`, `/patient-360`, `/b2c-crm-for-hub-and-spoke`, `/harness-for-agentic-workflows`
 
 - `heading` (text, **required**): max 140 characters; default `Frequently asked questions`
 - `intro` (textarea): max 300 characters. Optional. One short paragraph above the list.
