@@ -6,12 +6,18 @@ import { text } from 'payload/shared'
  * ("#how-it-works"), a secure outside address ("https://..."), an email
  * address ("mailto:...") or a phone number ("tel:..."). A custom validate
  * replaces Payload's own, so the standard text check runs first.
+ *
+ * An empty address is left to the field's own required flag. Optional link
+ * fields read empty as "no link, hide it", so refusing empty here stopped a
+ * card saving at all. The text check above already refuses empty on a
+ * required field, and the required branch below catches spaces alone, which
+ * that check reads as a value.
  */
 export const validateLinkUrl: TextFieldSingleValidation = (value, options) => {
   const base = text(value, options)
   if (base !== true) return base
   const url = typeof value === 'string' ? value.trim() : ''
-  if (!url) return 'Add a link address.'
+  if (!url) return options.required ? 'Add a link address.' : true
   if (url.startsWith('/') || url.startsWith('#') || url.startsWith('https://')) return true
   if (url.startsWith('mailto:')) {
     if (/^mailto:[^\s@]+@[^\s@.]+\.[^\s@]+$/.test(url)) return true

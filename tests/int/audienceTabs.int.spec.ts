@@ -11,6 +11,7 @@ const flat = (fields: any[]): any[] => fields.flatMap((f) => (f.type === 'row' ?
 // What Payload hands a validator: the field's own settings and a translator.
 const t = (key: string, o?: { maxLength?: number }) => `${key} ${o?.maxLength ?? ''}`.trim()
 const opts = { required: true, req: { t, payload: { config: {} } } } as never
+const optional = { required: false, req: { t, payload: { config: {} } } } as never
 
 describe('the block', () => {
   it('is audienceTabs, "Audience tabs", in the Pages layout with the full Appearance set', () => {
@@ -89,5 +90,18 @@ describe('the link address rule', () => {
   it('still applies the standard required check', () => {
     expect(validateLinkUrl(undefined, opts)).toBe('validation:required')
     expect(validateLinkUrl('   ', opts)).toBe('Add a link address.')
+  })
+
+  it('lets an optional address be left empty, which reads as no link', () => {
+    for (const url of [undefined, null, '', '   ']) {
+      expect(validateLinkUrl(url as never, optional), JSON.stringify(url)).toBe(true)
+    }
+  })
+
+  it('still checks an address that is given on an optional field', () => {
+    expect(validateLinkUrl('pricing', optional)).toMatch(/^Start the address/)
+    expect(validateLinkUrl('http://example.com', optional)).toMatch(/^Start the address/)
+    expect(validateLinkUrl('mailto:hello', optional)).toMatch(/^Write an email link/)
+    expect(validateLinkUrl('/pricing', optional)).toBe(true)
   })
 })
