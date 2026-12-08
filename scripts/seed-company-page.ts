@@ -334,6 +334,9 @@ const run = async () => {
     collection: 'pages',
     draft: true,
     overrideAccess: true,
+    // revalidatePage only acts on published docs, so a draft write is safe
+    // today by accident. Say so outright, the way the other seed scripts do.
+    context: { disableRevalidate: true },
     data: {
       title: 'Company',
       slug: 'company',
