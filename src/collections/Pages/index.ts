@@ -8,7 +8,6 @@ import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
-import { validateHighlight } from './hooks/validateHighlight'
 import { createBreadcrumbsField, createParentField } from '@payloadcms/plugin-nested-docs'
 
 import { pageMotionField } from '../../fields/motion'
@@ -276,7 +275,6 @@ export const Pages: CollectionConfig<'pages'> = {
   ],
   hooks: {
     afterChange: [revalidatePage, redirectMovedPage, revalidatePageOnSite],
-    beforeValidate: [validateHighlight],
     beforeChange: [populatePublishedAt, notePublishedPath],
     afterDelete: [revalidateDelete, revalidateDeletedPageOnSite],
   },
