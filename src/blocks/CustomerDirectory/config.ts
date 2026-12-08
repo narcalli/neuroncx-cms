@@ -2,7 +2,7 @@ import type { Block } from 'payload'
 
 /**
  * A directory of customers, one row per case study, filtered by sector on the
- * page. Rows come from the case studies collection. Nothing is entered per row.
+ * page. Rows come from the customers collection. Nothing is entered per row.
  */
 export const CustomerDirectory: Block = {
   slug: 'customerDirectory',
