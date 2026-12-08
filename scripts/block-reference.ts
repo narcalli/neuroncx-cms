@@ -34,6 +34,7 @@ const PROD_URL = process.env.PROD_URL ?? 'https://main.duebzy83yxxuo.amplifyapp.
 const H1_BLOCKS = new Set([
   'conversationHero', 'statHero', 'heroFullBackground', 'heroRightPlacement', 'heroWorkforceGrid', 'agenticHero',
   'heroCustom', 'heroHarness', 'heroStack', 'integrationsLanding',
+  'companyRecordHero',
 ])
 
 // Where a config's own doc comment no longer matches what the block draws.

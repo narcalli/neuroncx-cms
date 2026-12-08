@@ -64,10 +64,24 @@ describe('the link address rule', () => {
     for (const url of ['/pricing', '/', '#how-it-works', 'https://example.com/guide']) expect(validateLinkUrl(url, opts), url).toBe(true)
   })
 
+  it('accepts an email or phone address', () => {
+    for (const url of ['mailto:hello@example.com', 'mailto:support@neuroncx.in', 'tel:+919000000000', 'tel:080 1234 5678']) {
+      expect(validateLinkUrl(url, opts), url).toBe(true)
+    }
+  })
+
+  it('refuses an email or phone address that is not complete', () => {
+    expect(validateLinkUrl('mailto:', opts)).toMatch(/^Write an email link/)
+    expect(validateLinkUrl('mailto:hello', opts)).toMatch(/^Write an email link/)
+    expect(validateLinkUrl('mailto:hello@example', opts)).toMatch(/^Write an email link/)
+    expect(validateLinkUrl('tel:', opts)).toMatch(/^Write a phone link/)
+    expect(validateLinkUrl('tel:call me', opts)).toMatch(/^Write a phone link/)
+  })
+
   it('refuses anything else, saying how to start it', () => {
     const message =
-      'Start the address with "/" for a page on this site, "#" for a section on this page, or "https://" for another site.'
-    for (const url of ['http://example.com', 'pricing', 'www.example.com', 'mailto:hello@example.com', 'javascript:alert(1)']) {
+      'Start the address with "/" for a page on this site, "#" for a section on this page, "https://" for another site, "mailto:" for an email address or "tel:" for a phone number.'
+    for (const url of ['http://example.com', 'pricing', 'www.example.com', 'javascript:alert(1)', 'data:text/html,x']) {
       expect(validateLinkUrl(url, opts), url).toBe(message)
     }
   })

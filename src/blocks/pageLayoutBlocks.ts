@@ -61,6 +61,14 @@ import { TrustPanel } from './TrustPanel/config'
 import { StatBand } from './StatBand/config'
 import { IntegrationsLanding } from './IntegrationsLanding/config'
 import { StackComparisonWithAppearance } from './StackComparison/config'
+import { CompanyRecordHero } from './CompanyRecordHero/config'
+import { CompanyStatementPanel } from './CompanyStatementPanel/config'
+import { CompanyPillarCards } from './CompanyPillarCards/config'
+import { CompanyApproachRows } from './CompanyApproachRows/config'
+import { CompanyIndustryBanner } from './CompanyIndustryBanner/config'
+import { CompanyCaseCards } from './CompanyCaseCards/config'
+import { CompanyFounderCard } from './CompanyFounderCard/config'
+import { CompanyCareersSplit } from './CompanyCareersSplit/config'
 
 /**
  * Every block a Page's layout offers, each wrapped with its Appearance
@@ -79,6 +87,12 @@ export const PAGE_LAYOUT_BLOCKS: Block[] = [
     SolutionGrid,
     ProductSuite,
     ProductSuite2,
+    CompanyPillarCards,
+    CompanyApproachRows,
+    CompanyIndustryBanner,
+    CompanyCaseCards,
+    CompanyFounderCard,
+    CompanyCareersSplit,
     CustomVisual,
     ProductInAction,
     Testimonial,
@@ -132,6 +146,7 @@ export const PAGE_LAYOUT_BLOCKS: Block[] = [
   // a background the highlight cannot reach counts.
   withMinimalPresentation(HeroFullBackground),
   withMinimalPresentation(HeroRightPlacement),
+  withMinimalPresentation(CompanyRecordHero),
   withMinimalPresentation(HeroCustom), // test 1: its own background, edge to edge
   withMinimalPresentation(HeroHarness), // test 1: its own background, edge to edge
   withMinimalPresentation(HeroWorkforceGrid),
@@ -140,6 +155,7 @@ export const PAGE_LAYOUT_BLOCKS: Block[] = [
   withMinimalPresentation(HeroStack), // test 1: its own light ground, edge to edge
   withMinimalPresentation(PlatformLayers), // test 2: navy stage
   withMinimalPresentation(TrustPanel), // test 2: navy by design
+  withMinimalPresentation(CompanyStatementPanel), // tests 1 and 2: navy by design, edge to edge inside its own panel
   withMinimalPresentation(StatBand), // test 1: crimson, edge to edge
   withMinimalPresentation(ExpandingCardCta), // tests 1 and 2: a closing block, navy and full bleed by design
   withMinimalPresentation(IntegrationsLanding), // test 1: its own light hero, edge to edge

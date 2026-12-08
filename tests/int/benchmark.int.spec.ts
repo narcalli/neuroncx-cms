@@ -232,6 +232,9 @@ describe('with the local database', () => {
     payload = await getPayload({ config: await config })
     await payload.delete({ ...quiet, collection: 'users', where: { email: { like: 'zz-bench-' } } })
     await payload.delete({ ...quiet, collection: 'rubrics', where: { name: { like: 'ZZ BENCH' } } })
+    // afterAll deletes the sector by id, so a run that dies before it leaves
+    // one behind and every later run fails on the unique slug.
+    await payload.delete({ ...quiet, collection: 'sectors', where: { name: { like: 'ZZ BENCH' } } })
     admin = await payload.create({ ...quiet, collection: 'users', data: { email: 'zz-bench-admin@example.test', password, role: 'admin' } })
     author = await payload.create({ ...quiet, collection: 'users', data: { email: 'zz-bench-author@example.test', password, role: 'author' } })
     const doc = await payload.create({

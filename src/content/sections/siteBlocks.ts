@@ -64,6 +64,7 @@ export const NEVER_IN_LAYOUT = [
   'heroHarness',
   'heroWorkforceGrid',
   'agenticHero',
+  'companyRecordHero',
   'integrationsLanding',
   'faq',
 ] as const
@@ -100,6 +101,7 @@ export const LAYOUT_HERO_BLOCKS = [
   'heroRightPlacement',
   'heroWorkforceGrid',
   'agenticHero',
+  'companyRecordHero',
   // Hero (harness loop) is left out until the website's entry page draws it
   // (neuroncx-website src/components/industry/IndustryEntryPage.tsx,
   // LAYOUT_HERO_BLOCKS). Add 'heroHarness' here and there together.

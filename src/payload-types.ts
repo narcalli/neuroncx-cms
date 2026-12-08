@@ -135,6 +135,12 @@ export interface Config {
     solutionGrid: SolutionGridBlock;
     productSuite: ProductSuiteBlock;
     productSuite2: ProductSuite2Block;
+    companyPillarCards: CompanyPillarCardsBlock;
+    companyApproachRows: CompanyApproachRowsBlock;
+    companyIndustryBanner: CompanyIndustryBannerBlock;
+    companyCaseCards: CompanyCaseCardsBlock;
+    companyFounderCard: CompanyFounderCardBlock;
+    companyCareersSplit: CompanyCareersSplitBlock;
     customVisual: CustomVisualBlock;
     customerDirectory: CustomerDirectoryBlock;
     bentoGrid: BentoGridBlock;
@@ -160,6 +166,7 @@ export interface Config {
     articleGrid: ArticleGridBlock;
     archive: ArchiveBlock;
     platformLayers: PlatformLayersBlock;
+    companyStatementPanel: CompanyStatementPanelBlock;
     expandingCardCta: ExpandingCardCtaBlock;
     whatsappWidget: WhatsappWidgetBlock;
     platformLayersTwo: PlatformLayersTwoBlock;
@@ -168,6 +175,7 @@ export interface Config {
     clusterLinks: ClusterLinksBlock;
     heroFullBackground: HeroFullBackgroundBlock;
     heroRightPlacement: HeroRightPlacementBlock;
+    companyRecordHero: CompanyRecordHeroBlock;
     heroCustom: HeroCustomBlock;
     heroWorkforceGrid: HeroWorkforceGridBlock;
     agenticHero: AgenticHeroBlock;
@@ -817,6 +825,12 @@ export interface Page {
     | SolutionGridBlock
     | ProductSuiteBlock
     | ProductSuite2Block
+    | CompanyPillarCardsBlock
+    | CompanyApproachRowsBlock
+    | CompanyIndustryBannerBlock
+    | CompanyCaseCardsBlock
+    | CompanyFounderCardBlock
+    | CompanyCareersSplitBlock
     | CustomVisualBlock
     | ProductInActionBlock
     | TestimonialBlock
@@ -852,6 +866,7 @@ export interface Page {
     | ArchiveBlock
     | HeroFullBackgroundBlock
     | HeroRightPlacementBlock
+    | CompanyRecordHeroBlock
     | HeroCustomBlock
     | HeroHarnessBlock
     | HeroWorkforceGridBlock
@@ -860,6 +875,7 @@ export interface Page {
     | HeroStackBlock
     | PlatformLayersBlock
     | TrustPanelBlock
+    | CompanyStatementPanelBlock
     | StatBandBlock
     | ExpandingCardCtaBlock
     | IntegrationsLandingBlock
@@ -2499,6 +2515,317 @@ export interface ProductSuite2Block {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyPillarCardsBlock".
+ */
+export interface CompanyPillarCardsBlock {
+  eyebrow?: string | null;
+  heading: string;
+  lede?: string | null;
+  cards: {
+    title: string;
+    text: string;
+    image: string | Media;
+    imageAlt: string;
+    id?: string | null;
+  }[];
+  /**
+   * Shows 01, 02 and so on over each photo, numbered in the order the cards are listed.
+   */
+  showNumbers?: boolean | null;
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.
+   */
+  background?: ('default' | 'white' | 'cloud' | 'navy') | null;
+  width?: ('default' | 'narrow' | 'wide' | 'full') | null;
+  spacingTop?: ('default' | 'none' | 'sm' | 'lg') | null;
+  spacingBottom?: ('default' | 'none' | 'sm' | 'lg') | null;
+  align?: ('default' | 'left' | 'center') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyPillarCards';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyApproachRowsBlock".
+ */
+export interface CompanyApproachRowsBlock {
+  eyebrow?: string | null;
+  heading: string;
+  rows: {
+    /**
+     * The short label above the title, such as 01 or 01 Grounded. The separator dot is added for you if you write both parts.
+     */
+    index: string;
+    title: string;
+    text: string;
+    image: string | Media;
+    imageAlt: string;
+    id?: string | null;
+  }[];
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.
+   */
+  background?: ('default' | 'white' | 'cloud' | 'navy') | null;
+  width?: ('default' | 'narrow' | 'wide' | 'full') | null;
+  spacingTop?: ('default' | 'none' | 'sm' | 'lg') | null;
+  spacingBottom?: ('default' | 'none' | 'sm' | 'lg') | null;
+  align?: ('default' | 'left' | 'center') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyApproachRows';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyIndustryBannerBlock".
+ */
+export interface CompanyIndustryBannerBlock {
+  eyebrow?: string | null;
+  heading: string;
+  lede?: string | null;
+  image: string | Media;
+  imageAlt: string;
+  /**
+   * Sits on the photo, above the chips. Leave empty for chips alone.
+   */
+  bannerHeading?: string | null;
+  chips: {
+    label: string;
+    id?: string | null;
+  }[];
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.
+   */
+  background?: ('default' | 'white' | 'cloud' | 'navy') | null;
+  width?: ('default' | 'narrow' | 'wide' | 'full') | null;
+  spacingTop?: ('default' | 'none' | 'sm' | 'lg') | null;
+  spacingBottom?: ('default' | 'none' | 'sm' | 'lg') | null;
+  align?: ('default' | 'left' | 'center') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyIndustryBanner';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyCaseCardsBlock".
+ */
+export interface CompanyCaseCardsBlock {
+  eyebrow?: string | null;
+  heading: string;
+  cards: {
+    /**
+     * The sector label over the title, such as Diagnostics.
+     */
+    tag: string;
+    title: string;
+    challenge: string;
+    outcome: string;
+    image: string | Media;
+    imageAlt: string;
+    /**
+     * Leave the address empty to hide the link on this card.
+     */
+    link?: {
+      label?: string | null;
+      /**
+       * A page on this site such as /case-studies/one, or an address starting https://.
+       */
+      url?: string | null;
+    };
+    id?: string | null;
+  }[];
+  challengeLabel?: string | null;
+  outcomeLabel?: string | null;
+  /**
+   * The small print under the cards, for naming rules or anything still pending approval.
+   */
+  disclosure?: string | null;
+  /**
+   * Sits to the right of the small print, such as a link to every case study. Leave the address empty to hide it.
+   */
+  footerLink?: {
+    label?: string | null;
+    /**
+     * A page on this site such as /case-studies, or an address starting https://.
+     */
+    url?: string | null;
+  };
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.
+   */
+  background?: ('default' | 'white' | 'cloud' | 'navy') | null;
+  width?: ('default' | 'narrow' | 'wide' | 'full') | null;
+  spacingTop?: ('default' | 'none' | 'sm' | 'lg') | null;
+  spacingBottom?: ('default' | 'none' | 'sm' | 'lg') | null;
+  align?: ('default' | 'left' | 'center') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyCaseCards';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyFounderCardBlock".
+ */
+export interface CompanyFounderCardBlock {
+  eyebrow?: string | null;
+  heading: string;
+  photo: string | Media;
+  photoAlt: string;
+  /**
+   * The small crimson pill over the photo. Leave empty to hide it.
+   */
+  badge?: string | null;
+  name: string;
+  role: string;
+  /**
+   * A short line of facts under the role, such as a founding year or a city.
+   */
+  quickFacts?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  bio: string;
+  /**
+   * A line in their own words. Leave the text empty to hide the whole quote.
+   */
+  quote?: {
+    text?: string | null;
+    attribution?: string | null;
+  };
+  /**
+   * Up to three ways to reach them. The icon is a plain line drawing, never a company logo.
+   */
+  links?:
+    | {
+        label: string;
+        /**
+         * An address starting https://, or mailto: and tel: for email and phone.
+         */
+        url: string;
+        icon: 'link' | 'email' | 'phone';
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.
+   */
+  background?: ('default' | 'white' | 'cloud' | 'navy') | null;
+  width?: ('default' | 'narrow' | 'wide' | 'full') | null;
+  spacingTop?: ('default' | 'none' | 'sm' | 'lg') | null;
+  spacingBottom?: ('default' | 'none' | 'sm' | 'lg') | null;
+  align?: ('default' | 'left' | 'center') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyFounderCard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyCareersSplitBlock".
+ */
+export interface CompanyCareersSplitBlock {
+  eyebrow?: string | null;
+  heading: string;
+  text: string;
+  /**
+   * Leave the address empty to hide the button.
+   */
+  button?: {
+    label?: string | null;
+    /**
+     * A page on this site such as /careers, or an address starting https://.
+     */
+    url?: string | null;
+  };
+  image: string | Media;
+  imageAlt: string;
+  imageSide: 'right' | 'left';
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.
+   */
+  background?: ('default' | 'white' | 'cloud' | 'navy') | null;
+  width?: ('default' | 'narrow' | 'wide' | 'full') | null;
+  spacingTop?: ('default' | 'none' | 'sm' | 'lg') | null;
+  spacingBottom?: ('default' | 'none' | 'sm' | 'lg') | null;
+  align?: ('default' | 'left' | 'center') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyCareersSplit';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CustomVisualBlock".
  */
 export interface CustomVisualBlock {
@@ -3142,6 +3469,12 @@ export interface Sector {
         | SolutionGridBlock
         | ProductSuiteBlock
         | ProductSuite2Block
+        | CompanyPillarCardsBlock
+        | CompanyApproachRowsBlock
+        | CompanyIndustryBannerBlock
+        | CompanyCaseCardsBlock
+        | CompanyFounderCardBlock
+        | CompanyCareersSplitBlock
         | CustomVisualBlock
         | CustomerDirectoryBlock
         | BentoGridBlock
@@ -3167,6 +3500,7 @@ export interface Sector {
         | ArticleGridBlock
         | ArchiveBlock
         | PlatformLayersBlock
+        | CompanyStatementPanelBlock
         | ExpandingCardCtaBlock
         | WhatsappWidgetBlock
         | PlatformLayersTwoBlock
@@ -3175,6 +3509,7 @@ export interface Sector {
         | ClusterLinksBlock
         | HeroFullBackgroundBlock
         | HeroRightPlacementBlock
+        | CompanyRecordHeroBlock
         | HeroCustomBlock
         | HeroWorkforceGridBlock
         | AgenticHeroBlock
@@ -6094,8 +6429,7 @@ export interface List {
    * Every entry in this grouping uses it, unless the entry has its own. Leave empty to follow the section. Used only where the section allows it. The Product suite designs, Detailed product suite and Bento grid draw the grouping's whole section on the hub page, unless the hub's section chooses its own design.
    */
   cardDesign?:
-    | ('grid' | 'logoCard' | 'feature' | 'story' | 'suite' | 'suiteSteps' | 'suite2' | 'detailedSuite' | 'bento')
-    | null;
+    ('grid' | 'logoCard' | 'feature' | 'story' | 'suite' | 'suiteSteps' | 'suite2' | 'detailedSuite' | 'bento') | null;
   /**
    * Lists the entry's key points under the description, up to 3.
    */
@@ -8259,6 +8593,33 @@ export interface PlatformLayersBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyStatementPanelBlock".
+ */
+export interface CompanyStatementPanelBlock {
+  eyebrow?: string | null;
+  heading: string;
+  lede?: string | null;
+  image: string | Media;
+  imageAlt: string;
+  imageSide: 'right' | 'left';
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyStatementPanel';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ExpandingCardCtaBlock".
  */
 export interface ExpandingCardCtaBlock {
@@ -8784,6 +9145,64 @@ export interface HeroRightPlacementBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'heroRightPlacement';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyRecordHeroBlock".
+ */
+export interface CompanyRecordHeroBlock {
+  eyebrow?: string | null;
+  /**
+   * The main claim. Wrap the part you want in crimson in the accent field instead of here.
+   */
+  heading: string;
+  /**
+   * Runs on from the heading in crimson. Leave empty for a single colour heading.
+   */
+  headingAccent?: string | null;
+  lede?: string | null;
+  buttons?:
+    | {
+        label: string;
+        /**
+         * A page on this site such as /contact, a section on this page such as #approach, or an address starting https://.
+         */
+        url: string;
+        style: 'primary' | 'secondary';
+        id?: string | null;
+      }[]
+    | null;
+  image: string | Media;
+  imageAlt: string;
+  /**
+   * The small white card that sits over the photo. Leave the title empty to hide it.
+   */
+  badge?: {
+    title?: string | null;
+    line?: string | null;
+  };
+  facts?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyRecordHero';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -9655,6 +10074,7 @@ export interface IntegrationsMaster {
         | HeroRightPlacementBlock
         | HeroWorkforceGridBlock
         | AgenticHeroBlock
+        | CompanyRecordHeroBlock
         | TestimonialBlock
         | MediaBlock
         | ProductInActionBlock
@@ -9673,6 +10093,12 @@ export interface IntegrationsMaster {
         | SolutionGridBlock
         | ProductSuiteBlock
         | ProductSuite2Block
+        | CompanyPillarCardsBlock
+        | CompanyApproachRowsBlock
+        | CompanyIndustryBannerBlock
+        | CompanyCaseCardsBlock
+        | CompanyFounderCardBlock
+        | CompanyCareersSplitBlock
         | CustomVisualBlock
         | CustomerDirectoryBlock
         | BentoGridBlock
@@ -9698,6 +10124,7 @@ export interface IntegrationsMaster {
         | ArticleGridBlock
         | ArchiveBlock
         | PlatformLayersBlock
+        | CompanyStatementPanelBlock
         | ExpandingCardCtaBlock
         | WhatsappWidgetBlock
         | PlatformLayersTwoBlock
@@ -10434,6 +10861,12 @@ export interface IndustryTopic {
         | SolutionGridBlock
         | ProductSuiteBlock
         | ProductSuite2Block
+        | CompanyPillarCardsBlock
+        | CompanyApproachRowsBlock
+        | CompanyIndustryBannerBlock
+        | CompanyCaseCardsBlock
+        | CompanyFounderCardBlock
+        | CompanyCareersSplitBlock
         | CustomVisualBlock
         | CustomerDirectoryBlock
         | BentoGridBlock
@@ -10459,6 +10892,7 @@ export interface IndustryTopic {
         | ArticleGridBlock
         | ArchiveBlock
         | PlatformLayersBlock
+        | CompanyStatementPanelBlock
         | ExpandingCardCtaBlock
         | WhatsappWidgetBlock
         | PlatformLayersTwoBlock
@@ -10467,6 +10901,7 @@ export interface IndustryTopic {
         | ClusterLinksBlock
         | HeroFullBackgroundBlock
         | HeroRightPlacementBlock
+        | CompanyRecordHeroBlock
         | HeroCustomBlock
         | HeroWorkforceGridBlock
         | AgenticHeroBlock
@@ -11727,6 +12162,12 @@ export interface Hub {
         | SolutionGridBlock
         | ProductSuiteBlock
         | ProductSuite2Block
+        | CompanyPillarCardsBlock
+        | CompanyApproachRowsBlock
+        | CompanyIndustryBannerBlock
+        | CompanyCaseCardsBlock
+        | CompanyFounderCardBlock
+        | CompanyCareersSplitBlock
         | CustomVisualBlock
         | CustomerDirectoryBlock
         | BentoGridBlock
@@ -11752,6 +12193,7 @@ export interface Hub {
         | ArticleGridBlock
         | ArchiveBlock
         | PlatformLayersBlock
+        | CompanyStatementPanelBlock
         | ExpandingCardCtaBlock
         | WhatsappWidgetBlock
         | PlatformLayersTwoBlock
@@ -12565,6 +13007,12 @@ export interface PagesSelect<T extends boolean = true> {
         solutionGrid?: T | SolutionGridBlockSelect<T>;
         productSuite?: T | ProductSuiteBlockSelect<T>;
         productSuite2?: T | ProductSuite2BlockSelect<T>;
+        companyPillarCards?: T | CompanyPillarCardsBlockSelect<T>;
+        companyApproachRows?: T | CompanyApproachRowsBlockSelect<T>;
+        companyIndustryBanner?: T | CompanyIndustryBannerBlockSelect<T>;
+        companyCaseCards?: T | CompanyCaseCardsBlockSelect<T>;
+        companyFounderCard?: T | CompanyFounderCardBlockSelect<T>;
+        companyCareersSplit?: T | CompanyCareersSplitBlockSelect<T>;
         customVisual?: T | CustomVisualBlockSelect<T>;
         productInAction?: T | ProductInActionBlockSelect<T>;
         testimonial?: T | TestimonialBlockSelect<T>;
@@ -12600,6 +13048,7 @@ export interface PagesSelect<T extends boolean = true> {
         archive?: T | ArchiveBlockSelect<T>;
         heroFullBackground?: T | HeroFullBackgroundBlockSelect<T>;
         heroRightPlacement?: T | HeroRightPlacementBlockSelect<T>;
+        companyRecordHero?: T | CompanyRecordHeroBlockSelect<T>;
         heroCustom?: T | HeroCustomBlockSelect<T>;
         heroHarness?: T | HeroHarnessBlockSelect<T>;
         heroWorkforceGrid?: T | HeroWorkforceGridBlockSelect<T>;
@@ -12608,6 +13057,7 @@ export interface PagesSelect<T extends boolean = true> {
         heroStack?: T | HeroStackBlockSelect<T>;
         platformLayers?: T | PlatformLayersBlockSelect<T>;
         trustPanel?: T | TrustPanelBlockSelect<T>;
+        companyStatementPanel?: T | CompanyStatementPanelBlockSelect<T>;
         statBand?: T | StatBandBlockSelect<T>;
         expandingCardCta?: T | ExpandingCardCtaBlockSelect<T>;
         integrationsLanding?: T | IntegrationsLandingBlockSelect<T>;
@@ -12967,6 +13417,207 @@ export interface ProductSuite2BlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  background?: T;
+  width?: T;
+  spacingTop?: T;
+  spacingBottom?: T;
+  align?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyPillarCardsBlock_select".
+ */
+export interface CompanyPillarCardsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  lede?: T;
+  cards?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        image?: T;
+        imageAlt?: T;
+        id?: T;
+      };
+  showNumbers?: T;
+  motion?: T;
+  background?: T;
+  width?: T;
+  spacingTop?: T;
+  spacingBottom?: T;
+  align?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyApproachRowsBlock_select".
+ */
+export interface CompanyApproachRowsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  rows?:
+    | T
+    | {
+        index?: T;
+        title?: T;
+        text?: T;
+        image?: T;
+        imageAlt?: T;
+        id?: T;
+      };
+  motion?: T;
+  background?: T;
+  width?: T;
+  spacingTop?: T;
+  spacingBottom?: T;
+  align?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyIndustryBannerBlock_select".
+ */
+export interface CompanyIndustryBannerBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  lede?: T;
+  image?: T;
+  imageAlt?: T;
+  bannerHeading?: T;
+  chips?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  motion?: T;
+  background?: T;
+  width?: T;
+  spacingTop?: T;
+  spacingBottom?: T;
+  align?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyCaseCardsBlock_select".
+ */
+export interface CompanyCaseCardsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  cards?:
+    | T
+    | {
+        tag?: T;
+        title?: T;
+        challenge?: T;
+        outcome?: T;
+        image?: T;
+        imageAlt?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+            };
+        id?: T;
+      };
+  challengeLabel?: T;
+  outcomeLabel?: T;
+  disclosure?: T;
+  footerLink?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+      };
+  motion?: T;
+  background?: T;
+  width?: T;
+  spacingTop?: T;
+  spacingBottom?: T;
+  align?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyFounderCardBlock_select".
+ */
+export interface CompanyFounderCardBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  photo?: T;
+  photoAlt?: T;
+  badge?: T;
+  name?: T;
+  role?: T;
+  quickFacts?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  bio?: T;
+  quote?:
+    | T
+    | {
+        text?: T;
+        attribution?: T;
+      };
+  links?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        icon?: T;
+        id?: T;
+      };
+  motion?: T;
+  background?: T;
+  width?: T;
+  spacingTop?: T;
+  spacingBottom?: T;
+  align?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyCareersSplitBlock_select".
+ */
+export interface CompanyCareersSplitBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  button?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+      };
+  image?: T;
+  imageAlt?: T;
+  imageSide?: T;
+  motion?: T;
   background?: T;
   width?: T;
   spacingTop?: T;
@@ -14179,6 +14830,44 @@ export interface HeroRightPlacementBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyRecordHeroBlock_select".
+ */
+export interface CompanyRecordHeroBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  headingAccent?: T;
+  lede?: T;
+  buttons?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        style?: T;
+        id?: T;
+      };
+  image?: T;
+  imageAlt?: T;
+  badge?:
+    | T
+    | {
+        title?: T;
+        line?: T;
+      };
+  facts?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  motion?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "HeroCustomBlock_select".
  */
 export interface HeroCustomBlockSelect<T extends boolean = true> {
@@ -14475,6 +15164,23 @@ export interface TrustPanelBlockSelect<T extends boolean = true> {
         icon?: T;
         id?: T;
       };
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyStatementPanelBlock_select".
+ */
+export interface CompanyStatementPanelBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  lede?: T;
+  image?: T;
+  imageAlt?: T;
+  imageSide?: T;
+  motion?: T;
   hidden?: T;
   htmlId?: T;
   id?: T;
