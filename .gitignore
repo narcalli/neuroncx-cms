@@ -27,3 +27,7 @@ node_modules/
 .env.prod-db
 db-backups/
 .mongo-test/
+
+# npm is the deploy path (amplify.yml runs npm ci off package-lock.json),
+# so a pnpm lockfile here would be a second, divergent source of truth.
+pnpm-lock.yaml
