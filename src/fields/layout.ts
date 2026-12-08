@@ -48,8 +48,13 @@ const labelOf = (block: LayoutBlock): string =>
       'block',
   )
 
-/** Closing blocks that paint their own navy panel, so they count as navy in a free layout. */
-export const NAVY_BY_DESIGN_BLOCKS: readonly string[] = ['closingCta', 'expandingCardCta']
+/** Blocks that paint their own navy panel, so they count as navy in a free layout. */
+export const NAVY_BY_DESIGN_BLOCKS: readonly string[] = [
+  'closingCta',
+  'expandingCardCta',
+  'trustPanel',
+  'companyStatementPanel',
+]
 
 /**
  * Highlight (navy) marks the one section a page most wants read, so a page

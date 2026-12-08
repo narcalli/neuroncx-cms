@@ -3,8 +3,9 @@ import { text } from 'payload/shared'
 
 /**
  * A link address: a page on this site ("/pricing"), a section on this page
- * ("#how-it-works") or a secure outside address ("https://..."). A custom
- * validate replaces Payload's own, so the standard text check runs first.
+ * ("#how-it-works"), a secure outside address ("https://..."), an email
+ * address ("mailto:...") or a phone number ("tel:..."). A custom validate
+ * replaces Payload's own, so the standard text check runs first.
  */
 export const validateLinkUrl: TextFieldSingleValidation = (value, options) => {
   const base = text(value, options)
@@ -12,7 +13,15 @@ export const validateLinkUrl: TextFieldSingleValidation = (value, options) => {
   const url = typeof value === 'string' ? value.trim() : ''
   if (!url) return 'Add a link address.'
   if (url.startsWith('/') || url.startsWith('#') || url.startsWith('https://')) return true
-  return 'Start the address with "/" for a page on this site, "#" for a section on this page, or "https://" for another site.'
+  if (url.startsWith('mailto:')) {
+    if (/^mailto:[^\s@]+@[^\s@.]+\.[^\s@]+$/.test(url)) return true
+    return 'Write an email link as "mailto:" and one address, such as "mailto:hello@example.com".'
+  }
+  if (url.startsWith('tel:')) {
+    if (/^tel:\+?\d[\d\s().-]*$/.test(url)) return true
+    return 'Write a phone link as "tel:" and the number, such as "tel:+919000000000".'
+  }
+  return 'Start the address with "/" for a page on this site, "#" for a section on this page, "https://" for another site, "mailto:" for an email address or "tel:" for a phone number.'
 }
 
 /**

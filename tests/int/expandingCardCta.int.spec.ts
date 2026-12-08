@@ -112,7 +112,7 @@ describe('navy by design', () => {
   const highlight = (layout: Doc[]) => () => (validateHighlight as any)({ data: { layout } })
 
   it('counts on Pages beside the blocks set to Highlight (navy)', () => {
-    expect(NAVY_BY_DESIGN).toEqual(['expandingCardCta'])
+    expect(NAVY_BY_DESIGN).toEqual(['closingCta', 'expandingCardCta', 'trustPanel', 'companyStatementPanel'])
     expect(highlight([row('testimonial'), row('expandingCardCta')])).not.toThrow()
     expect(highlight([row('testimonial', { background: 'navy' }), row('expandingCardCta')])).toThrow(
       'Only one block per page can use Highlight (navy). This page has 2: #1 testimonial and #2 expandingCardCta (navy by design).',
@@ -125,7 +125,7 @@ describe('navy by design', () => {
 
   it('counts in hub and collection layouts, and is refused beside the closing panel the page shows', () => {
     const free = { allowed: ['industry episode', 'closing panel'], freeBlocks: true }
-    expect(NAVY_BY_DESIGN_BLOCKS).toEqual(['closingCta', 'expandingCardCta'])
+    expect(NAVY_BY_DESIGN_BLOCKS).toEqual(['closingCta', 'expandingCardCta', 'trustPanel', 'companyStatementPanel'])
     expect(navyProblem([row('expandingCardCta')], free)).toBeNull()
     expect(navyProblem([row('testimonial', { background: 'navy' }), row('expandingCardCta')], free)).toMatch(
       /#2 Expanding Card CTA \(navy by design\)/,

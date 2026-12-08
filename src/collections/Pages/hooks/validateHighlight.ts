@@ -8,7 +8,12 @@ type LayoutBlock = { blockType?: string; blockName?: string | null; background?:
  * navy ground and offer no Background choice, so they always spend the
  * page's one highlight.
  */
-export const NAVY_BY_DESIGN: readonly string[] = ['expandingCardCta']
+export const NAVY_BY_DESIGN: readonly string[] = [
+  'closingCta',
+  'expandingCardCta',
+  'trustPanel',
+  'companyStatementPanel',
+]
 
 const byDesign = (block: LayoutBlock) => NAVY_BY_DESIGN.includes(String(block?.blockType))
 
