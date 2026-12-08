@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 import { validateLinkUrl } from '@/blocks/AudienceTabs/config'
 import { ExpandingCardCta } from '@/blocks/ExpandingCardCta/config'
 import { PAGE_LAYOUT_BLOCKS } from '@/blocks/pageLayoutBlocks'
-import { NAVY_BY_DESIGN, validateHighlight } from '@/collections/Pages/hooks/validateHighlight'
 import { contentBlocks } from '@/content/sections/blocks'
 import { ALL_LAYOUT_BLOCK_SLUGS, HUB_LAYOUT_BLOCK_SLUGS } from '@/content/sections/siteBlocks'
 import { doublesProblem, NAVY_BY_DESIGN_BLOCKS, navyProblem } from '@/fields/layout'
@@ -109,19 +108,9 @@ describe('where it is offered', () => {
 })
 
 describe('navy by design', () => {
-  const highlight = (layout: Doc[]) => () => (validateHighlight as any)({ data: { layout } })
-
-  it('counts on Pages beside the blocks set to Highlight (navy)', () => {
-    expect(NAVY_BY_DESIGN).toEqual(['closingCta', 'expandingCardCta', 'trustPanel', 'companyStatementPanel'])
-    expect(highlight([row('testimonial'), row('expandingCardCta')])).not.toThrow()
-    expect(highlight([row('testimonial', { background: 'navy' }), row('expandingCardCta')])).toThrow(
-      'Only one block per page can use Highlight (navy). This page has 2: #1 testimonial and #2 expandingCardCta (navy by design).',
-    )
-    // Without a block that is navy by design, the message is as before.
-    expect(highlight([row('testimonial', { background: 'navy' }), row('benefits', { background: 'navy' })])).toThrow(
-      'Only one block per page can use Highlight (navy). This page has 2: #1 testimonial and #2 benefits. Set all but one back to another background.',
-    )
-  })
+  // Pages no longer check this: the one-navy-block rule was dropped there, so a
+  // page may carry as many navy blocks as its author wants. Hub and collection
+  // layouts still enforce it through navyProblem.
 
   it('counts in hub and collection layouts, and is refused beside the closing panel the page shows', () => {
     const free = { allowed: ['industry episode', 'closing panel'], freeBlocks: true }
