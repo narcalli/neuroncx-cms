@@ -172,7 +172,12 @@ const CASES = {
     'Client names withheld pending publication clearance; outcomes described reflect deployed capability.',
     240,
   ),
-  footerLink: { label: check('cases.footerLink.label', 'View all case studies', 30), url: '/case-studies' },
+  // Addresses are left empty on purpose. The reference page points these at
+  // /case-studies/..., which is not a route on this site: customer stories
+  // live at /customers/[slug], and a customer with Show real name off has no
+  // page of its own at all. The component hides a link unless it has both a
+  // label and an address, so the wording waits here for a real destination.
+  footerLink: { label: check('cases.footerLink.label', 'View all case studies', 30), url: '' },
   cards: [
     {
       tag: check('cases.0.tag', 'Diagnostics', 30),
@@ -180,7 +185,7 @@ const CASES = {
       challenge: check('cases.0.challenge', 'Appointment enquiries arriving across WhatsApp, phone and walk-in, each handled separately.', 260),
       outcome: check('cases.0.outcome', 'One record per patient across every channel, with call quality scored on every call. Full metrics pending client clearance for publication.', 260),
       imageAlt: check('cases.0.imageAlt', 'Diagnostic chain front desk', 160),
-      link: { label: check('cases.0.link.label', 'Read the case study', 30), url: '/case-studies/diagnostic-chain' },
+      link: { label: check('cases.0.link.label', 'Read the case study', 30), url: '' },
     },
     {
       tag: check('cases.1.tag', 'Higher education', 30),
@@ -188,7 +193,7 @@ const CASES = {
       challenge: check('cases.1.challenge', 'Admissions enquiries spread across a call centre, email and a campus visit desk.', 260),
       outcome: check('cases.1.outcome', 'A single applicant record from first enquiry to enrolment, with campaign follow-up driven by live status. Full metrics pending client clearance for publication.', 260),
       imageAlt: check('cases.1.imageAlt', 'University campus admissions', 160),
-      link: { label: check('cases.1.link.label', 'Read the case study', 30), url: '/case-studies/university-admissions' },
+      link: { label: check('cases.1.link.label', 'Read the case study', 30), url: '' },
     },
     {
       tag: check('cases.2.tag', 'Hospitality', 30),
@@ -196,7 +201,7 @@ const CASES = {
       challenge: check('cases.2.challenge', 'Booking enquiries and guest requests split across properties with no shared guest history.', 260),
       outcome: check('cases.2.outcome', 'A shared guest record across properties, with concierge requests routed and tracked centrally. Full metrics pending client clearance for publication.', 260),
       imageAlt: check('cases.2.imageAlt', 'Hotel front desk hospitality', 160),
-      link: { label: check('cases.2.link.label', 'Read the case study', 30), url: '/case-studies/hospitality-group' },
+      link: { label: check('cases.2.link.label', 'Read the case study', 30), url: '' },
     },
   ],
 }
