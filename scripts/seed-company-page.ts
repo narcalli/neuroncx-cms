@@ -12,10 +12,10 @@
  * second navy panel and expandingCardCta would be refused on save.
  *
  * Every word and every alt text comes from the reference page at
- * neuroncx-website/docs/reference/company-page.html. Image fields are left
- * empty: the photos on that page are hosted elsewhere and are uploaded by
- * hand. The alt text beside each one is filled in, so only the files are
- * missing.
+ * neuroncx-website/docs/reference/company-page.html. Each upload field is
+ * filled from the media library by file name, so a photo that has already
+ * been uploaded is attached; one that has not is left empty with its alt
+ * text already in place, ready for a hand upload.
  *
  * Saved as a draft. Nothing is published. Values are checked against their
  * limits and the plain text rule first. Local only.
@@ -247,6 +247,50 @@ const CAREERS = {
   imageSide: 'right',
 }
 
+/**
+ * Which photo belongs in which field, by the name the file was given. The
+ * files come from the reference page and keep their names through the upload,
+ * so a media entry can be found again without storing an id here.
+ */
+const PHOTOS: { key: string; block: string; field: string; array?: string; index?: number }[] = [
+  { key: 'about-hero-team', block: 'companyRecordHero', field: 'image' },
+  { key: 'about-statement-team', block: 'companyStatementPanel', field: 'image' },
+  { key: 'about-pillar-crm', block: 'companyPillarCards', array: 'cards', index: 0, field: 'image' },
+  { key: 'about-pillar-cx', block: 'companyPillarCards', array: 'cards', index: 1, field: 'image' },
+  { key: 'about-pillar-marketing', block: 'companyPillarCards', array: 'cards', index: 2, field: 'image' },
+  { key: 'about-pillar-quality', block: 'companyPillarCards', array: 'cards', index: 3, field: 'image' },
+  { key: 'about-approach-grounded', block: 'companyApproachRows', array: 'rows', index: 0, field: 'image' },
+  { key: 'about-approach-unified', block: 'companyApproachRows', array: 'rows', index: 1, field: 'image' },
+  { key: 'about-approach-cloud', block: 'companyApproachRows', array: 'rows', index: 2, field: 'image' },
+  { key: 'about-industries-banner', block: 'companyIndustryBanner', field: 'image' },
+  { key: 'about-case-diagnostics', block: 'companyCaseCards', array: 'cards', index: 0, field: 'image' },
+  { key: 'about-case-university', block: 'companyCaseCards', array: 'cards', index: 1, field: 'image' },
+  { key: 'about-case-hospitality', block: 'companyCaseCards', array: 'cards', index: 2, field: 'image' },
+  { key: 'about-founder-placeholder', block: 'companyFounderCard', field: 'photo' },
+  { key: 'about-careers-team', block: 'companyCareersSplit', field: 'image' },
+]
+
+/**
+ * Fills each upload field with the matching entry already in the media
+ * library, and leaves the field empty when that photo has not been uploaded
+ * yet. Returns how many were attached.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const attachPhotos = async (payload: any, layout: any[]): Promise<number> => {
+  const media = await payload.find({ collection: 'media', limit: 500, depth: 0, overrideAccess: true })
+  let count = 0
+  for (const spot of PHOTOS) {
+    const doc = media.docs.find((d: { filename?: string }) => (d.filename ?? '').includes(spot.key))
+    if (!doc) continue
+    const block = layout.find((b) => b.blockType === spot.block)
+    const holder = spot.array ? block?.[spot.array]?.[spot.index!] : block
+    if (!holder) continue
+    holder[spot.field] = doc.id
+    count += 1
+  }
+  return count
+}
+
 const CLOSING = {
   blockType: 'agenticClosing',
   heading: check('closing.heading', 'See NeuronCx on your own customer data', 120),
@@ -279,6 +323,7 @@ const run = async () => {
   }
 
   const layout = [HERO, STATEMENT, PILLARS, APPROACH, INDUSTRIES, CASES, FOUNDER, CAREERS, CLOSING]
+  const attached = await attachPhotos(payload, layout)
 
   const created = await payload.create({
     collection: 'pages',
@@ -301,10 +346,15 @@ const run = async () => {
   say(`Created page ${created.id}, status ${(created as any)._status}, ${layout.length} blocks:`)
   for (const block of layout) say(`  ${block.blockType}`)
   say('')
-  say('Image fields are empty on purpose. Upload the photos by hand and set:')
-  say('  hero image, statement panel image, four pillar card images,')
-  say('  three approach row images, industry banner image, three case card')
-  say('  images, founder photo, careers split image. Fifteen in all.')
+  if (attached === PHOTOS.length) {
+    say(`All ${attached} photos were already in the media library and are attached.`)
+  } else {
+    say(`${attached} of ${PHOTOS.length} photos attached from the media library.`)
+    say('The rest are not there yet. Upload them and set the fields by hand:')
+    say('  hero image, statement panel image, four pillar card images,')
+    say('  three approach row images, industry banner image, three case card')
+    say('  images, founder photo, careers split image. Fifteen in all.')
+  }
   process.exit(0)
 }
 
