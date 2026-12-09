@@ -22,6 +22,7 @@ import { ClusterLinks } from './ClusterLinks/config'
 import { ComparisonTable } from './ComparisonTable/config'
 import { HowItWorks } from './HowItWorks/config'
 import { HowItWorks2 } from './HowItWorks2/config'
+import { Milestones } from './Milestones/config'
 import { LogoWall } from './LogoWall/config'
 import { StatHero } from './StatHero/config'
 import { Benefits } from './Benefits/config'
@@ -118,6 +119,7 @@ export const PAGE_LAYOUT_BLOCKS: Block[] = [
     ContactForm,
     HowItWorks,
     HowItWorks2,
+    Milestones,
     ComparisonTable,
     AudienceTabs,
     RecordAnatomy,
