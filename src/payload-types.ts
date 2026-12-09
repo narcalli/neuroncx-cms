@@ -158,6 +158,7 @@ export interface Config {
     integrations: IntegrationsBlock;
     contactForm: ContactFormBlock;
     howItWorks: HowItWorksBlock;
+    milestones: MilestonesBlock;
     comparisonTable: ComparisonTableBlock;
     audienceTabs: AudienceTabsBlock;
     recordAnatomy: RecordAnatomyBlock;
@@ -853,6 +854,7 @@ export interface Page {
     | ContactFormBlock
     | HowItWorksBlock
     | HowItWorks2Block
+    | MilestonesBlock
     | ComparisonTableBlock
     | AudienceTabsBlock
     | RecordAnatomyBlock
@@ -3492,6 +3494,7 @@ export interface Sector {
         | IntegrationsBlock
         | ContactFormBlock
         | HowItWorksBlock
+        | MilestonesBlock
         | ComparisonTableBlock
         | AudienceTabsBlock
         | RecordAnatomyBlock
@@ -8010,6 +8013,72 @@ export interface HowItWorksBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MilestonesBlock".
+ */
+export interface MilestonesBlock {
+  /**
+   * Small line above the heading. Clear it to show no label.
+   */
+  sectionLabel?: string | null;
+  /**
+   * The section heading.
+   */
+  heading: string;
+  /**
+   * One line under the heading, such as how to use the selector.
+   */
+  intro?: string | null;
+  /**
+   * 2 to 6 milestones, in the order they should read. The first one is open when the page loads.
+   */
+  items: {
+    /**
+     * The pill label, such as 2018 or Today. Keep it to a word or a year.
+     */
+    period: string;
+    /**
+     * The short phase name beside the period, such as Where it started.
+     */
+    badge: string;
+    title: string;
+    description: string;
+    /**
+     * One short proof line, shown in a callout under the description.
+     */
+    highlight?: string | null;
+    /**
+     * Fills the right panel. Leave it empty to draw the period as a large numeral on navy instead.
+     */
+    image?: (string | null) | Media;
+    imageAlt?: string | null;
+    id?: string | null;
+  }[];
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.
+   */
+  background?: ('default' | 'white' | 'cloud' | 'navy') | null;
+  width?: ('default' | 'narrow' | 'wide' | 'full') | null;
+  spacingTop?: ('default' | 'none' | 'sm' | 'lg') | null;
+  spacingBottom?: ('default' | 'none' | 'sm' | 'lg') | null;
+  align?: ('default' | 'left' | 'center') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'milestones';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ComparisonTableBlock".
  */
 export interface ComparisonTableBlock {
@@ -10116,6 +10185,7 @@ export interface IntegrationsMaster {
         | IntegrationsBlock
         | ContactFormBlock
         | HowItWorksBlock
+        | MilestonesBlock
         | ComparisonTableBlock
         | AudienceTabsBlock
         | RecordAnatomyBlock
@@ -10884,6 +10954,7 @@ export interface IndustryTopic {
         | IntegrationsBlock
         | ContactFormBlock
         | HowItWorksBlock
+        | MilestonesBlock
         | ComparisonTableBlock
         | AudienceTabsBlock
         | RecordAnatomyBlock
@@ -12185,6 +12256,7 @@ export interface Hub {
         | IntegrationsBlock
         | ContactFormBlock
         | HowItWorksBlock
+        | MilestonesBlock
         | ComparisonTableBlock
         | AudienceTabsBlock
         | RecordAnatomyBlock
@@ -13035,6 +13107,7 @@ export interface PagesSelect<T extends boolean = true> {
         contactForm?: T | ContactFormBlockSelect<T>;
         howItWorks?: T | HowItWorksBlockSelect<T>;
         howItWorks2?: T | HowItWorks2BlockSelect<T>;
+        milestones?: T | MilestonesBlockSelect<T>;
         comparisonTable?: T | ComparisonTableBlockSelect<T>;
         audienceTabs?: T | AudienceTabsBlockSelect<T>;
         recordAnatomy?: T | RecordAnatomyBlockSelect<T>;
@@ -14391,6 +14464,37 @@ export interface HowItWorks2BlockSelect<T extends boolean = true> {
   motion?: T;
   autoplay?: T;
   speed?: T;
+  background?: T;
+  width?: T;
+  spacingTop?: T;
+  spacingBottom?: T;
+  align?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MilestonesBlock_select".
+ */
+export interface MilestonesBlockSelect<T extends boolean = true> {
+  sectionLabel?: T;
+  heading?: T;
+  intro?: T;
+  items?:
+    | T
+    | {
+        period?: T;
+        badge?: T;
+        title?: T;
+        description?: T;
+        highlight?: T;
+        image?: T;
+        imageAlt?: T;
+        id?: T;
+      };
+  motion?: T;
   background?: T;
   width?: T;
   spacingTop?: T;
