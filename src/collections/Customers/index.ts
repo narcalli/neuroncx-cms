@@ -9,6 +9,7 @@ import type {
 import { checkbox as validateCheckbox, text as validateText } from 'payload/shared'
 
 import { authenticated } from '../../access/authenticated'
+import { seoTab } from '../../fields/seo'
 import { storyLexical } from '../../fields/storyLexical'
 import { byLinked, revalidateIndustriesShowing } from '../Sectors/revalidate'
 import { revalidateOnSite, revalidateOnSiteAfterDelete } from '../../hooks/revalidateOnSite'
@@ -74,7 +75,10 @@ export const stripForVisitors = (input: Record<string, any>) => {
     doc.hasOwnPage = false
     // description ("About the organisation") is dropped too: it would name
     // the organisation even with the name hidden.
-    drop('image', 'quotes', 'results', 'locations', 'city', 'description', 'heroHeading', 'heroSubheading', 'challenge', 'approach', 'storySections')
+    // meta goes with them: an SEO title or description is written about the
+    // client and would name them. Nothing is lost by dropping it, because a
+    // customer with the name hidden has no page of its own to be found.
+    drop('image', 'quotes', 'results', 'locations', 'city', 'description', 'heroHeading', 'heroSubheading', 'challenge', 'approach', 'storySections', 'meta')
   }
 
   drop('anonymisedName', 'showName')
@@ -92,6 +96,7 @@ const realNameForVisitors: CollectionAfterReadHook = ({ doc, req }) => {
 const PROTECTED = new Set([
   'name', 'slug', 'anonymisedName', 'showName', 'city', 'locations', 'description', 'image',
   'quotes', 'results', 'heroHeading', 'heroSubheading', 'challenge', 'approach', 'storySections',
+  'meta',
 ])
 const touchesProtected = (where: unknown): boolean => {
   if (!where || typeof where !== 'object') return false
@@ -343,6 +348,11 @@ export const Customers: CollectionConfig = {
               ],
             },
           ],
+        },
+        {
+          ...seoTab(),
+          description:
+            'Only used when "Own page" is ticked: a customer without one has no page for a search engine to find. Dropped for a customer whose real name is hidden, because a title or description would name them.',
         },
       ],
     },
