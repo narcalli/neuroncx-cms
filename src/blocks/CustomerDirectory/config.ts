@@ -3,6 +3,9 @@ import type { Block } from 'payload'
 /**
  * A directory of customers, one row per case study, filtered by sector on the
  * page. Rows come from the customers collection. Nothing is entered per row.
+ *
+ * Either every customer, which is what the customers page wants, or a short
+ * hand-picked row for a section on another page.
  */
 export const CustomerDirectory: Block = {
   slug: 'customerDirectory',
@@ -13,12 +16,41 @@ export const CustomerDirectory: Block = {
     { name: 'heading', type: 'text', label: 'Heading', maxLength: 100 },
     { name: 'intro', type: 'textarea', label: 'Intro', maxLength: 300 },
     {
+      name: 'populateBy',
+      type: 'select',
+      label: 'Show',
+      defaultValue: 'collection',
+      options: [
+        { label: 'Every customer (optionally by sector)', value: 'collection' },
+        { label: 'Hand-picked customers', value: 'selection' },
+      ],
+      admin: {
+        description:
+          'Every customer suits the customers page. Hand-picked suits a section on another page, where a short row is enough.',
+      },
+    },
+    {
       name: 'sectors',
       type: 'relationship',
       relationTo: 'sectors',
       hasMany: true,
       label: 'Sectors to include (optional)',
-      admin: { description: 'Leave empty to show every sector.' },
+      admin: {
+        condition: (_, siblingData) => siblingData?.populateBy !== 'selection',
+        description: 'Leave empty to show every sector.',
+      },
+    },
+    {
+      name: 'selectedDocs',
+      type: 'relationship',
+      relationTo: 'customers',
+      hasMany: true,
+      maxRows: 6,
+      label: 'Customers',
+      admin: {
+        condition: (_, siblingData) => siblingData?.populateBy === 'selection',
+        description: 'Up to six, drawn in the order you add them.',
+      },
     },
     {
       name: 'showFilters',

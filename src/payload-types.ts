@@ -5809,9 +5809,17 @@ export interface CustomerDirectoryBlock {
   heading?: string | null;
   intro?: string | null;
   /**
+   * Every customer suits the customers page. Hand-picked suits a section on another page, where a short row is enough.
+   */
+  populateBy?: ('collection' | 'selection') | null;
+  /**
    * Leave empty to show every sector.
    */
   sectors?: (string | Sector)[] | null;
+  /**
+   * Up to six, drawn in the order you add them.
+   */
+  selectedDocs?: (string | Customer)[] | null;
   showFilters?: boolean | null;
   layout?: ('list' | 'grid') | null;
   emptyStateText?: string | null;
@@ -13831,7 +13839,9 @@ export interface CustomerDirectoryBlockSelect<T extends boolean = true> {
   eyebrow?: T;
   heading?: T;
   intro?: T;
+  populateBy?: T;
   sectors?: T;
+  selectedDocs?: T;
   showFilters?: T;
   layout?: T;
   emptyStateText?: T;
