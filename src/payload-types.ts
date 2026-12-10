@@ -3199,6 +3199,22 @@ export interface Customer {
         id?: string | null;
       }[]
     | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+    /**
+     * The one search phrase this page is written for. No page or entry shares a primary keyword with another.
+     */
+    primaryKeyword?: string | null;
+    /**
+     * The page stays on the site for anyone with the link, but search engines are asked to leave it out and it is not listed in the sitemap.
+     */
+    noIndex?: boolean | null;
+  };
   updatedBy?: (string | null) | User;
   rolledBackFrom?: string | null;
   updatedAt: string;
@@ -16647,6 +16663,15 @@ export interface CustomersSelect<T extends boolean = true> {
         person?: T;
         role?: T;
         id?: T;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+        primaryKeyword?: T;
+        noIndex?: T;
       };
   updatedBy?: T;
   rolledBackFrom?: T;
