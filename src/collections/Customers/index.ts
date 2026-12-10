@@ -244,6 +244,46 @@ export const Customers: CollectionConfig = {
               admin: { description: 'Transparent PNG or SVG.' },
             },
             { name: 'logoScale', type: 'number', min: 50, max: 200, defaultValue: 100 },
+            {
+              type: 'collapsible',
+              label: 'Story card',
+              admin: {
+                description:
+                  'What this customer looks like on a card: a photo, a headline, and the challenge and outcome in a line each. These five are shown even when the real name is hidden, so write them so they describe the work and not the client.',
+              },
+              fields: [
+                {
+                  name: 'cardPhoto',
+                  type: 'upload',
+                  relationTo: 'media',
+                  label: 'Photo',
+                  admin: {
+                    description:
+                      'Not the logo. A general photograph, never the premises, the staff or anything else that would say who this is.',
+                  },
+                },
+                { name: 'cardPhotoAlt', type: 'text', maxLength: 160, label: 'What the photo shows' },
+                {
+                  name: 'cardTitle',
+                  type: 'text',
+                  maxLength: 90,
+                  label: 'Headline',
+                  admin: { description: 'What changed, in a few words, such as: One record across every branch.' },
+                },
+                {
+                  name: 'cardChallenge',
+                  type: 'textarea',
+                  maxLength: 260,
+                  label: 'Challenge',
+                },
+                {
+                  name: 'cardOutcome',
+                  type: 'textarea',
+                  maxLength: 260,
+                  label: 'Outcome',
+                },
+              ],
+            },
           ],
         },
         {

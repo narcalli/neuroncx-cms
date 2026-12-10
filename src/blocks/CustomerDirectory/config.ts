@@ -53,6 +53,27 @@ export const CustomerDirectory: Block = {
       },
     },
     {
+      type: 'row',
+      fields: [
+        {
+          name: 'challengeLabel',
+          type: 'text',
+          label: 'Challenge label',
+          maxLength: 20,
+          defaultValue: 'Challenge',
+          admin: { width: '50%', condition: (_, siblingData) => siblingData?.layout !== 'list' },
+        },
+        {
+          name: 'outcomeLabel',
+          type: 'text',
+          label: 'Outcome label',
+          maxLength: 20,
+          defaultValue: 'Outcome',
+          admin: { width: '50%', condition: (_, siblingData) => siblingData?.layout !== 'list' },
+        },
+      ],
+    },
+    {
       name: 'showFilters',
       type: 'checkbox',
       label: 'Show sector filters',
