@@ -1,5 +1,12 @@
 # Customers.md
 
+> **The schema in section 2 is out of date.** It describes a `caseStudies`
+> collection with `title`, `clientName`, `outcomeHeadline` and `metrics`. The
+> collection was built as `customers` with a different shape, and section 3
+> was a target design that was not followed. For fields as they stand, read
+> `customers_as_built.md` in this folder. The policy here on naming,
+> permission and what is visible when still holds.
+
 ---
 
 ## collection: customers
