@@ -164,6 +164,6 @@ If a sentence would only make sense to someone who knows which client it is, rew
 
 - `results` is capped at 4 in the CMS and the customer page shows at most 4. A fifth cannot be entered.
 - The customer page never renders `summary`, `tagline` or `description`.
-- `StoryCard.tsx` duplicates the values in `blocks/CompanyCaseCards/Component.tsx` rather than sharing a card. Nothing local renders that block, so a refactor could not be checked against the page it is live on. Fold them together when something renders both.
+- `StoryCard.tsx` duplicates the values in `blocks/CompanyCaseCards/Component.tsx` rather than sharing a card. The two should be folded into one. When that was written it was thought nothing local drew the block; in fact the `company` page carries it, as a draft, so it can be checked through draft preview. Note that draft is behind the live page: its three cards have no photo and different titles.
 - The website keeps its own hand-maintained copy of `payload-types.ts`. Adding a field to this collection means mirroring it there by hand; it is not generated.
 - Payload strips unknown fields on write and the CMS dev server loads its config at boot. After adding a field, **restart the CMS dev server** or a seed script will save blanks without complaining.
