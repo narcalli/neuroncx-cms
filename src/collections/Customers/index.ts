@@ -377,14 +377,29 @@ export const Customers: CollectionConfig = {
               admin: {
                 ...whenOwnPage,
                 description:
-                  'The labelled facts under the hero, in this order. A number on its own is shown with commas (1200 shows as 1,200); a year is left as typed. A row with no value is not shown, and with none the strip is not shown.',
+                  'The figures under the hero, in this order: each number large, with its description under it. A number on its own is shown with commas (1200 shows as 1,200); anything else, such as 93%, 4x or 2014, is shown as typed. A row with no number is not shown, and with none the strip is not shown.',
               },
               fields: [
                 {
                   type: 'row',
+                  // The stored names are value and label from before the strip
+                  // showed figures; only what the admin calls them changed.
                   fields: [
-                    { name: 'label', type: 'text', required: true, maxLength: 30, admin: { width: '40%', description: 'Such as Beds.' } },
-                    { name: 'value', type: 'text', maxLength: 80, admin: { width: '60%', description: 'Such as 400, or 10 branches.' } },
+                    {
+                      name: 'value',
+                      type: 'text',
+                      maxLength: 16,
+                      label: 'Number',
+                      admin: { width: '35%', description: 'Short, such as 93%, 4x or 1,200.' },
+                    },
+                    {
+                      name: 'label',
+                      type: 'text',
+                      required: true,
+                      maxLength: 60,
+                      label: 'Description',
+                      admin: { width: '65%', description: 'What the number counts, such as Calls answered, up from 70%.' },
+                    },
                   ],
                 },
               ],
@@ -396,7 +411,7 @@ export const Customers: CollectionConfig = {
               admin: {
                 ...whenOwnPage,
                 description:
-                  'The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". Add Results, Quote, table and image blocks anywhere. Pasted Markdown converts as you paste: ## and ### headings, lists, bold, italic, links, pipe tables, and > quotes into Quote blocks (inside a quote, lines "person:", "role:" and "photo:" with the file name of an image in Media fill those fields). The page shows the story once it has body text: headings alone are not shown.',
+                  'The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". H3 to H5 are smaller headings inside a section. Add Results, Quote, table and image blocks anywhere. Pasted Markdown converts as you paste: ## to ##### headings, lists, bold, italic, links, pipe tables, and > quotes into Quote blocks (inside a quote, lines "person:", "role:" and "photo:" with the file name of an image in Media fill those fields). The page shows the story once it has body text: headings alone are not shown.',
               },
             },
             {

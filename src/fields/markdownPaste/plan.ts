@@ -9,8 +9,8 @@
  * needed before it is treated as Markdown; a list alone is not enough, so
  * the editor's own paste keeps that formatting.
  *
- * The Markdown is tidied for the story editor, which has H2 and H3 only:
- * # becomes ##, and #### to ###### become ###. Table cells lose the spaces
+ * The Markdown is tidied for the story editor, which has H2 to H5: # becomes
+ * ##, and ###### becomes #####. Table cells lose the spaces
  * around them, which the table converter would otherwise keep. A > quote
  * becomes a Quote block: lines "person: ...", "role: ..." and "photo: <file
  * name in Media>" fill those fields; every other line is the quote.
@@ -44,7 +44,7 @@ const TABLE_ROW = /^\s*\|.*\|\s*$/
 const tidy = (line: string): string => {
   const heading = /^(\s{0,3})(#{1,6})(\s+.*)$/.exec(line)
   if (heading) {
-    const level = heading[2].length <= 2 ? '##' : '###'
+    const level = '#'.repeat(Math.min(Math.max(heading[2].length, 2), 5))
     return `${heading[1]}${level}${heading[3]}`
   }
   if (TABLE_ROW.test(line)) {

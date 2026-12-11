@@ -46,7 +46,7 @@ const ctx = { disableRevalidate: true, skipRag: true }
 const text = (t: string) => ({ type: 'text', version: 1, text: t, format: 0, detail: 0, mode: 'normal', style: '' })
 const base = { version: 1, direction: 'ltr', format: '', indent: 0 }
 const p = (t: string) => ({ ...base, type: 'paragraph', textFormat: 0, children: [text(t)] })
-const h = (tag: 'h2' | 'h3', t: string) => ({ ...base, type: 'heading', tag, children: [text(t)] })
+const h = (tag: 'h2' | 'h3' | 'h4' | 'h5', t: string) => ({ ...base, type: 'heading', tag, children: [text(t)] })
 const ul = (...items: string[]) => ({
   ...base,
   type: 'list',
@@ -200,26 +200,31 @@ try {
   // 2b. A story whose sections are H3s, like Ovum: one H2 and several H3s.
   // With fewer than two H2s or Section headings, the list is the H2s and H3s.
   out.push('A story whose sections are H3s:')
+  // A fresh slug each run, so the website's data cache never answers with an earlier run.
+  const h3Slug = `zt-story-h3-${Date.now().toString(36)}`
   await make(
     customer(
-      'zt-story-h3',
+      h3Slug,
       doc(
         h('h2', 'The one main heading'),
         p('Opening text ZTH3.'),
         h('h3', 'First subsection'),
         p('Text.'),
         h('h3', 'Second subsection'),
+        h('h4', 'A smaller heading'),
+        h('h5', 'A note heading'),
         p('Text.'),
       ),
     ),
   )
-  const h3Page = articleOf((await page('/customers/zt-story-h3')).html)
+  const h3Page = articleOf((await page(`/customers/${h3Slug}`)).html)
   const h3Links = tocLinks(h3Page)
   check(
     h3Links.join('|') === 'the-one-main-heading=The one main heading|first-subsection=First subsection|second-subsection=Second subsection',
     `"On this page" lists the H2 and the H3s, in order (${h3Links.join(', ')})`,
   )
   check(h3Page.includes('<h3 id="first-subsection"') && h3Page.includes('<h3 id="second-subsection"'), 'the H3s carry the anchors the list links to')
+  check(/<h4[^>]*>A smaller heading<\/h4>/.test(h3Page) && /<h5[^>]*>A note heading<\/h5>/.test(h3Page), 'H4 and H5 render as headings, and are not listed')
 
   // 2c. A single heading: no list.
   out.push('A story with a single heading:')

@@ -61,8 +61,11 @@ const make = async (data: Record<string, unknown>) => {
 const page = async (slug: string) => (await (await fetch(`${SITE}/customers/${slug}`)).text()).replace(/<!-- -->/g, '')
 // The strip's rows as label=value, in order.
 const stripOf = (html: string) => {
-  const dl = /<dl class="ncx-cust__facts"[\s\S]*?<\/dl>/.exec(html)?.[0] || ''
-  return [...dl.matchAll(/<dt[^>]*>([^<]*)<\/dt><dd>([^<]*)<\/dd>/g)].map((m) => `${m[1]}=${m[2]}`)
+  // Each row: the number first, then what it counts.
+  const list = /<ul class="ncx-cust__facts"[\s\S]*?<\/ul>/.exec(html)?.[0] || ''
+  return [...list.matchAll(/<div class="ncx-cust__fact-value">([^<]*)<\/div><p class="ncx-cust__fact-label">([^<]*)<\/p>/g)].map(
+    (m) => `${m[2]}=${m[1]}`,
+  )
 }
 
 try {

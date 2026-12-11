@@ -3129,23 +3129,23 @@ export interface Customer {
   heroHeading?: string | null;
   heroSubheading?: string | null;
   /**
-   * The labelled facts under the hero, in this order. A number on its own is shown with commas (1200 shows as 1,200); a year is left as typed. A row with no value is not shown, and with none the strip is not shown.
+   * The figures under the hero, in this order: each number large, with its description under it. A number on its own is shown with commas (1200 shows as 1,200); anything else, such as 93%, 4x or 2014, is shown as typed. A row with no number is not shown, and with none the strip is not shown.
    */
   facts?:
     | {
         /**
-         * Such as Beds.
-         */
-        label: string;
-        /**
-         * Such as 400, or 10 branches.
+         * Short, such as 93%, 4x or 1,200.
          */
         value?: string | null;
+        /**
+         * What the number counts, such as Calls answered, up from 70%.
+         */
+        label: string;
         id?: string | null;
       }[]
     | null;
   /**
-   * The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". Add Results, Quote, table and image blocks anywhere. Pasted Markdown converts as you paste: ## and ### headings, lists, bold, italic, links, pipe tables, and > quotes into Quote blocks (inside a quote, lines "person:", "role:" and "photo:" with the file name of an image in Media fill those fields). The page shows the story once it has body text: headings alone are not shown.
+   * The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". H3 to H5 are smaller headings inside a section. Add Results, Quote, table and image blocks anywhere. Pasted Markdown converts as you paste: ## to ##### headings, lists, bold, italic, links, pipe tables, and > quotes into Quote blocks (inside a quote, lines "person:", "role:" and "photo:" with the file name of an image in Media fill those fields). The page shows the story once it has body text: headings alone are not shown.
    */
   story?: {
     root: {
@@ -16623,8 +16623,8 @@ export interface CustomersSelect<T extends boolean = true> {
   facts?:
     | T
     | {
-        label?: T;
         value?: T;
+        label?: T;
         id?: T;
       };
   story?: T;

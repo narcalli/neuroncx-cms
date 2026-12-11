@@ -38,7 +38,7 @@ export const storyLexical = lexicalEditor({
 })
 
 /**
- * The editor for a customer's whole story as one article: H2 and H3
+ * The editor for a customer's whole story as one article: H2 to H5
  * headings, lists, bold, italic, links and tables, plus images (MediaBlock), a
  * Section heading (an H2 with an eyebrow), a Quote and a Results band. The
  * page lists plain H2s and Section headings in its "On this page" list.
@@ -47,7 +47,7 @@ export const storyLexical = lexicalEditor({
 export const articleLexical = lexicalEditor({
   features: [
     ParagraphFeature(),
-    HeadingFeature({ enabledHeadingSizes: ['h2', 'h3'] }),
+    HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4', 'h5'] }),
     UnorderedListFeature(),
     OrderedListFeature(),
     BoldFeature(),
