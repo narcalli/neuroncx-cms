@@ -12,7 +12,7 @@ import { checkbox as validateCheckbox, text as validateText } from 'payload/shar
 
 import { authenticated } from '../../access/authenticated'
 import { seoTab } from '../../fields/seo'
-import { storyLexical } from '../../fields/storyLexical'
+import { articleLexical, storyLexical } from '../../fields/storyLexical'
 import { byLinked, revalidateIndustriesShowing } from '../Sectors/revalidate'
 import { revalidateOnSite, revalidateOnSiteAfterDelete } from '../../hooks/revalidateOnSite'
 
@@ -89,7 +89,7 @@ export const stripForVisitors = (input: Record<string, any>) => {
     // meta goes with them: an SEO title or description is written about the
     // client and would name them. Nothing is lost by dropping it, because a
     // customer with the name hidden has no page of its own to be found.
-    drop('image', 'quotes', 'results', 'locations', 'locationsLabel', 'city', 'description', 'heroHeading', 'heroSubheading', 'challengeEyebrow', 'challenge', 'approachEyebrow', 'approach', 'storySections', 'meta')
+    drop('image', 'quotes', 'results', 'locations', 'locationsLabel', 'city', 'description', 'heroHeading', 'heroSubheading', 'story', 'challengeEyebrow', 'challenge', 'approachEyebrow', 'approach', 'storySections', 'meta')
   }
 
   drop('anonymisedName', 'showName')
@@ -106,7 +106,7 @@ const realNameForVisitors: CollectionAfterReadHook = ({ doc, req }) => {
 // entry and so confirm that a client called Ovum exists.
 const PROTECTED = new Set([
   'name', 'slug', 'anonymisedName', 'showName', 'city', 'locations', 'locationsLabel', 'description', 'image',
-  'quotes', 'results', 'heroHeading', 'heroSubheading', 'challengeEyebrow', 'challenge', 'approachEyebrow',
+  'quotes', 'results', 'heroHeading', 'heroSubheading', 'story', 'challengeEyebrow', 'challenge', 'approachEyebrow',
   'approach', 'storySections',
   'meta',
 ])
@@ -393,6 +393,16 @@ export const Customers: CollectionConfig = {
           fields: [
             { name: 'heroHeading', type: 'text', maxLength: 70, admin: whenOwnPage },
             { name: 'heroSubheading', type: 'textarea', maxLength: 200, admin: whenOwnPage },
+            {
+              name: 'story',
+              type: 'richText',
+              editor: articleLexical,
+              admin: {
+                ...whenOwnPage,
+                description:
+                  'The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". Add Results, Quote and image blocks anywhere. The page uses this once it has body text; until then it shows the fields below.',
+              },
+            },
             {
               name: 'challengeEyebrow',
               type: 'text',

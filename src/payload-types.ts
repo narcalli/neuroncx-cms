@@ -3142,6 +3142,24 @@ export interface Customer {
   heroHeading?: string | null;
   heroSubheading?: string | null;
   /**
+   * The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". Add Results, Quote and image blocks anywhere. The page uses this once it has body text; until then it shows the fields below.
+   */
+  story?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
    * The small label above The challenge, such as Context. The section number is added for you.
    */
   challengeEyebrow?: string | null;
@@ -16663,6 +16681,7 @@ export interface CustomersSelect<T extends boolean = true> {
   integrations?: T;
   heroHeading?: T;
   heroSubheading?: T;
+  story?: T;
   challengeEyebrow?: T;
   challenge?: T;
   approachEyebrow?: T;
@@ -18814,6 +18833,56 @@ export interface CodeBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'code';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StorySectionBlock".
+ */
+export interface StorySectionBlock {
+  /**
+   * The small label above the heading, such as Context or 01. Optional.
+   */
+  eyebrow?: string | null;
+  heading: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'storySection';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StoryQuoteBlock".
+ */
+export interface StoryQuoteBlock {
+  quote: string;
+  /**
+   * Optional. Leave empty to show the role alone.
+   */
+  person?: string | null;
+  role?: string | null;
+  /**
+   * Optional. Shown small, beside the name and role.
+   */
+  photo?: (string | null) | Media;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'storyQuote';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StoryResultsBlock".
+ */
+export interface StoryResultsBlock {
+  results: {
+    metric: string;
+    value: string;
+    baseline?: string | null;
+    period?: string | null;
+    source?: string | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'storyResults';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
