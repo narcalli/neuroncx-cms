@@ -4,9 +4,10 @@
  * (the name), City, Sites (locations and the Sites word), Customer since and
  * Products (names joined with ·), each left out when empty. Covers the
  * customers and their saved versions (drafts and History), so the admin,
- * which opens the newest version, shows them too. A record that already has
- * a facts field, even an empty one, is left alone, so a second run changes
- * nothing and an edited strip is never overwritten.
+ * which opens the newest version, shows them too. A record with at least one
+ * fact is left alone, so a second run changes nothing and a filled strip is
+ * never overwritten. An empty list counts as not filled: a customer saved in
+ * the admin after the field arrived, before this ran, holds one.
  *
  * Usage (from neuroncx-cms):
  *   NODE_OPTIONS="--no-deprecation --import=tsx/esm" node --env-file=.env scripts/copy-customer-facts.ts [--dry-run] [--remote]
@@ -90,7 +91,10 @@ const targets = [
 let written = 0
 for (const t of targets) {
   const docs = await t.model
-    .find({ [`${t.prefix}hasOwnPage`]: true, [`${t.prefix}facts`]: { $exists: false } })
+    .find({
+      [`${t.prefix}hasOwnPage`]: true,
+      $or: [{ [`${t.prefix}facts`]: { $exists: false } }, { [`${t.prefix}facts`]: null }, { [`${t.prefix}facts`]: { $size: 0 } }],
+    })
     .lean()
   say(`\n${t.label}: ${docs.length} without a Facts strip`)
   for (const d of docs) {
