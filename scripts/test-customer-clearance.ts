@@ -46,7 +46,7 @@ const product = (await payload.find({ collection: 'products', limit: 1, override
 const media = (await payload.find({ collection: 'media', limit: 1, overrideAccess: true })).docs[0]
 
 // Fields a visitor must never get for a customer with Show real name off.
-const HIDDEN = ['image', 'quotes', 'results', 'locations', 'locationsLabel', 'city', 'description', 'heroHeading', 'heroSubheading', 'challengeEyebrow', 'challenge', 'approachEyebrow', 'approach', 'storySections']
+const HIDDEN = ['image', 'quotes', 'results', 'locations', 'locationsLabel', 'city', 'description', 'heroHeading', 'heroSubheading', 'story', 'challengeEyebrow', 'challenge', 'approachEyebrow', 'approach', 'storySections']
 const present = (v: unknown) => v != null && !(Array.isArray(v) && v.length === 0)
 
 const base = (n: string) => ({
@@ -72,6 +72,7 @@ const base = (n: string) => ({
   ],
   heroHeading: 'How they cut no-shows',
   heroSubheading: 'A subheading.',
+  story: rich('The story as one article.'),
   challengeEyebrow: 'Context',
   challenge: rich('The challenge.'),
   approachEyebrow: 'Solution',
@@ -123,6 +124,7 @@ try {
   check(n?.name === 'ZT Named' && n?.slug === 'zt-named' && n?.hasOwnPage === true, 'Show real name on: real name, slug and own page')
   check(present(n?.image) && n?.quotes?.length === 2 && n?.results?.length === 2, 'Show real name on: logo, both quotes and both results')
   check(n?.city === 'Testpur' && n?.locations === 12 && present(n?.description) && present(n?.challenge) && present(n?.storySections), 'Show real name on: city, locations, description and story')
+  check(present(n?.story), 'Show real name on: the story article is served')
 
   const a = find(String(anon.id))
   check(a?.name === 'A test organisation (Anon)', `Show real name off: anonymised name ("${a?.name}")`)
@@ -159,7 +161,7 @@ try {
     await fetch(`${CMS}/api/graphql`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: '{ Customers(limit: 500) { docs { id name clientName adminTitle slug hasOwnPage anonymisedName showName city locations locationsLabel image { id } quotes { quote } results { metric } heroHeading challengeEyebrow challenge approachEyebrow description storySections { heading } } } }' }),
+      body: JSON.stringify({ query: '{ Customers(limit: 500) { docs { id name clientName adminTitle slug hasOwnPage anonymisedName showName city locations locationsLabel image { id } quotes { quote } results { metric } heroHeading story challengeEyebrow challenge approachEyebrow description storySections { heading } } } }' }),
     })
   ).json()
   const gAll = gql?.data?.Customers?.docs || []
@@ -251,6 +253,18 @@ try {
   const unsaved = await payload.findByID({ collection: 'customers', id: plain.id, overrideAccess: true })
   const stored = (await model.findOne({ _id: plain.id }).lean())?.adminTitle
   check(stored === undefined && unsaved.adminTitle === 'ZT Title', 'a record never re-saved still reads with a title, not a blank')
+
+  // The story article: empty when a customer is created, and nothing is added on save.
+  out.push('Story article (Local API):')
+  const storyField = (payload.collections as any).customers.config.flattenedFields.find((f: any) => f.name === 'story')
+  check(Boolean(storyField) && storyField.type === 'richText' && storyField.defaultValue === undefined, 'the story field has no default value')
+  const { story: _unused, ...withoutStory } = base('Empty')
+  const fresh = await make({ ...withoutStory, showName: true, status: 'active' })
+  const isEmpty = (v: any) => v == null || !(v?.root?.children || []).length
+  check(isEmpty(fresh.story), 'a new customer starts with an empty story')
+  const resaved = await upd(fresh.id, { order: 9 })
+  const resavedAgain = await upd(fresh.id, { summary: 'Saved again with a different summary.' })
+  check(isEmpty(resaved.story) && isEmpty(resavedAgain.story), 'saving an existing customer leaves its story empty')
 } finally {
   for (const r of created.reverse()) await payload.delete({ collection: r.collection, id: r.id, overrideAccess: true, context: ctx }).catch(() => {})
   out.push(`Cleanup: deleted ${created.length} test records`)

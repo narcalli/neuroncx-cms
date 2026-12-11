@@ -1,4 +1,5 @@
 import {
+  BlocksFeature,
   BoldFeature,
   FixedToolbarFeature,
   HeadingFeature,
@@ -9,6 +10,10 @@ import {
   UnorderedListFeature,
 } from '@payloadcms/richtext-lexical'
 
+import { MediaBlock } from '../blocks/MediaBlock/config'
+import { StoryQuote } from '../blocks/StoryQuote/config'
+import { StoryResults } from '../blocks/StoryResults/config'
+import { StorySection } from '../blocks/StorySection/config'
 import { siteLinkFeature } from './defaultLexical'
 
 /**
@@ -26,6 +31,26 @@ export const storyLexical = lexicalEditor({
     BoldFeature(),
     ItalicFeature(),
     siteLinkFeature,
+    FixedToolbarFeature(),
+  ],
+})
+
+/**
+ * The editor for a customer's whole story as one article: H2 and H3
+ * headings, lists, bold, italic and links, plus images (MediaBlock), a
+ * Section heading (an H2 with an eyebrow), a Quote and a Results band. The
+ * page lists plain H2s and Section headings in its "On this page" list.
+ */
+export const articleLexical = lexicalEditor({
+  features: [
+    ParagraphFeature(),
+    HeadingFeature({ enabledHeadingSizes: ['h2', 'h3'] }),
+    UnorderedListFeature(),
+    OrderedListFeature(),
+    BoldFeature(),
+    ItalicFeature(),
+    siteLinkFeature,
+    BlocksFeature({ blocks: [StorySection, StoryQuote, StoryResults, MediaBlock] }),
     FixedToolbarFeature(),
   ],
 })
