@@ -45,6 +45,15 @@ const slugRule: Validate = (value, options) => {
     : 'Lowercase letters, numbers and single dashes only, for example ovum-hospitals.'
 }
 
+// A year, typed: whole, four digits, and not in the future.
+const sinceRule: Validate = (value) => {
+  if (value == null || value === '') return true
+  const year = new Date().getFullYear()
+  return Number.isInteger(value) && value >= 1990 && value <= year
+    ? true
+    : `A year between 1990 and ${year}, such as 2024.`
+}
+
 // The Story tab's fields only appear for a customer with its own page.
 const whenOwnPage = { condition: (data: { hasOwnPage?: boolean }) => Boolean(data?.hasOwnPage) }
 
@@ -309,7 +318,13 @@ export const Customers: CollectionConfig = {
               label: 'Sites word',
               admin: { description: 'The word after the number, such as branches, clinics or campuses. Empty shows the number alone.' },
             },
-            { name: 'since', type: 'date' },
+            {
+              name: 'since',
+              type: 'number',
+              label: 'Customer since',
+              validate: sinceRule,
+              admin: { description: 'The year they became a customer, such as 2024.', step: 1 },
+            },
             { name: 'products', type: 'relationship', relationTo: 'products', hasMany: true, admin: { sortOptions: 'order' } },
             { name: 'integrations', type: 'relationship', relationTo: 'integrations', hasMany: true, admin: { sortOptions: 'order' } },
           ],
