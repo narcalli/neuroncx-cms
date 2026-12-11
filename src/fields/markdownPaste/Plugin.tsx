@@ -4,8 +4,10 @@ import type { PluginComponent } from '@payloadcms/richtext-lexical'
 import { useEditorConfigContext } from '@payloadcms/richtext-lexical/client'
 import {
   $createParagraphNode,
+  $getSelection,
   $insertNodes,
   $parseSerializedNode,
+  $setSelection,
   COMMAND_PRIORITY_HIGH,
   PASTE_COMMAND,
   type LexicalNode,
@@ -54,6 +56,9 @@ export const MarkdownPastePlugin: PluginComponent = () => {
       if (missing.length) problems.push(`Photo not found in Media: ${missing.join(', ')}. The quote was added without it; pick the photo on the Quote block.`)
 
       editor.update(() => {
+        // Converting Markdown moves the selection into the holder below, which
+        // is not in the document, so the paste point is kept and put back.
+        const pastePoint = $getSelection()?.clone() ?? null
         const nodes: LexicalNode[] = []
         for (const part of plan.parts) {
           if (part.kind === 'quote') {
@@ -81,6 +86,7 @@ export const MarkdownPastePlugin: PluginComponent = () => {
             nodes.push(...holder.getChildren())
           }
         }
+        $setSelection(pastePoint)
         if (nodes.length) $insertNodes(nodes)
       })
       for (const message of problems) toast.warning(message)
