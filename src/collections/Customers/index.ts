@@ -89,7 +89,8 @@ export const stripForVisitors = (input: Record<string, any>) => {
     // meta goes with them: an SEO title or description is written about the
     // client and would name them. Nothing is lost by dropping it, because a
     // customer with the name hidden has no page of its own to be found.
-    drop('image', 'locations', 'locationsLabel', 'city', 'description', 'heroHeading', 'heroSubheading', 'story', 'meta')
+    // whatTheyUse holds headings written for the customer's own page.
+    drop('image', 'locations', 'locationsLabel', 'city', 'description', 'heroHeading', 'heroSubheading', 'story', 'whatTheyUse', 'meta')
   }
 
   drop('anonymisedName', 'showName')
@@ -106,7 +107,7 @@ const realNameForVisitors: CollectionAfterReadHook = ({ doc, req }) => {
 // entry and so confirm that a client called Ovum exists.
 const PROTECTED = new Set([
   'name', 'slug', 'anonymisedName', 'showName', 'city', 'locations', 'locationsLabel', 'description', 'image',
-  'heroHeading', 'heroSubheading', 'story', 'meta',
+  'heroHeading', 'heroSubheading', 'story', 'whatTheyUse', 'meta',
 ])
 const touchesProtected = (where: unknown): boolean => {
   if (!where || typeof where !== 'object') return false
@@ -400,6 +401,59 @@ export const Customers: CollectionConfig = {
                 description:
                   'The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". Add Results, Quote, table and image blocks anywhere. Pasted Markdown converts as you paste: ## and ### headings, lists, bold, italic, links, pipe tables, and > quotes into Quote blocks (inside a quote, lines "person:", "role:" and "photo:" with the file name of an image in Media fill those fields). The page shows the story once it has body text: headings alone are not shown.',
               },
+            },
+            {
+              // The section under the story listing the customer's products and
+              // integrations (chosen on the Profile tab). An empty heading
+              // shows the default named in its description.
+              name: 'whatTheyUse',
+              type: 'group',
+              label: 'What they use section',
+              admin: {
+                ...whenOwnPage,
+                description: 'The products and integrations chosen on the Profile tab, shown under the story.',
+              },
+              fields: [
+                { name: 'show', type: 'checkbox', label: 'Show this section', defaultValue: true },
+                {
+                  type: 'row',
+                  admin: { condition: (_, siblingData) => siblingData?.show !== false },
+                  fields: [
+                    {
+                      name: 'eyebrow',
+                      type: 'text',
+                      maxLength: 40,
+                      admin: { width: '50%', description: 'The small line above the heading, such as Stack deployed. Empty shows none.' },
+                    },
+                    {
+                      name: 'heading',
+                      type: 'text',
+                      maxLength: 60,
+                      admin: { width: '50%', description: 'Empty shows: What they use' },
+                    },
+                  ],
+                },
+                {
+                  type: 'row',
+                  admin: { condition: (_, siblingData) => siblingData?.show !== false },
+                  fields: [
+                    {
+                      name: 'productsHeading',
+                      type: 'text',
+                      maxLength: 40,
+                      label: 'Products heading',
+                      admin: { width: '50%', description: 'Empty shows: Products' },
+                    },
+                    {
+                      name: 'integrationsHeading',
+                      type: 'text',
+                      maxLength: 40,
+                      label: 'Integrations heading',
+                      admin: { width: '50%', description: 'Empty shows: Integrations' },
+                    },
+                  ],
+                },
+              ],
             },
           ],
         },

@@ -3159,6 +3159,28 @@ export interface Customer {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * The products and integrations chosen on the Profile tab, shown under the story.
+   */
+  whatTheyUse?: {
+    show?: boolean | null;
+    /**
+     * The small line above the heading, such as Stack deployed. Empty shows none.
+     */
+    eyebrow?: string | null;
+    /**
+     * Empty shows: What they use
+     */
+    heading?: string | null;
+    /**
+     * Empty shows: Products
+     */
+    productsHeading?: string | null;
+    /**
+     * Empty shows: Integrations
+     */
+    integrationsHeading?: string | null;
+  };
   meta?: {
     title?: string | null;
     /**
@@ -16600,6 +16622,15 @@ export interface CustomersSelect<T extends boolean = true> {
   heroHeading?: T;
   heroSubheading?: T;
   story?: T;
+  whatTheyUse?:
+    | T
+    | {
+        show?: T;
+        eyebrow?: T;
+        heading?: T;
+        productsHeading?: T;
+        integrationsHeading?: T;
+      };
   meta?:
     | T
     | {
