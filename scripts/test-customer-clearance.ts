@@ -46,11 +46,20 @@ const product = (await payload.find({ collection: 'products', limit: 1, override
 const media = (await payload.find({ collection: 'media', limit: 1, overrideAccess: true })).docs[0]
 
 // Fields a visitor must never get for a customer with Show real name off.
-const HIDDEN = ['image', 'locations', 'locationsLabel', 'city', 'description', 'heroHeading', 'heroSubheading', 'story']
-// The story fields the article replaced. Values saved before they were removed
+const HIDDEN = ['image', 'description', 'heroHeading', 'heroSubheading', 'facts', 'story', 'whatTheyUse']
+// Removed fields: the story fields the article replaced, and the profile
+// facts the Facts strip replaced. Values saved before they were removed
 // stay in the database, but must never be served.
-const REMOVED = ['challengeEyebrow', 'challenge', 'approachEyebrow', 'approach', 'storySections', 'quotes', 'results']
-const present = (v: unknown) => v != null && !(Array.isArray(v) && v.length === 0)
+const REMOVED = [
+  'challengeEyebrow', 'challenge', 'approachEyebrow', 'approach', 'storySections', 'quotes', 'results',
+  'city', 'locations', 'locationsLabel', 'since',
+]
+// GraphQL answers a group with an object even when it was dropped, with every
+// field null, so an object counts only when something in it has a value.
+const present = (v: unknown): boolean =>
+  v != null &&
+  !(Array.isArray(v) && v.length === 0) &&
+  !(typeof v === 'object' && !Array.isArray(v) && !Object.values(v as object).some(present))
 
 const base = (n: string) => ({
   name: `ZT ${n}`,
@@ -61,9 +70,8 @@ const base = (n: string) => ({
   sectors: sector ? [sector.id] : [],
   products: product ? [product.id] : [],
   image: media?.id,
-  city: 'Testpur',
-  locations: 12,
-  locationsLabel: 'branches',
+  facts: [{ label: 'City', value: 'Testpur' }],
+  whatTheyUse: { heading: 'ZT tools' },
   description: rich('About the organisation.'),
   heroHeading: 'How they cut no-shows',
   heroSubheading: 'A subheading.',
@@ -113,7 +121,7 @@ try {
   const n = find(String(named.id))
   check(n?.name === 'ZT Named' && n?.slug === 'zt-named' && n?.hasOwnPage === true, 'Show real name on: real name, slug and own page')
   check(present(n?.image) && present(n?.heroHeading), 'Show real name on: logo and hero heading')
-  check(n?.city === 'Testpur' && n?.locations === 12 && present(n?.description), 'Show real name on: city, locations and description')
+  check(n?.facts?.[0]?.value === 'Testpur' && n?.whatTheyUse?.heading === 'ZT tools' && present(n?.description), 'Show real name on: facts, What they use headings and description')
   check(present(n?.story), 'Show real name on: the story article is served')
 
   const a = find(String(anon.id))
@@ -151,7 +159,7 @@ try {
     await fetch(`${CMS}/api/graphql`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: '{ Customers(limit: 500) { docs { id name clientName adminTitle slug hasOwnPage anonymisedName showName city locations locationsLabel image { id } heroHeading story description } } }' }),
+      body: JSON.stringify({ query: '{ Customers(limit: 500) { docs { id name clientName adminTitle slug hasOwnPage anonymisedName showName facts { label value } whatTheyUse { heading } image { id } heroHeading story description } } }' }),
     })
   ).json()
   const gAll = gql?.data?.Customers?.docs || []
@@ -224,13 +232,13 @@ try {
   check(!/ZT Client/.test(sent + title), 'no client name or admin title in what the knowledge base receives')
   check(!sent.includes('ZT Anon'), 'no real name of a Show-real-name-off customer either')
 
-  // The removed story fields: a value saved before they were removed is still in
+  // The removed fields: a value saved before they were removed is still in
   // the database, but is never served, to a visitor or to the admin.
-  out.push('Removed story fields:')
+  out.push('Removed fields:')
   const model0 = (payload.db as any).collections.customers
   await model0.updateOne(
     { _id: named.id },
-    { $set: { challenge: rich('Stale challenge ZTSTALE.'), quotes: [{ quote: 'Stale quote ZTSTALE.', person: 'X' }], results: [{ metric: 'Stale ZTSTALE', value: '1' }], challengeEyebrow: 'ZTSTALE' } },
+    { $set: { challenge: rich('Stale challenge ZTSTALE.'), quotes: [{ quote: 'Stale quote ZTSTALE.', person: 'X' }], results: [{ metric: 'Stale ZTSTALE', value: '1' }], challengeEyebrow: 'ZTSTALE', city: 'ZTSTALE', locations: 99, locationsLabel: 'ZTSTALE', since: 1999 } },
   )
   const staleRest = await (await fetch(`${CMS}/api/customers/${named.id}?depth=1`)).text()
   const staleLocal = JSON.stringify(await payload.findByID({ collection: 'customers', id: named.id, overrideAccess: true }))
