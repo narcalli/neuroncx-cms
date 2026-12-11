@@ -3142,7 +3142,7 @@ export interface Customer {
   heroHeading?: string | null;
   heroSubheading?: string | null;
   /**
-   * The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". Add Results, Quote and image blocks anywhere. The page shows the story once it has body text: headings alone are not shown.
+   * The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". Add Results, Quote, table and image blocks anywhere. Pasted Markdown converts as you paste: ## and ### headings, lists, bold, italic, links, pipe tables, and > quotes into Quote blocks (inside a quote, lines "person:", "role:" and "photo:" with the file name of an image in Media fill those fields). The page shows the story once it has body text: headings alone are not shown.
    */
   story?: {
     root: {
@@ -3159,18 +3159,6 @@ export interface Customer {
     };
     [k: string]: unknown;
   } | null;
-  /**
-   * Markdown converts ## and ### headings, lists, **bold**, *italic*, [links](https://...), pipe tables, and > quotes into Quote blocks. Plain text converts nothing: each chunk between blank lines becomes a paragraph.
-   */
-  importFormat?: ('markdown' | 'plain') | null;
-  /**
-   * A quote: start each line with >. Inside it, optional lines "person: A. Kumar", "role: Operations lead" and "photo: a-kumar.jpg" (the file name of an image already in Media) fill those fields; every other line is the quote.
-   */
-  importText?: string | null;
-  /**
-   * Needed when the Story already has content: the pasted text replaces all of it.
-   */
-  importReplace?: boolean | null;
   meta?: {
     title?: string | null;
     /**
@@ -16612,9 +16600,6 @@ export interface CustomersSelect<T extends boolean = true> {
   heroHeading?: T;
   heroSubheading?: T;
   story?: T;
-  importFormat?: T;
-  importText?: T;
-  importReplace?: T;
   meta?:
     | T
     | {
