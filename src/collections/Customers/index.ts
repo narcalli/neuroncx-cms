@@ -78,7 +78,7 @@ export const stripForVisitors = (input: Record<string, any>) => {
     // meta goes with them: an SEO title or description is written about the
     // client and would name them. Nothing is lost by dropping it, because a
     // customer with the name hidden has no page of its own to be found.
-    drop('image', 'quotes', 'results', 'locations', 'city', 'description', 'heroHeading', 'heroSubheading', 'challenge', 'approach', 'storySections', 'meta')
+    drop('image', 'quotes', 'results', 'locations', 'locationsLabel', 'city', 'description', 'heroHeading', 'heroSubheading', 'challengeEyebrow', 'challenge', 'approachEyebrow', 'approach', 'storySections', 'meta')
   }
 
   drop('anonymisedName', 'showName')
@@ -94,8 +94,9 @@ const realNameForVisitors: CollectionAfterReadHook = ({ doc, req }) => {
 // this, /api/customers?where[name][like]=Ovum would return the anonymised
 // entry and so confirm that a client called Ovum exists.
 const PROTECTED = new Set([
-  'name', 'slug', 'anonymisedName', 'showName', 'city', 'locations', 'description', 'image',
-  'quotes', 'results', 'heroHeading', 'heroSubheading', 'challenge', 'approach', 'storySections',
+  'name', 'slug', 'anonymisedName', 'showName', 'city', 'locations', 'locationsLabel', 'description', 'image',
+  'quotes', 'results', 'heroHeading', 'heroSubheading', 'challengeEyebrow', 'challenge', 'approachEyebrow',
+  'approach', 'storySections',
   'meta',
 ])
 const touchesProtected = (where: unknown): boolean => {
@@ -301,6 +302,13 @@ export const Customers: CollectionConfig = {
               type: 'number',
               admin: { description: 'Number of sites. Hidden when Show real name is off.' },
             },
+            {
+              name: 'locationsLabel',
+              type: 'text',
+              maxLength: 30,
+              label: 'Sites word',
+              admin: { description: 'The word after the number, such as branches, clinics or campuses. Empty shows the number alone.' },
+            },
             { name: 'since', type: 'date' },
             { name: 'products', type: 'relationship', relationTo: 'products', hasMany: true, admin: { sortOptions: 'order' } },
             { name: 'integrations', type: 'relationship', relationTo: 'integrations', hasMany: true, admin: { sortOptions: 'order' } },
@@ -312,7 +320,19 @@ export const Customers: CollectionConfig = {
           fields: [
             { name: 'heroHeading', type: 'text', maxLength: 70, admin: whenOwnPage },
             { name: 'heroSubheading', type: 'textarea', maxLength: 200, admin: whenOwnPage },
+            {
+              name: 'challengeEyebrow',
+              type: 'text',
+              maxLength: 40,
+              admin: { ...whenOwnPage, description: 'The small label above The challenge, such as Context. The section number is added for you.' },
+            },
             { name: 'challenge', type: 'richText', editor: storyLexical, admin: whenOwnPage },
+            {
+              name: 'approachEyebrow',
+              type: 'text',
+              maxLength: 40,
+              admin: { ...whenOwnPage, description: 'The small label above What we set up, such as Solution.' },
+            },
             { name: 'approach', type: 'richText', editor: storyLexical, admin: whenOwnPage },
             {
               name: 'results',
@@ -333,6 +353,12 @@ export const Customers: CollectionConfig = {
               admin: whenOwnPage,
               fields: [
                 { name: 'product', type: 'relationship', relationTo: 'products', admin: { sortOptions: 'order' } },
+                {
+                  name: 'eyebrow',
+                  type: 'text',
+                  maxLength: 40,
+                  admin: { description: 'The small label above the heading. The section number is added for you. Empty uses the product name.' },
+                },
                 { name: 'heading', type: 'text', maxLength: 90 },
                 { name: 'body', type: 'richText', editor: storyLexical },
               ],
