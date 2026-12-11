@@ -16,6 +16,7 @@ import { StoryQuote } from '../blocks/StoryQuote/config'
 import { StoryResults } from '../blocks/StoryResults/config'
 import { StorySection } from '../blocks/StorySection/config'
 import { siteLinkFeature } from './defaultLexical'
+import { MarkdownPasteFeature } from './markdownPaste/feature.server'
 
 /**
  * The editor for customer story text: H3 headings, bulleted and numbered
@@ -41,7 +42,7 @@ export const storyLexical = lexicalEditor({
  * headings, lists, bold, italic, links and tables, plus images (MediaBlock), a
  * Section heading (an H2 with an eyebrow), a Quote and a Results band. The
  * page lists plain H2s and Section headings in its "On this page" list.
- * Customers/importStory.ts converts pasted Markdown with this same editor.
+ * Markdown pasted into it converts on the spot (markdownPaste/plan.ts).
  */
 export const articleLexical = lexicalEditor({
   features: [
@@ -54,6 +55,7 @@ export const articleLexical = lexicalEditor({
     siteLinkFeature,
     BlocksFeature({ blocks: [StorySection, StoryQuote, StoryResults, MediaBlock] }),
     EXPERIMENTAL_TableFeature(),
+    MarkdownPasteFeature(),
     FixedToolbarFeature(),
   ],
 })

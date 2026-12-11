@@ -42,6 +42,8 @@ import { HeroDesignPickerField as HeroDesignPickerField_b69917ee4326e530cc6db149
 import { LayoutNotes as LayoutNotes_1246ecb47d6376db4ba24d6f53f98882 } from '@/fields/LayoutField/LayoutNotes'
 import { LayoutBlocksField as LayoutBlocksField_a0dda4a1053be10b70417bfc5e9945c9 } from '@/fields/LayoutField/LayoutBlocksField'
 import { OrderedListFeatureClient as OrderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { MarkdownPasteFeatureClient as MarkdownPasteFeatureClient_542c57c7f2e4ec037c3934050a1cf988 } from '@/fields/markdownPaste/feature.client'
+import { TableFeatureClient as TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { SeoCheck as SeoCheck_f005860eaae4bc0f6f58072e00aa4b7e } from '@/collections/integrations/admin/SeoCheck'
 import { SectionRowLabel as SectionRowLabel_42b6c136b438671fe9e8dabbb1c30866 } from '@/collections/integrations/SectionRowLabel'
 import { WhatsappPreview as WhatsappPreview_46da6f23e7eb1a14a653b9c74f39e9f1 } from '@/collections/integrations/admin/WhatsappPreview'
@@ -100,6 +102,8 @@ export const importMap = {
   "@/fields/LayoutField/LayoutNotes#LayoutNotes": LayoutNotes_1246ecb47d6376db4ba24d6f53f98882,
   "@/fields/LayoutField/LayoutBlocksField#LayoutBlocksField": LayoutBlocksField_a0dda4a1053be10b70417bfc5e9945c9,
   "@payloadcms/richtext-lexical/client#OrderedListFeatureClient": OrderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@/fields/markdownPaste/feature.client#MarkdownPasteFeatureClient": MarkdownPasteFeatureClient_542c57c7f2e4ec037c3934050a1cf988,
+  "@payloadcms/richtext-lexical/client#TableFeatureClient": TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/collections/integrations/admin/SeoCheck#SeoCheck": SeoCheck_f005860eaae4bc0f6f58072e00aa4b7e,
   "@/collections/integrations/SectionRowLabel#SectionRowLabel": SectionRowLabel_42b6c136b438671fe9e8dabbb1c30866,
   "@/collections/integrations/admin/WhatsappPreview#WhatsappPreview": WhatsappPreview_46da6f23e7eb1a14a653b9c74f39e9f1,

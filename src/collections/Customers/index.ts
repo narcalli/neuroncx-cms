@@ -15,7 +15,6 @@ import { seoTab } from '../../fields/seo'
 import { articleLexical, storyLexical } from '../../fields/storyLexical'
 import { byLinked, revalidateIndustriesShowing } from '../Sectors/revalidate'
 import { revalidateOnSite, revalidateOnSiteAfterDelete } from '../../hooks/revalidateOnSite'
-import { importStory } from './importStory'
 
 // The customer's case study page and the customers page, on the website.
 const customerPaths = (d: { slug?: string | null }) => [d.slug ? `/customers/${d.slug}` : null, '/customers']
@@ -143,7 +142,7 @@ const noInferenceForVisitors: CollectionBeforeOperationHook = ({ args, operation
  * visitor's where on them. It does not check sort, so that is dropped here.
  */
 const signedIn = ({ req: { user } }: { req: PayloadRequest }): boolean => Boolean(user)
-const PRIVATE = new Set(['clientName', 'adminTitle', 'importFormat', 'importText', 'importReplace'])
+const PRIVATE = new Set(['clientName', 'adminTitle'])
 
 const noPrivateSortForVisitors: CollectionBeforeOperationHook = ({ args, operation, req }) => {
   if (req.user || req.payloadAPI === 'local' || operation !== 'read') return args
@@ -191,8 +190,6 @@ export const Customers: CollectionConfig = {
   defaultSort: 'order',
   hooks: {
     beforeOperation: [noInferenceForVisitors, noPrivateSortForVisitors],
-    // "Paste a story": pasted text becomes the story article (importStory.ts).
-    beforeChange: [importStory],
     afterRead: [realNameForVisitors],
     // The industry pages whose Industry customers section shows it.
     afterChange: [revalidateIndustriesShowing('industryCustomers', byLinked('sectors')), revalidateOnSite('customers', customerPaths)],
@@ -401,57 +398,8 @@ export const Customers: CollectionConfig = {
               admin: {
                 ...whenOwnPage,
                 description:
-                  'The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". Add Results, Quote and image blocks anywhere. The page shows the story once it has body text: headings alone are not shown.',
+                  'The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". Add Results, Quote, table and image blocks anywhere. Pasted Markdown converts as you paste: ## and ### headings, lists, bold, italic, links, pipe tables, and > quotes into Quote blocks (inside a quote, lines "person:", "role:" and "photo:" with the file name of an image in Media fill those fields). The page shows the story once it has body text: headings alone are not shown.',
               },
-            },
-            {
-              type: 'collapsible',
-              label: 'Paste a story',
-              admin: {
-                ...whenOwnPage,
-                initCollapsed: true,
-                description:
-                  'Paste a whole story and save: it becomes the Story above and this box empties. For people signed in to the CMS only; never sent to the website.',
-              },
-              fields: [
-                {
-                  name: 'importFormat',
-                  type: 'radio',
-                  label: 'Format',
-                  defaultValue: 'markdown',
-                  options: [
-                    { label: 'Markdown', value: 'markdown' },
-                    { label: 'Plain text', value: 'plain' },
-                  ],
-                  access: { read: signedIn },
-                  admin: {
-                    layout: 'horizontal',
-                    description:
-                      'Markdown converts ## and ### headings, lists, **bold**, *italic*, [links](https://...), pipe tables, and > quotes into Quote blocks. Plain text converts nothing: each chunk between blank lines becomes a paragraph.',
-                  },
-                },
-                {
-                  name: 'importText',
-                  type: 'textarea',
-                  label: 'Text',
-                  access: { read: signedIn },
-                  admin: {
-                    rows: 14,
-                    description:
-                      'A quote: start each line with >. Inside it, optional lines "person: A. Kumar", "role: Operations lead" and "photo: a-kumar.jpg" (the file name of an image already in Media) fill those fields; every other line is the quote.',
-                  },
-                },
-                {
-                  name: 'importReplace',
-                  type: 'checkbox',
-                  label: 'Replace the existing story',
-                  defaultValue: false,
-                  access: { read: signedIn },
-                  admin: {
-                    description: 'Needed when the Story already has content: the pasted text replaces all of it.',
-                  },
-                },
-              ],
             },
           ],
         },
