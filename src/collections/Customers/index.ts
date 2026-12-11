@@ -3,6 +3,8 @@ import type {
   CollectionAfterReadHook,
   CollectionBeforeOperationHook,
   CollectionConfig,
+  FieldHook,
+  PayloadRequest,
   Validate,
   Where,
 } from 'payload'
@@ -135,6 +137,41 @@ const noInferenceForVisitors: CollectionBeforeOperationHook = ({ args, operation
   return args
 }
 
+/**
+ * The client name and the admin title are for people signed in to the CMS
+ * only. Field read access leaves them out of every visitor read (REST,
+ * GraphQL, populated relationships, page blocks) and Payload refuses a
+ * visitor's where on them. It does not check sort, so that is dropped here.
+ */
+const signedIn = ({ req: { user } }: { req: PayloadRequest }): boolean => Boolean(user)
+const PRIVATE = new Set(['clientName', 'adminTitle'])
+
+const noPrivateSortForVisitors: CollectionBeforeOperationHook = ({ args, operation, req }) => {
+  if (req.user || req.payloadAPI === 'local' || operation !== 'read') return args
+  const a = args as { sort?: string | string[] }
+  if (a.sort) {
+    const keys = (Array.isArray(a.sort) ? a.sort : String(a.sort).split(','))
+      .map((k) => k.trim())
+      .filter((k) => k && !PRIVATE.has(k.replace(/^-/, '').split('.')[0]))
+    a.sort = keys.length ? keys : 'order'
+  }
+  return args
+}
+
+// The client name when there is one, otherwise the name. A value the request
+// does not send is taken from the saved record, so a save that leaves both
+// names alone keeps the title right.
+const titleFrom = (data: Record<string, any> | undefined, saved?: Record<string, any>): string => {
+  const pick = (k: string) => (data && k in data ? data[k] : saved?.[k])
+  const client = typeof pick('clientName') === 'string' ? pick('clientName').trim() : ''
+  return client || (typeof pick('name') === 'string' ? pick('name') : '')
+}
+const setAdminTitle: FieldHook = ({ siblingData, originalDoc }) => titleFrom(siblingData, originalDoc)
+// A record saved before this field existed has no stored title. Work it out on
+// read, so the admin never shows a blank one. Field hooks run before field
+// access, so a visitor still never receives it.
+const fillAdminTitle: FieldHook = ({ value, siblingData }) => value || titleFrom(siblingData)
+
 export const Customers: CollectionConfig = {
   slug: 'customers',
   labels: { singular: 'Customer', plural: 'Customers' },
@@ -145,15 +182,16 @@ export const Customers: CollectionConfig = {
     update: authenticated,
   },
   admin: {
-    useAsTitle: 'name',
-    defaultColumns: ['name', 'status', 'showName', 'featured', 'updatedAt'],
+    useAsTitle: 'adminTitle',
+    defaultColumns: ['adminTitle', 'name', 'status', 'showName', 'featured', 'updatedAt'],
+    listSearchableFields: ['adminTitle', 'name', 'clientName'],
     group: 'Customers',
     description:
       "Customers and their case studies. A customer's real name, logo, quotes and figures only reach the public site when Show real name is on.",
   },
   defaultSort: 'order',
   hooks: {
-    beforeOperation: [noInferenceForVisitors],
+    beforeOperation: [noInferenceForVisitors, noPrivateSortForVisitors],
     afterRead: [realNameForVisitors],
     // The industry pages whose Industry customers section shows it.
     afterChange: [revalidateIndustriesShowing('industryCustomers', byLinked('sectors')), revalidateOnSite('customers', customerPaths)],
@@ -165,6 +203,15 @@ export const Customers: CollectionConfig = {
     },
   },
   fields: [
+    // The admin title: never shown to editors as a field, never served to visitors.
+    {
+      name: 'adminTitle',
+      type: 'text',
+      // Always worked out from the names, so anything sent for it is replaced.
+      access: { read: signedIn },
+      hooks: { beforeChange: [setAdminTitle], afterRead: [fillAdminTitle] },
+      admin: { hidden: true },
+    },
     // Sidebar
     {
       name: 'slug',
@@ -232,6 +279,17 @@ export const Customers: CollectionConfig = {
               unique: true,
               maxLength: 120,
               admin: { description: "The client's real name." },
+            },
+            {
+              name: 'clientName',
+              type: 'text',
+              label: 'Client name (internal)',
+              maxLength: 120,
+              access: { read: signedIn },
+              admin: {
+                description:
+                  'Who this story is really about. Seen only by people signed in to the CMS: it is never sent to the website or any public API, and it is the title in this admin.',
+              },
             },
             {
               name: 'anonymisedName',

@@ -3056,6 +3056,7 @@ export interface TestimonialBlock {
  */
 export interface Customer {
   id: string;
+  adminTitle?: string | null;
   /**
    * Used in the address, e.g. ovum for /customers/ovum.
    */
@@ -3079,6 +3080,10 @@ export interface Customer {
    * The client's real name.
    */
   name: string;
+  /**
+   * Who this story is really about. Seen only by people signed in to the CMS: it is never sent to the website or any public API, and it is the title in this admin.
+   */
+  clientName?: string | null;
   /**
    * Shown wherever the name is not cleared. Describe type and scale, not identity, for example: A multi-specialty hospital chain in South India.
    */
@@ -16629,6 +16634,7 @@ export interface SharedContentSelect<T extends boolean = true> {
  * via the `definition` "customers_select".
  */
 export interface CustomersSelect<T extends boolean = true> {
+  adminTitle?: T;
   slug?: T;
   status?: T;
   showName?: T;
@@ -16637,6 +16643,7 @@ export interface CustomersSelect<T extends boolean = true> {
   order?: T;
   hasOwnPage?: T;
   name?: T;
+  clientName?: T;
   anonymisedName?: T;
   tagline?: T;
   summary?: T;
