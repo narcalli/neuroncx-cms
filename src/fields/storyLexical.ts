@@ -1,6 +1,7 @@
 import {
   BlocksFeature,
   BoldFeature,
+  EXPERIMENTAL_TableFeature,
   FixedToolbarFeature,
   HeadingFeature,
   ItalicFeature,
@@ -37,9 +38,10 @@ export const storyLexical = lexicalEditor({
 
 /**
  * The editor for a customer's whole story as one article: H2 and H3
- * headings, lists, bold, italic and links, plus images (MediaBlock), a
+ * headings, lists, bold, italic, links and tables, plus images (MediaBlock), a
  * Section heading (an H2 with an eyebrow), a Quote and a Results band. The
  * page lists plain H2s and Section headings in its "On this page" list.
+ * Customers/importStory.ts converts pasted Markdown with this same editor.
  */
 export const articleLexical = lexicalEditor({
   features: [
@@ -51,6 +53,7 @@ export const articleLexical = lexicalEditor({
     ItalicFeature(),
     siteLinkFeature,
     BlocksFeature({ blocks: [StorySection, StoryQuote, StoryResults, MediaBlock] }),
+    EXPERIMENTAL_TableFeature(),
     FixedToolbarFeature(),
   ],
 })

@@ -3159,6 +3159,18 @@ export interface Customer {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Markdown converts ## and ### headings, lists, **bold**, *italic*, [links](https://...), pipe tables, and > quotes into Quote blocks. Plain text converts nothing: each chunk between blank lines becomes a paragraph.
+   */
+  importFormat?: ('markdown' | 'plain') | null;
+  /**
+   * A quote: start each line with >. Inside it, optional lines "person: A. Kumar", "role: Operations lead" and "photo: a-kumar.jpg" (the file name of an image already in Media) fill those fields; every other line is the quote.
+   */
+  importText?: string | null;
+  /**
+   * Needed when the Story already has content: the pasted text replaces all of it.
+   */
+  importReplace?: boolean | null;
   meta?: {
     title?: string | null;
     /**
@@ -16600,6 +16612,9 @@ export interface CustomersSelect<T extends boolean = true> {
   heroHeading?: T;
   heroSubheading?: T;
   story?: T;
+  importFormat?: T;
+  importText?: T;
+  importReplace?: T;
   meta?:
     | T
     | {
