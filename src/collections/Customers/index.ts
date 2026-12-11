@@ -89,8 +89,8 @@ export const stripForVisitors = (input: Record<string, any>) => {
     // meta goes with them: an SEO title or description is written about the
     // client and would name them. Nothing is lost by dropping it, because a
     // customer with the name hidden has no page of its own to be found.
-    // whatTheyUse holds headings written for the customer's own page.
-    drop('image', 'locations', 'locationsLabel', 'city', 'description', 'heroHeading', 'heroSubheading', 'story', 'whatTheyUse', 'meta')
+    // facts and whatTheyUse hold text written for the customer's own page.
+    drop('image', 'locations', 'locationsLabel', 'city', 'description', 'heroHeading', 'heroSubheading', 'facts', 'story', 'whatTheyUse', 'meta')
   }
 
   drop('anonymisedName', 'showName')
@@ -107,7 +107,7 @@ const realNameForVisitors: CollectionAfterReadHook = ({ doc, req }) => {
 // entry and so confirm that a client called Ovum exists.
 const PROTECTED = new Set([
   'name', 'slug', 'anonymisedName', 'showName', 'city', 'locations', 'locationsLabel', 'description', 'image',
-  'heroHeading', 'heroSubheading', 'story', 'whatTheyUse', 'meta',
+  'heroHeading', 'heroSubheading', 'facts', 'story', 'whatTheyUse', 'meta',
 ])
 const touchesProtected = (where: unknown): boolean => {
   if (!where || typeof where !== 'object') return false
@@ -392,6 +392,30 @@ export const Customers: CollectionConfig = {
           fields: [
             { name: 'heroHeading', type: 'text', maxLength: 70, admin: whenOwnPage },
             { name: 'heroSubheading', type: 'textarea', maxLength: 200, admin: whenOwnPage },
+            {
+              // The strip under the hero. Shown only with at least one row that
+              // has a value. Filled once from the Profile fields by
+              // scripts/copy-customer-facts.ts; edited by hand after that.
+              name: 'facts',
+              type: 'array',
+              label: 'Facts strip',
+              labels: { singular: 'Fact', plural: 'Facts' },
+              maxRows: 6,
+              admin: {
+                ...whenOwnPage,
+                description:
+                  'The labelled facts under the hero, in this order. A number on its own is shown with commas (1200 shows as 1,200); a year is left as typed. A row with no value is not shown, and with none the strip is not shown.',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'label', type: 'text', required: true, maxLength: 30, admin: { width: '40%', description: 'Such as Beds.' } },
+                    { name: 'value', type: 'text', maxLength: 80, admin: { width: '60%', description: 'Such as 400, or 10 branches.' } },
+                  ],
+                },
+              ],
+            },
             {
               name: 'story',
               type: 'richText',
