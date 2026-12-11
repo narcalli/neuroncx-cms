@@ -40,7 +40,7 @@ const product = (await payload.find({ collection: 'products', limit: 1, override
 const media = (await payload.find({ collection: 'media', limit: 1, overrideAccess: true })).docs[0]
 
 // Fields a visitor must never get for a customer with Show real name off.
-const HIDDEN = ['image', 'quotes', 'results', 'locations', 'city', 'description', 'heroHeading', 'heroSubheading', 'challenge', 'approach', 'storySections']
+const HIDDEN = ['image', 'quotes', 'results', 'locations', 'locationsLabel', 'city', 'description', 'heroHeading', 'heroSubheading', 'challengeEyebrow', 'challenge', 'approachEyebrow', 'approach', 'storySections']
 const present = (v: unknown) => v != null && !(Array.isArray(v) && v.length === 0)
 
 const base = (n: string) => ({
@@ -53,6 +53,7 @@ const base = (n: string) => ({
   image: media?.id,
   city: 'Testpur',
   locations: 12,
+  locationsLabel: 'branches',
   description: rich('About the organisation.'),
   quotes: [
     { quote: 'First quote.', person: 'Asha', role: 'Director' },
@@ -64,7 +65,9 @@ const base = (n: string) => ({
   ],
   heroHeading: 'How they cut no-shows',
   heroSubheading: 'A subheading.',
+  challengeEyebrow: 'Context',
   challenge: rich('The challenge.'),
+  approachEyebrow: 'Solution',
   approach: rich('The approach.'),
   storySections: [{ product: product?.id, heading: 'A section', body: rich('Section body.') }],
 })
@@ -127,7 +130,7 @@ try {
     await fetch(`${CMS}/api/graphql`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: '{ Customers(limit: 50) { docs { id name slug hasOwnPage anonymisedName showName city locations image { id } quotes { quote } results { metric } heroHeading challenge description storySections { heading } } } }' }),
+      body: JSON.stringify({ query: '{ Customers(limit: 50) { docs { id name slug hasOwnPage anonymisedName showName city locations locationsLabel image { id } quotes { quote } results { metric } heroHeading challengeEyebrow challenge approachEyebrow description storySections { heading } } } }' }),
     })
   ).json()
   const g = gql?.data?.Customers?.docs || []
