@@ -3,13 +3,13 @@
  *
  * - When a paste counts as Markdown: plain prose does not; a list does unless
  *   formatting was copied with it; headings, tables, quotes, bold and links do.
- * - The tidy-up: # becomes ##, #### becomes ###, table cells lose their spaces,
+ * - The tidy-up: # becomes ##, ###### becomes #####, table cells lose their spaces,
  *   code fences are left alone.
  * - Quotes: person, role and photo lines fill the Quote block; a colon
  *   elsewhere stays in the quote; a quote with no text, or an over-long one,
  *   is reported.
  * - The Markdown parts convert through the story editor's own Markdown support
- *   (the same transformers the editor uses when you paste): H2, H3, lists,
+ *   (the same transformers the editor uses when you paste): H2 to H5, lists,
  *   bold, a table with a header row and trimmed cells.
  * - The story editor has the paste and table features, and the admin import
  *   map has both, so they load in the admin.
@@ -53,9 +53,9 @@ check(planMarkdownPaste('> A quote', true) !== null && planMarkdownPaste('Some *
 
 // 2. The tidy-up.
 out.push('Tidy-up:')
-const tidy = md(planMarkdownPaste('# Top\n#### Deep\n| A |  B  |\n|---|---|\n|  x | y |\n```\n# not a heading\n```')!.parts).join('\n')
+const tidy = md(planMarkdownPaste('# Top\n#### Deep\n###### Deepest\n| A |  B  |\n|---|---|\n|  x | y |\n```\n# not a heading\n```')!.parts).join('\n')
 check(tidy.includes('## Top') && !/^# Top/m.test(tidy), '# becomes ##')
-check(tidy.includes('### Deep') && !tidy.includes('####'), '#### becomes ###')
+check(/^#### Deep$/m.test(tidy) && /^##### Deepest$/m.test(tidy) && !tidy.includes('######'), '#### stays, ###### becomes #####')
 check(tidy.includes('|A|B|') && tidy.includes('|x|y|'), 'table cells lose the spaces around them')
 check(tidy.includes('# not a heading') && !tidy.includes('## not a heading'), 'code fences are left alone')
 
@@ -79,12 +79,13 @@ const payload = await getPayload({ config })
 const storyField = (payload.collections as any).customers.config.flattenedFields.find((f: any) => f.name === 'story')
 const editorConfig = editorConfigFactory.fromField({ field: storyField })
 const plan = planMarkdownPaste(
-  '# The challenge\nText with **bold** and a [link](https://example.com).\n\n#### A detail\n- one\n- two\n\n| Metric | Before | After |\n| --- | --- | --- |\n| Calls scored | 10% | 100% |\n\n> A quote.\n> role: Lead\n\n## What changed\nEnd.',
+  '# The challenge\nText with **bold** and a [link](https://example.com).\n\n### A part\n#### A detail\n##### A note\n- one\n- two\n\n| Metric | Before | After |\n| --- | --- | --- |\n| Calls scored | 10% | 100% |\n\n> A quote.\n> role: Lead\n\n## What changed\nEnd.',
 )!
 const nodes = md(plan.parts).flatMap((m) => convertMarkdownToLexical({ editorConfig, markdown: m }).root.children as unknown as N[])
 const h2 = nodes.filter((n) => n.type === 'heading' && n.tag === 'h2').map(textOf)
 check(h2.join('|') === 'The challenge|What changed', `H2s (${h2.join(', ')})`)
-check(nodes.some((n) => n.type === 'heading' && n.tag === 'h3' && textOf(n) === 'A detail'), 'H3')
+const sub = nodes.filter((n) => n.type === 'heading' && n.tag !== 'h2').map((n) => `${n.tag}=${textOf(n)}`)
+check(sub.join('|') === 'h3=A part|h4=A detail|h5=A note', `H3, H4 and H5 (${sub.join(', ')})`)
 check(nodes.some((n) => n.type === 'list' && n.listType === 'bullet'), 'a bulleted list')
 check(all(nodes).some((n) => n.text === 'bold' && ((n.format ?? 0) & 1) === 1) && all(nodes).some((n) => n.type === 'link'), 'bold and a link')
 const rows = nodes.find((n) => n.type === 'table')?.children || []
