@@ -8,6 +8,10 @@
  *   Quote with a role and no person, and full width Results blocks with their
  *   own numbered sources.
  * - A story with only headings is not shown, and no story section is drawn.
+ * - A story whose sections are H3s (fewer than two H2s or Section headings)
+ *   lists its H2s and H3s; a story with a single heading has no list.
+ * - Tables use the site's styling, not the grey borders Payload writes onto
+ *   cells, and the header row and a header column are told apart.
  * - The old story fields and results band are gone: values still stored in
  *   the database for them never reach a page (Northwind has some).
  * - A post still renders.
@@ -192,6 +196,75 @@ try {
     'the first block numbers its own two sources, 1 and 2',
   )
   check(secondBand.includes('Source: Only source') && !secondBand.includes('<sup>'), 'the second block names its one source, unnumbered, starting again')
+
+  // 2b. A story whose sections are H3s, like Ovum: one H2 and several H3s.
+  // With fewer than two H2s or Section headings, the list is the H2s and H3s.
+  out.push('A story whose sections are H3s:')
+  await make(
+    customer(
+      'zt-story-h3',
+      doc(
+        h('h2', 'The one main heading'),
+        p('Opening text ZTH3.'),
+        h('h3', 'First subsection'),
+        p('Text.'),
+        h('h3', 'Second subsection'),
+        p('Text.'),
+      ),
+    ),
+  )
+  const h3Page = articleOf((await page('/customers/zt-story-h3')).html)
+  const h3Links = tocLinks(h3Page)
+  check(
+    h3Links.join('|') === 'the-one-main-heading=The one main heading|first-subsection=First subsection|second-subsection=Second subsection',
+    `"On this page" lists the H2 and the H3s, in order (${h3Links.join(', ')})`,
+  )
+  check(h3Page.includes('<h3 id="first-subsection"') && h3Page.includes('<h3 id="second-subsection"'), 'the H3s carry the anchors the list links to')
+
+  // 2c. A single heading: no list.
+  out.push('A story with a single heading:')
+  await make(customer('zt-story-single', doc(h('h2', 'Only heading'), p('Body text ZTSINGLE.'))))
+  const single = articleOf((await page('/customers/zt-story-single')).html)
+  check(single.includes('ZTSINGLE') && tocLinks(single).length === 0 && !single.includes('class="ncx-cust__toc"'), 'the article shows, with no "On this page" list')
+
+  // 2d. Tables: the site's styling, not Payload's grey cell borders; the
+  // header row and a header column are told apart.
+  out.push('Tables:')
+  const cell = (headerState: number, t: string) => ({
+    type: 'tablecell',
+    version: 1,
+    headerState,
+    colSpan: 1,
+    rowSpan: 1,
+    backgroundColor: null,
+    children: [p(t)],
+  })
+  const row = (...cells: unknown[]) => ({ type: 'tablerow', version: 1, children: cells })
+  await make(
+    customer(
+      'zt-story-table',
+      doc(
+        p('Before the table ZTTABLE.'),
+        {
+          type: 'table',
+          version: 1,
+          children: [
+            row(cell(3, 'Metric'), cell(1, 'Value'), cell(1, 'Period')),
+            row(cell(2, 'Beds across the group'), cell(0, '400'), cell(0, '2026')),
+          ],
+        },
+      ),
+    ),
+  )
+  const tablePage = articleOf((await page('/customers/zt-story-table')).html)
+  const table = /<table class="lexical-table"[\s\S]*?<\/table>/.exec(tablePage)?.[0] || ''
+  check(Boolean(table) && table.includes('Beds across the group') && table.includes('400'), 'the table renders')
+  // Cells only: the table element itself keeps border-collapse, which draws nothing.
+  const cellTags = table.match(/<t[hd][^>]*>/g) || []
+  check(cellTags.length === 6 && cellTags.every((t) => !/style="[^"]*(border|padding)/.test(t)), `no grey border or padding written onto the ${cellTags.length} cells`)
+  check(/<th class="lexical-table-cell lexical-table-cell-header-1"[^>]*>\s*<p>Value/.test(table), 'a column title is a header-row cell')
+  check(/<th class="lexical-table-cell lexical-table-cell-header-2"[^>]*>\s*<p>Beds across the group/.test(table), 'a row label is a header-column cell, styled apart from column titles')
+  check(/<td class="lexical-table-cell lexical-table-cell-header-0"[^>]*>\s*<p>400/.test(table), 'a body cell is a plain cell')
 
   // 3. Northwind still holds the old story fields in the database and has no
   // article: its page shows neither.
