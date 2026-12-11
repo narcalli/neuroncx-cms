@@ -89,7 +89,7 @@ export const stripForVisitors = (input: Record<string, any>) => {
     // meta goes with them: an SEO title or description is written about the
     // client and would name them. Nothing is lost by dropping it, because a
     // customer with the name hidden has no page of its own to be found.
-    drop('image', 'quotes', 'results', 'locations', 'locationsLabel', 'city', 'description', 'heroHeading', 'heroSubheading', 'story', 'challengeEyebrow', 'challenge', 'approachEyebrow', 'approach', 'storySections', 'meta')
+    drop('image', 'locations', 'locationsLabel', 'city', 'description', 'heroHeading', 'heroSubheading', 'story', 'meta')
   }
 
   drop('anonymisedName', 'showName')
@@ -106,9 +106,7 @@ const realNameForVisitors: CollectionAfterReadHook = ({ doc, req }) => {
 // entry and so confirm that a client called Ovum exists.
 const PROTECTED = new Set([
   'name', 'slug', 'anonymisedName', 'showName', 'city', 'locations', 'locationsLabel', 'description', 'image',
-  'quotes', 'results', 'heroHeading', 'heroSubheading', 'story', 'challengeEyebrow', 'challenge', 'approachEyebrow',
-  'approach', 'storySections',
-  'meta',
+  'heroHeading', 'heroSubheading', 'story', 'meta',
 ])
 const touchesProtected = (where: unknown): boolean => {
   if (!where || typeof where !== 'object') return false
@@ -400,61 +398,8 @@ export const Customers: CollectionConfig = {
               admin: {
                 ...whenOwnPage,
                 description:
-                  'The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". Add Results, Quote and image blocks anywhere. The page uses this once it has body text; until then it shows the fields below.',
+                  'The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". Add Results, Quote and image blocks anywhere. The page shows the story once it has body text: headings alone are not shown.',
               },
-            },
-            {
-              name: 'challengeEyebrow',
-              type: 'text',
-              maxLength: 40,
-              admin: { ...whenOwnPage, description: 'The small label above The challenge, such as Context. The section number is added for you.' },
-            },
-            { name: 'challenge', type: 'richText', editor: storyLexical, admin: whenOwnPage },
-            {
-              name: 'approachEyebrow',
-              type: 'text',
-              maxLength: 40,
-              admin: { ...whenOwnPage, description: 'The small label above What we set up, such as Solution.' },
-            },
-            { name: 'approach', type: 'richText', editor: storyLexical, admin: whenOwnPage },
-            {
-              name: 'results',
-              type: 'array',
-              maxRows: 4,
-              admin: whenOwnPage,
-              fields: [
-                { name: 'metric', type: 'text', required: true, maxLength: 80 },
-                { name: 'value', type: 'text', required: true, maxLength: 20 },
-                { name: 'baseline', type: 'text', maxLength: 40 },
-                { name: 'period', type: 'text', maxLength: 40 },
-                { name: 'source', type: 'text', maxLength: 120 },
-              ],
-            },
-            {
-              name: 'storySections',
-              type: 'array',
-              admin: whenOwnPage,
-              fields: [
-                { name: 'product', type: 'relationship', relationTo: 'products', admin: { sortOptions: 'order' } },
-                {
-                  name: 'eyebrow',
-                  type: 'text',
-                  maxLength: 40,
-                  admin: { description: 'The small label above the heading. The section number is added for you. Empty uses the product name.' },
-                },
-                { name: 'heading', type: 'text', maxLength: 90 },
-                { name: 'body', type: 'richText', editor: storyLexical },
-              ],
-            },
-            {
-              name: 'quotes',
-              type: 'array',
-              admin: whenOwnPage,
-              fields: [
-                { name: 'quote', type: 'textarea', required: true, maxLength: 400 },
-                { name: 'person', type: 'text', required: true, maxLength: 80 },
-                { name: 'role', type: 'text', maxLength: 100 },
-              ],
             },
           ],
         },

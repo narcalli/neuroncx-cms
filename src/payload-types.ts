@@ -3142,7 +3142,7 @@ export interface Customer {
   heroHeading?: string | null;
   heroSubheading?: string | null;
   /**
-   * The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". Add Results, Quote and image blocks anywhere. The page uses this once it has body text; until then it shows the fields below.
+   * The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". Add Results, Quote and image blocks anywhere. The page shows the story once it has body text: headings alone are not shown.
    */
   story?: {
     root: {
@@ -3159,88 +3159,6 @@ export interface Customer {
     };
     [k: string]: unknown;
   } | null;
-  /**
-   * The small label above The challenge, such as Context. The section number is added for you.
-   */
-  challengeEyebrow?: string | null;
-  challenge?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * The small label above What we set up, such as Solution.
-   */
-  approachEyebrow?: string | null;
-  approach?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  results?:
-    | {
-        metric: string;
-        value: string;
-        baseline?: string | null;
-        period?: string | null;
-        source?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  storySections?:
-    | {
-        product?: (string | null) | Product;
-        /**
-         * The small label above the heading. The section number is added for you. Empty uses the product name.
-         */
-        eyebrow?: string | null;
-        heading?: string | null;
-        body?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        id?: string | null;
-      }[]
-    | null;
-  quotes?:
-    | {
-        quote: string;
-        person: string;
-        role?: string | null;
-        id?: string | null;
-      }[]
-    | null;
   meta?: {
     title?: string | null;
     /**
@@ -16682,37 +16600,6 @@ export interface CustomersSelect<T extends boolean = true> {
   heroHeading?: T;
   heroSubheading?: T;
   story?: T;
-  challengeEyebrow?: T;
-  challenge?: T;
-  approachEyebrow?: T;
-  approach?: T;
-  results?:
-    | T
-    | {
-        metric?: T;
-        value?: T;
-        baseline?: T;
-        period?: T;
-        source?: T;
-        id?: T;
-      };
-  storySections?:
-    | T
-    | {
-        product?: T;
-        eyebrow?: T;
-        heading?: T;
-        body?: T;
-        id?: T;
-      };
-  quotes?:
-    | T
-    | {
-        quote?: T;
-        person?: T;
-        role?: T;
-        id?: T;
-      };
   meta?:
     | T
     | {

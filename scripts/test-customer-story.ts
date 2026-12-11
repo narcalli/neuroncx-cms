@@ -3,13 +3,13 @@
  * the local website. Creates test customers through the Local API, loads
  * their pages from the website, checks the markup, and deletes them.
  *
- * - A story with only headings leaves the page on the old story fields and
- *   the old results band.
- * - A story with body text replaces both: the article, an "On this page" list
- *   of plain H2s and Section headings (not H3s), Section heading eyebrows, a
+ * - A story with body text is shown: the article, an "On this page" list of
+ *   plain H2s and Section headings (not H3s), Section heading eyebrows, a
  *   Quote with a role and no person, and full width Results blocks with their
  *   own numbered sources.
- * - Re-saving Northwind, which has the old story, leaves its page unchanged.
+ * - A story with only headings is not shown, and no story section is drawn.
+ * - The old story fields and results band are gone: values still stored in
+ *   the database for them never reach a page (Northwind has some).
  * - A post still renders.
  *
  * Usage (from neuroncx-cms, with the CMS on 3001 and the website on 3000):
@@ -56,10 +56,13 @@ const id = () => `6c${String(++n).padStart(22, '0')}`
 const block = (fields: Record<string, unknown>) => ({ type: 'block', version: 2, format: '', fields: { id: id(), blockName: '', ...fields } })
 const doc = (...children: unknown[]) => ({ root: { ...base, type: 'root', children } })
 
-const oldFields = {
+// Values for the removed story fields, written straight into the database,
+// as records saved before the removal still hold them.
+const staleOldFields = {
   challenge: doc(p('Old challenge text ZTOLD.')),
   approach: doc(p('Old approach text.')),
   results: [{ metric: 'Old metric ZTOLDMETRIC', value: '-10%' }],
+  quotes: [{ quote: 'Old quote ZTOLD.', person: 'Someone' }],
 }
 const customer = (slug: string, story: unknown) => ({
   name: `ZT ${slug}`,
@@ -70,7 +73,6 @@ const customer = (slug: string, story: unknown) => ({
   hasOwnPage: true,
   status: 'active',
   heroHeading: `Heading for ${slug}`,
-  ...oldFields,
   story,
   _status: 'published',
 })
@@ -107,11 +109,12 @@ const created: string[] = []
 const make = async (data: any) => {
   const d = await payload.create({ collection: 'customers', data, overrideAccess: true, context: ctx })
   created.push(String(d.id))
+  await (payload.db as any).collections.customers.updateOne({ _id: d.id }, { $set: staleOldFields })
   return d
 }
 
 try {
-  // 1. Headings only: the page keeps the old story and the old results band.
+  // 1. Headings only: no story is shown, and no story section is drawn.
   out.push('A story with only headings:')
   await make(
     customer(
@@ -119,12 +122,14 @@ try {
       doc(h('h2', 'Only a heading'), block({ blockType: 'storySection', eyebrow: 'Context', heading: 'Only a section heading' })),
     ),
   )
-  const a = articleOf((await page('/customers/zt-story-headings')).html)
-  check(a.includes('ZTOLD') && hasClass(a, 'ncx-cust__part'), 'the old story fields are shown')
-  check(hasClass(a, 'ncx-cust__results') && a.includes('ZTOLDMETRIC'), 'the old results band is shown')
-  check(!hasClass(a, 'ncx-cust__article') && !a.includes('Only a section heading'), 'the article is not shown')
+  const headingsOnly = await page('/customers/zt-story-headings')
+  const a = articleOf(headingsOnly.html)
+  check(headingsOnly.status === 200 && a.includes('Heading for zt-story-headings'), `the page renders (status ${headingsOnly.status})`)
+  check(!hasClass(a, 'ncx-cust__article') && !a.includes('Only a section heading') && !a.includes('id="story"'), 'no article and no story section')
+  check(!a.includes('Read the story'), 'no Read the story link to a story that is not there')
+  check(!a.includes('ZTOLD') && !hasClass(a, 'ncx-cust__part') && !hasClass(a, 'ncx-cust__results'), 'stored old story fields and results are not shown')
 
-  // 2. Body text: the article replaces both.
+  // 2. Body text: the article is shown.
   out.push('A story with body text:')
   await make(
     customer(
@@ -150,8 +155,9 @@ try {
   const { status, html } = await page('/customers/zt-story-body')
   const b = articleOf(html)
   check(status === 200 && hasClass(b, 'ncx-cust__article') && b.includes('ZTBODY'), `the article is shown (status ${status})`)
-  check(!b.includes('ZTOLD') && !hasClass(b, 'ncx-cust__part'), 'the old story fields are not shown')
-  check(!hasClass(b, 'ncx-cust__results') && !b.includes('ZTOLDMETRIC'), 'the old results band is not shown')
+  check(b.includes('Read the story'), 'the hero links to the story')
+  check(!b.includes('ZTOLD') && !hasClass(b, 'ncx-cust__part'), 'stored old story fields are not shown')
+  check(!hasClass(b, 'ncx-cust__results') && !b.includes('ZTOLDMETRIC'), 'there is no fixed results band')
   const links = tocLinks(b)
   check(
     links.join('|') === 'the-challenge-here=The challenge here|a-plain-heading=A plain heading',
@@ -177,7 +183,7 @@ try {
   const bandStarts = [...b.matchAll(/<section class="ncx-story-results not-prose"/g)].map((m) => m.index ?? -1)
   const depths = bandStarts.map((i) => depthAt(articleStart, i))
   check(
-    hasClass(b, 'ncx-cust__storygrid--article') && articleStart >= 0 && depths.length === 2 && depths.every((d) => d === 1),
+    hasClass(b, 'ncx-cust__storygrid') && articleStart >= 0 && depths.length === 2 && depths.every((d) => d === 1),
     `Results sit directly in the article, inside the grid that widens them to full width (depths ${depths.join(', ')})`,
   )
   if (!depths.length || depths.some((d) => d !== 1)) out.push(`    article markup: ${b.slice(Math.max(articleStart, 0), Math.max(articleStart, 0) + 400)}`)
@@ -187,19 +193,22 @@ try {
   )
   check(secondBand.includes('Source: Only source') && !secondBand.includes('<sup>'), 'the second block names its one source, unnumbered, starting again')
 
-  // 3. Re-saving Northwind (old story, empty article) leaves its page unchanged.
-  out.push('Re-saving Northwind:')
-  const nw = (await payload.find({ collection: 'customers', where: { slug: { equals: 'northwind-diagnostics' } }, overrideAccess: true, limit: 1 })).docs[0] as any
-  if (!nw) check(false, 'Northwind exists locally')
-  else {
-    const before = articleOf((await page('/customers/northwind-diagnostics')).html)
-    // A real save, revalidation included, as the admin does it.
-    const saved = await payload.update({ collection: 'customers', id: nw.id, data: { summary: nw.summary }, overrideAccess: true })
-    await new Promise((r) => setTimeout(r, 1500))
-    const after = articleOf((await page('/customers/northwind-diagnostics')).html)
-    check(!(saved as any).story?.root?.children?.length, 'the save leaves its story empty')
-    check(before.length > 0 && before === after, `the page is unchanged (${before.length} and ${after.length} characters)`)
-    check(hasClass(after, 'ncx-cust__results') && hasClass(after, 'ncx-cust__part') && !hasClass(after, 'ncx-cust__article'), 'it still shows the old story and results band')
+  // 3. Northwind still holds the old story fields in the database and has no
+  // article: its page shows neither.
+  out.push('Northwind:')
+  const nwPage = await page('/customers/northwind-diagnostics')
+  const nwArticle = articleOf(nwPage.html)
+  const nwStored = await (payload.db as any).collections.customers.findOne({ slug: 'northwind-diagnostics' }).lean()
+  // Only meaningful while Northwind still holds old values (a record saved before
+  // the removal). Re-seeding it writes the article instead, so then this is skipped;
+  // the test's own records above carry stale old values either way.
+  if (!(nwStored?.challenge || nwStored?.results)) {
+    out.push('  SKIP  Northwind holds no old story values (re-seeded), so there is nothing to keep off its page')
+  } else {
+    check(
+      nwPage.status === 200 && !hasClass(nwArticle, 'ncx-cust__part') && !hasClass(nwArticle, 'ncx-cust__results') && !nwArticle.includes('id="story"'),
+      `its page renders without the old story or results band, which it still holds in the database (status ${nwPage.status})`,
+    )
   }
 
   // 4. A post still renders through the shared RichText.
