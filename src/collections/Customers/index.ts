@@ -47,15 +47,6 @@ const slugRule: Validate = (value, options) => {
     : 'Lowercase letters, numbers and single dashes only, for example ovum-hospitals.'
 }
 
-// A year, typed: whole, four digits, and not in the future.
-const sinceRule: Validate = (value) => {
-  if (value == null || value === '') return true
-  const year = new Date().getFullYear()
-  return Number.isInteger(value) && value >= 1990 && value <= year
-    ? true
-    : `A year between 1990 and ${year}, such as 2024.`
-}
-
 // The Story tab's fields only appear for a customer with its own page.
 const whenOwnPage = { condition: (data: { hasOwnPage?: boolean }) => Boolean(data?.hasOwnPage) }
 
@@ -90,7 +81,7 @@ export const stripForVisitors = (input: Record<string, any>) => {
     // client and would name them. Nothing is lost by dropping it, because a
     // customer with the name hidden has no page of its own to be found.
     // facts and whatTheyUse hold text written for the customer's own page.
-    drop('image', 'locations', 'locationsLabel', 'city', 'description', 'heroHeading', 'heroSubheading', 'facts', 'story', 'whatTheyUse', 'meta')
+    drop('image', 'description', 'heroHeading', 'heroSubheading', 'facts', 'story', 'whatTheyUse', 'meta')
   }
 
   drop('anonymisedName', 'showName')
@@ -106,7 +97,7 @@ const realNameForVisitors: CollectionAfterReadHook = ({ doc, req }) => {
 // this, /api/customers?where[name][like]=Ovum would return the anonymised
 // entry and so confirm that a client called Ovum exists.
 const PROTECTED = new Set([
-  'name', 'slug', 'anonymisedName', 'showName', 'city', 'locations', 'locationsLabel', 'description', 'image',
+  'name', 'slug', 'anonymisedName', 'showName', 'description', 'image',
   'heroHeading', 'heroSubheading', 'facts', 'story', 'whatTheyUse', 'meta',
 ])
 const touchesProtected = (where: unknown): boolean => {
@@ -362,26 +353,8 @@ export const Customers: CollectionConfig = {
           label: 'Profile',
           fields: [
             { name: 'description', type: 'richText', label: 'About the organisation', editor: storyLexical },
-            { name: 'city', type: 'text', maxLength: 60 },
-            {
-              name: 'locations',
-              type: 'number',
-              admin: { description: 'Number of sites. Hidden when Show real name is off.' },
-            },
-            {
-              name: 'locationsLabel',
-              type: 'text',
-              maxLength: 30,
-              label: 'Sites word',
-              admin: { description: 'The word after the number, such as branches, clinics or campuses. Empty shows the number alone.' },
-            },
-            {
-              name: 'since',
-              type: 'number',
-              label: 'Customer since',
-              validate: sinceRule,
-              admin: { description: 'The year they became a customer, such as 2024.', step: 1 },
-            },
+            // City, Locations, Sites word and Customer since were removed on
+            // 11 Dec 2026: the Facts strip (Story tab) replaced them.
             { name: 'products', type: 'relationship', relationTo: 'products', hasMany: true, admin: { sortOptions: 'order' } },
             { name: 'integrations', type: 'relationship', relationTo: 'integrations', hasMany: true, admin: { sortOptions: 'order' } },
           ],

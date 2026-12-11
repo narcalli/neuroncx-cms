@@ -3,8 +3,7 @@
  * the local website. Creates test customers through the Local API, loads
  * their pages, checks the markup, and deletes them.
  *
- * - The strip shows the rows typed, in order, and only those: the City and
- *   Customer since fields of the profile do not add facts of their own.
+ * - The strip shows the rows typed, in order, and only those.
  * - A number on its own gets commas (Indian grouping); a year and a value
  *   with words stay as typed.
  * - A row with no value is left out; with no rows the strip is not drawn.
@@ -49,8 +48,6 @@ const customer = (slug: string, facts: { label: string; value?: string }[], show
   hasOwnPage: showName,
   status: 'active',
   heroHeading: `Heading for ${slug}`,
-  city: 'ZTCITY',
-  since: 2020,
   facts,
   _status: 'published',
 })
@@ -86,7 +83,6 @@ try {
     strip.join('|') === 'Contacts a day=1,200|Beds=15,00,000|Founded=2014|Sites=10 branches|Ratio=2.5',
     `the rows show in order, numbers with commas, a year and words as typed, the empty row left out (${strip.join(', ')})`,
   )
-  check(!strip.some((r) => r.includes('ZTCITY')), 'the profile City does not add a fact of its own')
 
   out.push('No rows with a value:')
   const emptySlug = `zt-facts-empty-${run}`
