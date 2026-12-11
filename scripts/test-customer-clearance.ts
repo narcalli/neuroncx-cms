@@ -46,7 +46,10 @@ const product = (await payload.find({ collection: 'products', limit: 1, override
 const media = (await payload.find({ collection: 'media', limit: 1, overrideAccess: true })).docs[0]
 
 // Fields a visitor must never get for a customer with Show real name off.
-const HIDDEN = ['image', 'quotes', 'results', 'locations', 'locationsLabel', 'city', 'description', 'heroHeading', 'heroSubheading', 'story', 'challengeEyebrow', 'challenge', 'approachEyebrow', 'approach', 'storySections']
+const HIDDEN = ['image', 'locations', 'locationsLabel', 'city', 'description', 'heroHeading', 'heroSubheading', 'story']
+// The story fields the article replaced. Values saved before they were removed
+// stay in the database, but must never be served.
+const REMOVED = ['challengeEyebrow', 'challenge', 'approachEyebrow', 'approach', 'storySections', 'quotes', 'results']
 const present = (v: unknown) => v != null && !(Array.isArray(v) && v.length === 0)
 
 const base = (n: string) => ({
@@ -62,22 +65,9 @@ const base = (n: string) => ({
   locations: 12,
   locationsLabel: 'branches',
   description: rich('About the organisation.'),
-  quotes: [
-    { quote: 'First quote.', person: 'Asha', role: 'Director' },
-    { quote: 'Second quote.', person: 'Ravi' },
-  ],
-  results: [
-    { metric: 'No-shows', value: '-30%', baseline: '18%', period: 'Q2 2026', source: 'Their CRM' },
-    { metric: 'Bookings', value: '+20%' },
-  ],
   heroHeading: 'How they cut no-shows',
   heroSubheading: 'A subheading.',
   story: rich('The story as one article.'),
-  challengeEyebrow: 'Context',
-  challenge: rich('The challenge.'),
-  approachEyebrow: 'Solution',
-  approach: rich('The approach.'),
-  storySections: [{ product: product?.id, heading: 'A section', body: rich('Section body.') }],
 })
 const created: { collection: 'customers' | 'pages'; id: string }[] = []
 const make = async (data: any, draft = false) => {
@@ -122,8 +112,8 @@ try {
 
   const n = find(String(named.id))
   check(n?.name === 'ZT Named' && n?.slug === 'zt-named' && n?.hasOwnPage === true, 'Show real name on: real name, slug and own page')
-  check(present(n?.image) && n?.quotes?.length === 2 && n?.results?.length === 2, 'Show real name on: logo, both quotes and both results')
-  check(n?.city === 'Testpur' && n?.locations === 12 && present(n?.description) && present(n?.challenge) && present(n?.storySections), 'Show real name on: city, locations, description and story')
+  check(present(n?.image) && present(n?.heroHeading), 'Show real name on: logo and hero heading')
+  check(n?.city === 'Testpur' && n?.locations === 12 && present(n?.description), 'Show real name on: city, locations and description')
   check(present(n?.story), 'Show real name on: the story article is served')
 
   const a = find(String(anon.id))
@@ -161,7 +151,7 @@ try {
     await fetch(`${CMS}/api/graphql`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: '{ Customers(limit: 500) { docs { id name clientName adminTitle slug hasOwnPage anonymisedName showName city locations locationsLabel image { id } quotes { quote } results { metric } heroHeading story challengeEyebrow challenge approachEyebrow description storySections { heading } } } }' }),
+      body: JSON.stringify({ query: '{ Customers(limit: 500) { docs { id name clientName adminTitle slug hasOwnPage anonymisedName showName city locations locationsLabel image { id } heroHeading story description } } }' }),
     })
   ).json()
   const gAll = gql?.data?.Customers?.docs || []
@@ -180,7 +170,8 @@ try {
   ).json()
   check(Boolean(gqlWhere.errors) || !(gqlWhere.data?.Customers?.docs || []).length, 'GraphQL: searching by clientName is refused')
   check(g.every(noSwitchFields), 'GraphQL: anonymisedName and showName null on every entry')
-  check(gn?.name === 'ZT Named' && gn?.slug === 'zt-named' && present(gn?.image) && gn?.quotes?.length === 2 && gn?.results?.length === 2, 'GraphQL Show real name on: real name, slug, logo, quotes and results')
+  check(gn?.name === 'ZT Named' && gn?.slug === 'zt-named' && present(gn?.image) && present(gn?.story), 'GraphQL Show real name on: real name, slug, logo and story')
+  check(!gql.errors, `GraphQL: the query runs without errors${gql.errors ? `: ${JSON.stringify(gql.errors).slice(0, 160)}` : ''}`)
   check(ga?.name === 'A test organisation (Anon)' && ga?.slug == null && ga?.hasOwnPage === false && HIDDEN.every((k) => !present(ga?.[k])), 'GraphQL Show real name off: anonymised, none of the hidden fields')
 
   // Customers pulled into a page through a block and a testimonial link.
@@ -198,7 +189,7 @@ try {
   const [linkAnon, linkNamed] = (lay[1]?.quotes || []).map((q: any) => q.linkedStory)
   out.push(`Through a page (visitor, REST depth 2): grid sees "${gridAnon?.name}" and "${gridNamed?.name}"; testimonial links see "${linkAnon?.name}" and "${linkNamed?.name}"`)
   check(gridAnon?.name === 'A test organisation (Anon)' && gridAnon?.slug == null && HIDDEN.every((k) => !present(gridAnon?.[k])) && noSwitchFields(gridAnon), 'page block, Show real name off: anonymised and stripped')
-  check(gridNamed?.name === 'ZT Named' && gridNamed?.quotes?.length === 2 && noSwitchFields(gridNamed), 'page block, Show real name on: everything, minus the switch fields')
+  check(gridNamed?.name === 'ZT Named' && present(gridNamed?.story) && noSwitchFields(gridNamed), 'page block, Show real name on: everything, minus the switch fields')
   check(linkAnon?.name === 'A test organisation (Anon)' && linkAnon?.hasOwnPage === false && noSwitchFields(linkAnon), 'testimonial link, Show real name off: anonymised, no own page')
   check(linkNamed?.name === 'ZT Named' && linkNamed?.hasOwnPage === true && noSwitchFields(linkNamed), 'testimonial link, Show real name on: real name, own page')
   check([gridAnon, gridNamed, linkAnon, linkNamed].every(noPrivate), 'page block and testimonial links: no clientName and no adminTitle')
@@ -232,6 +223,19 @@ try {
   check(sent.includes('ZT Named') && sent.includes('A test organisation (Anon)'), 'the linked customers are sent, by the names a visitor sees')
   check(!/ZT Client/.test(sent + title), 'no client name or admin title in what the knowledge base receives')
   check(!sent.includes('ZT Anon'), 'no real name of a Show-real-name-off customer either')
+
+  // The removed story fields: a value saved before they were removed is still in
+  // the database, but is never served, to a visitor or to the admin.
+  out.push('Removed story fields:')
+  const model0 = (payload.db as any).collections.customers
+  await model0.updateOne(
+    { _id: named.id },
+    { $set: { challenge: rich('Stale challenge ZTSTALE.'), quotes: [{ quote: 'Stale quote ZTSTALE.', person: 'X' }], results: [{ metric: 'Stale ZTSTALE', value: '1' }], challengeEyebrow: 'ZTSTALE' } },
+  )
+  const staleRest = await (await fetch(`${CMS}/api/customers/${named.id}?depth=1`)).text()
+  const staleLocal = JSON.stringify(await payload.findByID({ collection: 'customers', id: named.id, overrideAccess: true }))
+  check(!staleRest.includes('ZTSTALE') && REMOVED.every((k) => !staleRest.includes(`"${k}"`)), 'a visitor never receives a stored value of a removed field')
+  check(!staleLocal.includes('ZTSTALE'), 'the admin and scripts never receive one either')
 
   // Server-side code still gets the record as saved.
   const raw = (await payload.find({ collection: 'customers', where: { slug: { equals: 'zt-anon' } }, overrideAccess: true })).docs[0] as any
