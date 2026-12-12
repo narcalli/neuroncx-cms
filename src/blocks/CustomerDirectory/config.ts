@@ -87,7 +87,12 @@ export const CustomerDirectory: Block = {
       options: [
         { label: 'List', value: 'list' },
         { label: 'Grid', value: 'grid' },
+        { label: 'Featured and grid', value: 'featured' },
       ],
+      admin: {
+        description:
+          'Featured and grid: the customer with Featured ticked as a wide card (photo, headline, figures), the rest as photo cards under it. Picking a sector filter shows that sector’s featured customer.',
+      },
     },
     {
       name: 'emptyStateText',
