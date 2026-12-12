@@ -238,7 +238,16 @@ export const Customers: CollectionConfig = {
       hasMany: true,
       admin: { position: 'sidebar', sortOptions: 'order' },
     },
-    { name: 'featured', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },
+    {
+      name: 'featured',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Shown as the large card on a customer directory set to Featured and grid: the first featured customer, one with its own page first; per sector when a sector filter is picked.',
+      },
+    },
     {
       name: 'order',
       type: 'number',
@@ -326,6 +335,27 @@ export const Customers: CollectionConfig = {
                   },
                 },
                 { name: 'cardPhotoAlt', type: 'text', maxLength: 160, label: 'What the photo shows' },
+                {
+                  name: 'cardColour',
+                  type: 'select',
+                  label: 'Card colour',
+                  defaultValue: 'auto',
+                  options: [
+                    { label: 'Automatic', value: 'auto' },
+                    { label: 'Navy', value: 'navy' },
+                    { label: 'Slate', value: 'slate' },
+                    { label: 'Crimson', value: 'crimson' },
+                    { label: 'Teal', value: 'teal' },
+                    { label: 'Navy to teal', value: 'navyTeal' },
+                    { label: 'Ocean', value: 'ocean' },
+                    { label: 'Wash (light)', value: 'wash' },
+                    { label: 'Crimson to navy', value: 'crimsonNavy' },
+                  ],
+                  admin: {
+                    description:
+                      'The gradient the card shows when there is no photo. Automatic takes navy, slate and crimson in turn by the card’s place, and navy on the featured card.',
+                  },
+                },
                 {
                   name: 'cardTitle',
                   type: 'text',
