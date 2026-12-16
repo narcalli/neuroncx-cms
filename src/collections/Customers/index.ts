@@ -396,6 +396,53 @@ export const Customers: CollectionConfig = {
             { name: 'heroHeading', type: 'text', maxLength: 70, admin: whenOwnPage },
             { name: 'heroSubheading', type: 'textarea', maxLength: 200, admin: whenOwnPage },
             {
+              name: 'heroBlend',
+              type: 'checkbox',
+              label: 'Blend hero image into background',
+              defaultValue: false,
+              admin: {
+                ...whenOwnPage,
+                description:
+                  'For a transparent-background illustration or diagram, not a photograph. Drops the photo box and lets the image sit directly on the hero.',
+              },
+            },
+            {
+              type: 'row',
+              admin: {
+                condition: (data: { hasOwnPage?: boolean }, siblingData: { heroBlend?: boolean }) =>
+                  Boolean(data?.hasOwnPage) && Boolean(siblingData?.heroBlend),
+              },
+              fields: [
+                {
+                  name: 'heroBlendScale',
+                  type: 'number',
+                  label: 'Scale (%)',
+                  defaultValue: 100,
+                  min: 50,
+                  max: 150,
+                  admin: { width: '33%' },
+                },
+                {
+                  name: 'heroBlendOffsetX',
+                  type: 'number',
+                  label: 'Horizontal offset (%)',
+                  defaultValue: 0,
+                  min: -40,
+                  max: 40,
+                  admin: { width: '33%' },
+                },
+                {
+                  name: 'heroBlendOffsetY',
+                  type: 'number',
+                  label: 'Vertical offset (%)',
+                  defaultValue: 0,
+                  min: -40,
+                  max: 40,
+                  admin: { width: '33%' },
+                },
+              ],
+            },
+            {
               // The strip under the hero. Shown only with at least one row that
               // has a value. Filled once from the Profile fields by
               // scripts/copy-customer-facts.ts; edited by hand after that.
