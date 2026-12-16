@@ -3141,6 +3141,9 @@ export interface Customer {
   heroBlend?: boolean | null;
   heroBlendScale?: number | null;
   heroBlendOffsetX?: number | null;
+  /**
+   * Negative moves it up — it can go past the top of its slot, up toward the eyebrow line.
+   */
   heroBlendOffsetY?: number | null;
   /**
    * The figures under the hero, in this order: each number large, with its description under it. A number on its own is shown with commas (1200 shows as 1,200); anything else, such as 93%, 4x or 2014, is shown as typed. A row with no number is not shown, and with none the strip is not shown.
