@@ -196,6 +196,9 @@ export const Customers: CollectionConfig = {
   },
   versions: {
     drafts: {
+      autosave: {
+        interval: 100, // Short interval for responsive live preview, as on Pages.
+      },
       schedulePublish: true,
     },
   },
