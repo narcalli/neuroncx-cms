@@ -13,6 +13,7 @@ import { checkbox as validateCheckbox, text as validateText } from 'payload/shar
 import { authenticated } from '../../access/authenticated'
 import { seoTab } from '../../fields/seo'
 import { articleLexical, storyLexical } from '../../fields/storyLexical'
+import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { byLinked, revalidateIndustriesShowing } from '../Sectors/revalidate'
 import { revalidateOnSite, revalidateOnSiteAfterDelete } from '../../hooks/revalidateOnSite'
 
@@ -178,6 +179,12 @@ export const Customers: CollectionConfig = {
     group: 'Customers',
     description:
       "Customers and their case studies. A customer's real name, logo, quotes and figures only reach the public site when Show real name is on.",
+    // Only a customer with its own page has anything to preview; without one
+    // this opens the website's 404, same as visiting the page directly would.
+    livePreview: {
+      url: ({ data, req }) => generatePreviewPath({ slug: data?.slug, collection: 'customers', req }),
+    },
+    preview: (data, { req }) => generatePreviewPath({ slug: data?.slug as string, collection: 'customers', req }),
   },
   defaultSort: 'order',
   hooks: {

@@ -12,6 +12,7 @@ export type PreviewSearchParams = {
 const collectionPrefixMap: Partial<Record<CollectionSlug, string>> = {
   posts: '/posts',
   pages: '',
+  customers: '/customers',
 }
 
 type Props = {
