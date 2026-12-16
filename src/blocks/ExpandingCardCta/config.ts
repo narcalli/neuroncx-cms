@@ -77,6 +77,36 @@ export const ExpandingCardCta: Block = {
       ],
       admin: { description: 'The shape of the closed card before it opens out. Ignored when motion is off.' },
     },
+    {
+      // A block saved before this group existed has no value here: the site
+      // shows the wordmark at medium for it, as for a new block.
+      name: 'backgroundWordmark',
+      type: 'group',
+      label: 'Background wordmark',
+      admin: { description: 'The NeuronCx wordmark drawn large and faded across the bottom of the panel.' },
+      fields: [
+        {
+          name: 'show',
+          type: 'checkbox',
+          label: 'Show',
+          defaultValue: true,
+          admin: { description: 'Large faded NeuronCx wordmark along the bottom edge of the panel.' },
+        },
+        {
+          name: 'strength',
+          type: 'select',
+          label: 'Strength',
+          required: true,
+          defaultValue: 'medium',
+          options: [
+            { label: 'Subtle', value: 'subtle' },
+            { label: 'Medium', value: 'medium' },
+            { label: 'Strong', value: 'strong' },
+          ],
+          admin: { description: 'How strongly the wordmark shows against the navy. Medium suits most pages.' },
+        },
+      ],
+    },
     motionFields(),
   ],
 }

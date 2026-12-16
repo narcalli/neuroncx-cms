@@ -34,8 +34,17 @@ describe('the block', () => {
     expect(ExpandingCardCta.labels).toEqual({ singular: 'Expanding Card CTA', plural: 'Expanding Card CTAs' })
   })
 
-  it('has the heading lines, description, button, start shape and Motion, in that order', () => {
-    expect(Object.keys(all)).toEqual(['headingLine1', 'headingLine2', 'description', 'ctaLabel', 'ctaUrl', 'startShape', 'motion'])
+  it('has the heading lines, description, button, start shape, background wordmark and Motion, in that order', () => {
+    expect(Object.keys(all)).toEqual([
+      'headingLine1',
+      'headingLine2',
+      'description',
+      'ctaLabel',
+      'ctaUrl',
+      'startShape',
+      'backgroundWordmark',
+      'motion',
+    ])
     // The button sits on one row.
     const buttonRow = ExpandingCardCta.fields.find((f: any) => f.type === 'row') as any
     expect(buttonRow.fields.map((f: Doc) => f.name)).toEqual(['ctaLabel', 'ctaUrl'])
@@ -69,6 +78,21 @@ describe('the block', () => {
       { label: 'Wide card', value: 'wide' },
     ])
     expect(all.startShape.admin.description).toBe('The shape of the closed card before it opens out. Ignored when motion is off.')
+  })
+
+  it('has a Background wordmark group: shown by default, at medium strength', () => {
+    const group = all.backgroundWordmark
+    expect(group).toMatchObject({ type: 'group', label: 'Background wordmark' })
+    expect(group.fields.map((f: Doc) => f.name)).toEqual(['show', 'strength'])
+    const [show, strength] = group.fields
+    expect(show).toMatchObject({ type: 'checkbox', defaultValue: true })
+    expect(show.admin.description).toBe('Large faded NeuronCx wordmark along the bottom edge of the panel.')
+    expect(strength).toMatchObject({ type: 'select', required: true, defaultValue: 'medium' })
+    expect(strength.options).toEqual([
+      { label: 'Subtle', value: 'subtle' },
+      { label: 'Medium', value: 'medium' },
+      { label: 'Strong', value: 'strong' },
+    ])
   })
 
   it('has the standard Motion panel', () => {
