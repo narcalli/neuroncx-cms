@@ -8749,6 +8749,19 @@ export interface ExpandingCardCtaBlock {
    */
   startShape: 'square' | 'portrait' | 'wide';
   /**
+   * The NeuronCx wordmark drawn large and faded across the bottom of the panel.
+   */
+  backgroundWordmark: {
+    /**
+     * Large faded NeuronCx wordmark along the bottom edge of the panel.
+     */
+    show?: boolean | null;
+    /**
+     * How strongly the wordmark shows against the navy. Medium suits most pages.
+     */
+    strength: 'subtle' | 'medium' | 'strong';
+  };
+  /**
    * Reduced keeps a simple fade. Off shows the block with no animation.
    */
   motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
@@ -15355,6 +15368,12 @@ export interface ExpandingCardCtaBlockSelect<T extends boolean = true> {
   ctaLabel?: T;
   ctaUrl?: T;
   startShape?: T;
+  backgroundWordmark?:
+    | T
+    | {
+        show?: T;
+        strength?: T;
+      };
   motion?: T;
   hidden?: T;
   htmlId?: T;
