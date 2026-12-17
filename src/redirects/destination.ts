@@ -3,12 +3,12 @@ import type { CollectionBeforeChangeHook, PayloadRequest, TextFieldSingleValidat
 /**
  * Where a custom redirect may send visitors: a path on this site, or a full
  * https address on the site itself or on a host listed in Content standards
- * (Redirect destinations). Anything else would let a redirect on neuroncx.in
+ * (Redirect destinations). Anything else would let a redirect on neuroncx.ai
  * send visitors to any website.
  */
 const ownHosts = (): string[] => {
   try {
-    const host = new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://neuroncx.in').hostname.toLowerCase()
+    const host = new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://neuroncx.ai').hostname.toLowerCase()
     return [host, host.startsWith('www.') ? host.slice(4) : `www.${host}`]
   } catch {
     return []

@@ -11,7 +11,7 @@ import { getRagSource } from './sources'
 
 const MAPPINGS = 'ncxPostContents' as const
 
-const siteUrl = () => (process.env.NCX_SITE_URL || 'https://neuroncx.in').replace(/\/+$/, '')
+const siteUrl = () => (process.env.NCX_SITE_URL || 'https://neuroncx.ai').replace(/\/+$/, '')
 
 const hashOf = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 32)
 

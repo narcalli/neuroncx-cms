@@ -60,7 +60,7 @@ const DEFAULTS = {
 } as const
 
 /** The public site, for links: the same address the knowledge base sync uses. */
-export const siteUrl = () => (process.env.NCX_SITE_URL || 'https://neuroncx.in').replace(/\/+$/, '')
+export const siteUrl = () => (process.env.NCX_SITE_URL || 'https://neuroncx.ai').replace(/\/+$/, '')
 
 const absolute = (link?: string | null): string | undefined => {
   if (!link) return undefined
