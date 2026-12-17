@@ -174,11 +174,9 @@ export interface Config {
     stackComparison: StackComparisonBlock;
     statHero: StatHeroBlock;
     clusterLinks: ClusterLinksBlock;
-    heroFullBackground: HeroFullBackgroundBlock;
     heroRightPlacement: HeroRightPlacementBlock;
     companyRecordHero: CompanyRecordHeroBlock;
     heroCustom: HeroCustomBlock;
-    heroWorkforceGrid: HeroWorkforceGridBlock;
     agenticHero: AgenticHeroBlock;
     conversationHero: ConversationHeroBlock;
     faq: FAQBlock;
@@ -866,12 +864,10 @@ export interface Page {
     | ContentBlock
     | MediaBlock
     | ArchiveBlock
-    | HeroFullBackgroundBlock
     | HeroRightPlacementBlock
     | CompanyRecordHeroBlock
     | HeroCustomBlock
     | HeroHarnessBlock
-    | HeroWorkforceGridBlock
     | AgenticHeroBlock
     | ConversationHeroBlock
     | HeroStackBlock
@@ -3539,11 +3535,9 @@ export interface Sector {
         | StackComparisonBlock
         | StatHeroBlock
         | ClusterLinksBlock
-        | HeroFullBackgroundBlock
         | HeroRightPlacementBlock
         | CompanyRecordHeroBlock
         | HeroCustomBlock
-        | HeroWorkforceGridBlock
         | AgenticHeroBlock
         | ConversationHeroBlock
         | FAQBlock
@@ -9077,120 +9071,6 @@ export interface ClusterLinksBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "HeroFullBackgroundBlock".
- */
-export interface HeroFullBackgroundBlock {
-  /**
-   * Optional. Short, e.g. "AI automation for patient journeys".
-   */
-  eyebrow?: string | null;
-  /**
-   * This becomes the page’s main heading (the H1), so use it only once per page. Set the page hero above to "None" when this block is on the page.
-   */
-  headline: string;
-  /**
-   * One or two sentences under the headline. Optional.
-   */
-  subhead?: string | null;
-  /**
-   * Optional. Leave the label empty to hide this button.
-   */
-  primaryCta?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: string | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: string | Post;
-        } | null);
-    url?: string | null;
-    label?: string | null;
-  };
-  /**
-   * Optional. Leave the label empty to hide this button.
-   */
-  secondaryCta?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: string | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: string | Post;
-        } | null);
-    url?: string | null;
-    label?: string | null;
-  };
-  /**
-   * Optional. Up to three short lines, e.g. "New guide every two weeks". Shown with a small dot between them.
-   */
-  metaItems?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Works best with photos, textures or abstract images that have a calm area on the left for the text. For diagrams or screenshots with their own text, set Media placement to Right. Use MP4 or WebM for moving backgrounds. GIFs work but load much slower, so keep them short and small.
-   */
-  media: string | Media;
-  /**
-   * Right suits a diagram, screenshot or infographic that already has its own text or busy detail.
-   */
-  mediaPlacement?: ('fullBleed' | 'right') | null;
-  /**
-   * Right placement only. Contain suits a diagram; Cover suits a photo.
-   */
-  mediaFit?: ('contain' | 'cover') | null;
-  /**
-   * Leave empty for a purely decorative background, the usual choice for a full-bleed hero. Fill this in only when the picture itself carries meaning a screen reader user needs to know.
-   */
-  mediaAlt?: string | null;
-  /**
-   * Only used when the background is a video. Shown while the video loads and when motion is off.
-   */
-  videoPoster?: (string | null) | Media;
-  /**
-   * Replaces the background above on phones and small tablets. Leave empty to use the same file on every screen size. Has no effect when Media placement is set to Right, because that layout already changes to a stacked image on phones.
-   */
-  mobileMedia?: (string | null) | Media;
-  /**
-   * Which part of the picture to keep in view when it gets cropped.
-   */
-  focalPoint?: ('center' | 'left' | 'right' | 'top' | 'bottom') | null;
-  /**
-   * Darkens the picture so the text stays readable. Strong is the safest default for a full-bleed photo.
-   */
-  overlayStrength?: ('light' | 'medium' | 'strong') | null;
-  /**
-   * How the text and background enter. Always off for a visitor whose device asks for reduced motion.
-   */
-  animation?: ('off' | 'subtle' | 'lively') | null;
-  /**
-   * On a phone the hero always fits its content.
-   */
-  height?: ('tall' | 'medium') | null;
-  /**
-   * Keeps the block and its content but removes it from the page.
-   */
-  hidden?: boolean | null;
-  /**
-   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
-   */
-  htmlId?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'heroFullBackground';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "HeroRightPlacementBlock".
  */
 export interface HeroRightPlacementBlock {
@@ -9420,136 +9300,6 @@ export interface HeroCustomBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'heroCustom';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "HeroWorkforceGridBlock".
- */
-export interface HeroWorkforceGridBlock {
-  /**
-   * Optional. Short, e.g. "The workforce".
-   */
-  eyebrow?: string | null;
-  /**
-   * This becomes the page’s main heading (the H1), so use it only once per page. Set the page hero above to "None" when this block is on the page.
-   */
-  headline: string;
-  /**
-   * One or two sentences under the headline. Optional.
-   */
-  subhead?: string | null;
-  cta: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: string | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: string | Post;
-        } | null);
-    url?: string | null;
-    label: string;
-  };
-  /**
-   * Applies to every column.
-   */
-  speed?: ('slow' | 'medium' | 'fast') | null;
-  columns?: ('2' | '3' | '4') | null;
-  /**
-   * Distributed evenly across columns in the order you add them. Add at least 2 per column so the loop doesn’t feel short. Between 9 and 12 cards works well.
-   */
-  cards?:
-    | {
-        icon?:
-          | (
-              | 'message'
-              | 'chat'
-              | 'check'
-              | 'calendar'
-              | 'card'
-              | 'document'
-              | 'refresh'
-              | 'bolt'
-              | 'layers'
-              | 'gauge'
-              | 'plug'
-              | 'shield'
-              | 'shieldCheck'
-              | 'lock'
-              | 'globe'
-              | 'server'
-              | 'eye'
-              | 'users'
-              | 'user'
-              | 'phone'
-              | 'smartphone'
-              | 'mail'
-              | 'messageCircle'
-              | 'send'
-              | 'inbox'
-              | 'headphones'
-              | 'mic'
-              | 'video'
-              | 'bell'
-              | 'handshake'
-              | 'stethoscope'
-              | 'heartPulse'
-              | 'hospital'
-              | 'activity'
-              | 'flask'
-              | 'pill'
-              | 'graduationCap'
-              | 'building'
-              | 'mapPin'
-              | 'database'
-              | 'cloud'
-              | 'workflow'
-              | 'bot'
-              | 'sparkles'
-              | 'search'
-              | 'chart'
-              | 'trendingUp'
-              | 'target'
-              | 'rocket'
-              | 'key'
-              | 'fileText'
-              | 'clipboardList'
-              | 'link'
-              | 'settings'
-              | 'puzzle'
-              | 'timer'
-              | 'clock'
-              | 'badgeCheck'
-              | 'star'
-              | 'briefcase'
-            )
-          | null;
-        /**
-         * Short, e.g. "AI agent".
-         */
-        label?: string | null;
-        title: string;
-        /**
-         * One or two short lines.
-         */
-        description?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Keeps the block and its content but removes it from the page.
-   */
-  hidden?: boolean | null;
-  /**
-   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
-   */
-  htmlId?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'heroWorkforceGrid';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -10194,9 +9944,7 @@ export interface IntegrationsMaster {
         | HeroCustomBlock
         | ConversationHeroBlock
         | StatHeroBlock
-        | HeroFullBackgroundBlock
         | HeroRightPlacementBlock
-        | HeroWorkforceGridBlock
         | AgenticHeroBlock
         | CompanyRecordHeroBlock
         | TestimonialBlock
@@ -11025,11 +10773,9 @@ export interface IndustryTopic {
         | StackComparisonBlock
         | StatHeroBlock
         | ClusterLinksBlock
-        | HeroFullBackgroundBlock
         | HeroRightPlacementBlock
         | CompanyRecordHeroBlock
         | HeroCustomBlock
-        | HeroWorkforceGridBlock
         | AgenticHeroBlock
         | ConversationHeroBlock
         | FAQBlock
@@ -13174,12 +12920,10 @@ export interface PagesSelect<T extends boolean = true> {
         content?: T | ContentBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
-        heroFullBackground?: T | HeroFullBackgroundBlockSelect<T>;
         heroRightPlacement?: T | HeroRightPlacementBlockSelect<T>;
         companyRecordHero?: T | CompanyRecordHeroBlockSelect<T>;
         heroCustom?: T | HeroCustomBlockSelect<T>;
         heroHarness?: T | HeroHarnessBlockSelect<T>;
-        heroWorkforceGrid?: T | HeroWorkforceGridBlockSelect<T>;
         agenticHero?: T | AgenticHeroBlockSelect<T>;
         conversationHero?: T | ConversationHeroBlockSelect<T>;
         heroStack?: T | HeroStackBlockSelect<T>;
@@ -14911,53 +14655,6 @@ export interface ArchiveBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "HeroFullBackgroundBlock_select".
- */
-export interface HeroFullBackgroundBlockSelect<T extends boolean = true> {
-  eyebrow?: T;
-  headline?: T;
-  subhead?: T;
-  primaryCta?:
-    | T
-    | {
-        type?: T;
-        newTab?: T;
-        reference?: T;
-        url?: T;
-        label?: T;
-      };
-  secondaryCta?:
-    | T
-    | {
-        type?: T;
-        newTab?: T;
-        reference?: T;
-        url?: T;
-        label?: T;
-      };
-  metaItems?:
-    | T
-    | {
-        text?: T;
-        id?: T;
-      };
-  media?: T;
-  mediaPlacement?: T;
-  mediaFit?: T;
-  mediaAlt?: T;
-  videoPoster?: T;
-  mobileMedia?: T;
-  focalPoint?: T;
-  overlayStrength?: T;
-  animation?: T;
-  height?: T;
-  hidden?: T;
-  htmlId?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "HeroRightPlacementBlock_select".
  */
 export interface HeroRightPlacementBlockSelect<T extends boolean = true> {
@@ -15153,39 +14850,6 @@ export interface HeroHarnessBlockSelect<T extends boolean = true> {
   showStatus?: T;
   showCaption?: T;
   screenReaderDescription?: T;
-  hidden?: T;
-  htmlId?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "HeroWorkforceGridBlock_select".
- */
-export interface HeroWorkforceGridBlockSelect<T extends boolean = true> {
-  eyebrow?: T;
-  headline?: T;
-  subhead?: T;
-  cta?:
-    | T
-    | {
-        type?: T;
-        newTab?: T;
-        reference?: T;
-        url?: T;
-        label?: T;
-      };
-  speed?: T;
-  columns?: T;
-  cards?:
-    | T
-    | {
-        icon?: T;
-        label?: T;
-        title?: T;
-        description?: T;
-        id?: T;
-      };
   hidden?: T;
   htmlId?: T;
   id?: T;
