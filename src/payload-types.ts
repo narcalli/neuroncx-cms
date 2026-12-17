@@ -3132,7 +3132,7 @@ export interface Customer {
   heroHeading?: string | null;
   heroSubheading?: string | null;
   /**
-   * For a transparent-background illustration or diagram, not a photograph. Drops the photo box and lets the image sit directly on the hero.
+   * For a transparent-background illustration or diagram, not a photograph. Drops the photo box and lets the image sit directly on the hero. Scale and offsets apply on desktop only; on phones the image always fits the screen width.
    */
   heroBlend?: boolean | null;
   heroBlendScale?: number | null;
