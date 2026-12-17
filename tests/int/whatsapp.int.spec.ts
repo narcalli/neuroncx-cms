@@ -102,7 +102,7 @@ describe('message builders', () => {
     expect(link.interactive.type).toBe('cta_url')
     expect(link.interactive.action).toEqual({
       name: 'cta_url',
-      parameters: { display_text: 'Read more', url: 'https://neuroncx.in/bot-swarm#payment-services' },
+      parameters: { display_text: 'Read more', url: 'https://neuroncx.ai/bot-swarm#payment-services' },
     })
   })
 
