@@ -9,11 +9,9 @@ import { CallToAction } from './CallToAction/config'
 import { Content } from './Content/config'
 import { ConversationHero } from './ConversationHero/config'
 import { HeroStack } from './HeroStack/config'
-import { HeroFullBackground } from './HeroFullBackground/config'
 import { HeroCustom } from './HeroCustom/config'
 import { HeroHarness } from './HeroHarness/config'
 import { HeroRightPlacement } from './HeroRightPlacement/config'
-import { HeroWorkforceGrid } from './HeroWorkforceGrid/config'
 import { MediaBlock } from './MediaBlock/config'
 import { ClosingCTA } from './ClosingCTA/config'
 import { AudienceTabs } from './AudienceTabs/config'
@@ -146,12 +144,10 @@ export const PAGE_LAYOUT_BLOCKS: Block[] = [
   // A light band built from --ncx-* tokens does NOT fail test 1: the
   // highlight remaps those surfaces, so the block still works. Only
   // a background the highlight cannot reach counts.
-  withMinimalPresentation(HeroFullBackground),
   withMinimalPresentation(HeroRightPlacement),
   withMinimalPresentation(CompanyRecordHero),
   withMinimalPresentation(HeroCustom), // test 1: its own background, edge to edge
   withMinimalPresentation(HeroHarness), // test 1: its own background, edge to edge
-  withMinimalPresentation(HeroWorkforceGrid),
   withMinimalPresentation(AgenticHero),
   withMinimalPresentation(ConversationHero), // test 2: navy hero
   withMinimalPresentation(HeroStack), // test 1: its own light ground, edge to edge

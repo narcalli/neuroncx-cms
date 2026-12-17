@@ -4,10 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { AgenticHero } from '../../src/blocks/AgenticHero/config'
 import { ConversationHero } from '../../src/blocks/ConversationHero/config'
 import { FAQ } from '../../src/blocks/FAQ/config'
-import { HeroFullBackground } from '../../src/blocks/HeroFullBackground/config'
 import { HeroRightPlacement } from '../../src/blocks/HeroRightPlacement/config'
 import { HeroStack } from '../../src/blocks/HeroStack/config'
-import { HeroWorkforceGrid } from '../../src/blocks/HeroWorkforceGrid/config'
 import { StatHero } from '../../src/blocks/StatHero/config'
 import { buildHubs } from '../../src/collections/Hubs'
 import { MicroApps } from '../../src/collections/MicroApps'
@@ -174,7 +172,7 @@ describe('required fields follow the layout', () => {
 })
 
 describe('block picker', () => {
-  const heroes = [StatHero, ConversationHero, HeroStack, HeroFullBackground, HeroRightPlacement, HeroWorkforceGrid, AgenticHero]
+  const heroes = [StatHero, ConversationHero, HeroStack, HeroRightPlacement, AgenticHero]
 
   it('never offers a hero block or the plain faq block on agent pages', () => {
     const offered = layoutOf(MicroApps).blockReferences as string[]
@@ -283,7 +281,7 @@ describe('hubs collection', () => {
 
   it('never offers a hero block or the plain faq block in the hub layout', () => {
     const refs = field(tab('Hub layout'), 'layout').blockReferences as string[]
-    for (const block of [StatHero, ConversationHero, HeroStack, HeroFullBackground, HeroRightPlacement, HeroWorkforceGrid, AgenticHero, FAQ]) {
+    for (const block of [StatHero, ConversationHero, HeroStack, HeroRightPlacement, AgenticHero, FAQ]) {
       expect(refs).not.toContain(block.slug)
     }
     expect(refs).toEqual(expect.arrayContaining(['hubIntroSection', 'hubStepsSection', 'hubTrustSection', 'testimonial']))

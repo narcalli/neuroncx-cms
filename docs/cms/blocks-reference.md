@@ -1,6 +1,6 @@
 # NeuronCx CMS: page block reference
 
-Generated 2026-12-08 from the block configs by `neuroncx-cms/scripts/block-reference.ts`. Re-run it after any field change rather than editing this file by hand.
+Generated 2026-12-17 from the block configs by `neuroncx-cms/scripts/block-reference.ts`. Re-run it after any field change rather than editing this file by hand.
 
 Read this with `ncx-content-notes.md`, which holds the writing rules and the publishing workflow. This file says what each block is for and exactly what it accepts.
 
@@ -14,7 +14,7 @@ Read this with `ncx-content-notes.md`, which holds the writing rules and the pub
 
 ## Rules for the whole page
 
-- **One H1.** These blocks render the page's main heading: `conversationHero`, `statHero`, `heroFullBackground`, `heroRightPlacement`, `heroWorkforceGrid`, `agenticHero`, `heroCustom`, `heroHarness`, `heroStack`, `integrationsLanding`, `companyRecordHero`. Use exactly one of them, as the first block, and set the page hero to `none`.
+- **One H1.** These blocks render the page's main heading: `conversationHero`, `statHero`, `heroRightPlacement`, `agenticHero`, `heroCustom`, `heroHarness`, `heroStack`, `integrationsLanding`, `companyRecordHero`. Use exactly one of them, as the first block, and set the page hero to `none`.
 - **One highlight.** `background: navy` ("Highlight (navy)") marks the single section the page most wants read. Only one block per page may use it; a second one stops the page saving. There is no crimson background.
 - **Appearance fields.** Most blocks accept the optional set below. Leave every one at its default unless asked; the blocks are designed to look right as they are.
 
@@ -66,34 +66,6 @@ Used on: `/integrations`, `/user-intelligence`, `/omnichannel-cx`
 - `stats` (list): up to 4 items. Headline numbers. Use real, defensible figures - three works best.
   - `value` (text, **required**): max 20 characters. e.g. 40%, 2.5x, 14+
   - `label` (text, **required**): max 40 characters. What the number means, in three or four words.
-
-### Hero (Full Background)
-
-blockType: `heroFullBackground` · appearance: **minimal** · renders the page H1
-
-Hero over a full-bleed background image or video with a dark overlay for legibility, or with the media placed on the right. Suits photos and textures; for a diagram with its own text use Media placement Right, or Hero (Right Placement).
-
-Used on: no production page yet
-
-- `eyebrow` (text) "Small label above the headline": max 60 characters. Optional. Short, e.g. "AI automation for patient journeys".
-- `headline` (text, **required**): max 120 characters. This becomes the page’s main heading (the H1), so use it only once per page. Set the page hero above to "None" when this block is on the page.
-- `subhead` (textarea): max 300 characters. One or two sentences under the headline. Optional.
-- `primaryCta` (link) "Primary button": Optional. Leave the label empty to hide this button.
-  - `type`: `reference` (an internal page or post, set in `reference`) or `custom` (a URL or site path in `url`); `label`: the visible text; `newTab`: open in a new tab
-- `secondaryCta` (link) "Secondary button": Optional. Leave the label empty to hide this button.
-  - `type`: `reference` (an internal page or post, set in `reference`) or `custom` (a URL or site path in `url`); `label`: the visible text; `newTab`: open in a new tab
-- `metaItems` (list) "Short facts under the buttons": up to 3 items. Optional. Up to three short lines, e.g. "New guide every two weeks". Shown with a small dot between them.
-  - `text` (text, **required**): max 60 characters
-- `media` (upload from `media`, **required**) "Background image or video": Works best with photos, textures or abstract images that have a calm area on the left for the text. For diagrams or screenshots with their own text, set Media placement to Right. Use MP4 or WebM for moving backgrounds. GIFs work but load much slower, so keep them short and small.
-- `mediaPlacement` (select) "Media placement": one of: `fullBleed` (Full bleed (fills the hero)), `right` (Right (image on the right, text on plain navy)); default `fullBleed`. Right suits a diagram, screenshot or infographic that already has its own text or busy detail.
-- `mediaFit` (select) "Media fit": one of: `contain` (Contain (shows the whole image)), `cover` (Cover (fills the space, may crop)); default `contain`; only when `mediaPlacement` is `right`. Right placement only. Contain suits a diagram; Cover suits a photo.
-- `mediaAlt` (text) "What the picture shows (optional)": max 200 characters. Leave empty for a purely decorative background, the usual choice for a full-bleed hero. Fill this in only when the picture itself carries meaning a screen reader user needs to know.
-- `videoPoster` (upload from `media`) "Video poster image": images only. Only used when the background is a video. Shown while the video loads and when motion is off.
-- `mobileMedia` (upload from `media`) "Background for small screens (optional)": Replaces the background above on phones and small tablets. Leave empty to use the same file on every screen size. Has no effect when Media placement is set to Right, because that layout already changes to a stacked image on phones.
-- `focalPoint` (select) "Focal point": one of: `center` (Centre), `left` (Left), `right` (Right), `top` (Top), `bottom` (Bottom); default `center`. Which part of the picture to keep in view when it gets cropped.
-- `overlayStrength` (select) "Dark overlay": one of: `light` (Light), `medium` (Medium), `strong` (Strong); default `strong`. Darkens the picture so the text stays readable. Strong is the safest default for a full-bleed photo.
-- `animation` (select) "Motion": one of: `off` (Off), `subtle` (Subtle), `lively` (Lively); default `subtle`. How the text and background enter. Always off for a visitor whose device asks for reduced motion.
-- `height` (select): one of: `tall` (Tall), `medium` (Medium); default `tall`. On a phone the hero always fits its content.
 
 ### Hero (Right Placement)
 
@@ -147,7 +119,7 @@ blockType: `heroCustom` · appearance: **minimal** · renders the page H1
 
 A hero whose visual is your own HTML and CSS. Everything else is fixed and built like the other heroes: the eyebrow, the heading (the page's H1), the subhead, two optional buttons, the breadcrumbs, the room under the header, the page widths and the phone layout. Only the visual is free. The website draws the visual in a sealed box of its own, so its CSS cannot change the rest of the page and nothing in it can cover the header. Its animations stop for visitors who ask for reduced motion. Code that runs, and files from other sites, are refused on save (visualRules.ts).
 
-Used on: `/content-approval-workflow`, `/journey-aware-rag`, `/patient-360`, `/reports-and-analytics`, `/human-and-agent-allocation`, `/episodic-engagements`, `/b2c-crm-for-hub-and-spoke`, `/corrective-semantic-knowledge-base-for-ai-agents`
+Used on: `/content-approval-workflow`, `/journey-aware-rag`, `/patient-360`, `/reports-and-analytics`, `/human-and-agent-allocation`, `/episodic-engagements`, `/b2c-crm-for-hub-and-spoke`, `/customers`, `/corrective-semantic-knowledge-base-for-ai-agents`
 
 - `eyebrow` (text) "Small label above the headline": max 60 characters. Optional.
 - `headline` (text, **required**): max 120 characters. This becomes the page's main heading (the H1), so use it only once per page. Set the page hero above to None when this block is on the page.
@@ -228,27 +200,6 @@ marketing automation and omnichannel CX.`. The page's main heading (the H1), so 
 - `showStatus` (checkbox) "Show the live status line": default `true`. The short line on the drawing that names each step as the dots move.
 - `showCaption` (checkbox) "Show the caption": default `true`. The selected card's explanation and the names of the lit parts, under the drawing.
 - `screenReaderDescription` (text) "Drawing description for screen readers": max 400 characters; default `A diagram of the NeuronCx harness: customer events flow into orchestrated agents that work from your ontology, policies and guardrails, act or hand over to your team, write to Customer 360, and learn from each outcome. The agents run in your own cloud (BYOC).`. Read out in place of the drawing by screen readers. Say what the drawing shows in a sentence or two.
-
-### Hero (Workforce Grid)
-
-blockType: `heroWorkforceGrid` · appearance: **minimal** · renders the page H1
-
-A hero with copy on the left and a grid of small "agent" cards on the right, each column scrolling slowly up or down on its own infinite loop — a "team at work" feel rather than a static screenshot.
-
-Used on: no production page yet
-
-- `eyebrow` (text) "Small label above the headline": max 60 characters. Optional. Short, e.g. "The workforce".
-- `headline` (text, **required**): max 120 characters. This becomes the page’s main heading (the H1), so use it only once per page. Set the page hero above to "None" when this block is on the page.
-- `subhead` (textarea): max 300 characters. One or two sentences under the headline. Optional.
-- `cta` (link, **required**) "Button"
-  - `type`: `reference` (an internal page or post, set in `reference`) or `custom` (a URL or site path in `url`); `label` (required): the visible text; `newTab`: open in a new tab
-- `speed` (select) "Scroll speed": one of: `slow` (Slow), `medium` (Medium), `fast` (Fast); default `medium`. Applies to every column.
-- `columns` (select) "Columns (desktop)": one of: `2`, `3`, `4`; default `3`
-- `cards` (list) "Agent cards": at least 6 items. Distributed evenly across columns in the order you add them. Add at least 2 per column so the loop doesn’t feel short. Between 9 and 12 cards works well.
-  - `icon` (icon name from the icon library): default `bot`
-  - `label` (text) "Small label on the card": max 24 characters; default `AI agent`. Short, e.g. "AI agent".
-  - `title` (text, **required**): max 90 characters
-  - `description` (textarea): max 160 characters. One or two short lines.
 
 ### Agentic Hero
 
@@ -688,7 +639,7 @@ blockType: `companyApproachRows` · appearance: **full**
 
 Approach rows: a few decisions or principles, one per row, each with a photo, taking turns on the left and right.
 
-Used on: no production page yet
+Used on: `/about-us`
 
 - `eyebrow` (text) "Small label above the heading": max 60 characters
 - `heading` (text, **required**): max 140 characters
@@ -724,7 +675,7 @@ blockType: `companyCaseCards` · appearance: **full**
 
 Case cards (typed): a few deployments written straight into the page, each as a photo card with the challenge and the outcome. caseStudyGrid reads the caseStudies collection instead, and is the better choice once the stories are in there.
 
-Used on: no production page yet
+Used on: `/about-us`
 
 - `eyebrow` (text) "Small label above the heading": max 60 characters
 - `heading` (text, **required**): max 140 characters
@@ -752,7 +703,7 @@ blockType: `companyFounderCard` · appearance: **full**
 
 Founder card: one person, with their photo, a line of facts, a short bio and something they have said.
 
-Used on: no production page yet
+Used on: `/about-us`
 
 - `eyebrow` (text) "Small label above the heading": max 60 characters
 - `heading` (text, **required**): max 140 characters
@@ -879,16 +830,20 @@ Used on: no production page yet
 
 blockType: `customerDirectory` · appearance: **full**
 
-A directory of customers, one row per case study, filtered by sector on the page. Rows come from the case studies collection. Nothing is entered per row.
+A directory of customers, one row per case study, filtered by sector on the page. Rows come from the customers collection. Nothing is entered per row. Either every customer, which is what the customers page wants, or a short hand-picked row for a section on another page.
 
-Used on: no production page yet
+Used on: `/customers`
 
 - `eyebrow` (text): max 60 characters
 - `heading` (text): max 100 characters
 - `intro` (textarea): max 300 characters
-- `sectors` (relationship to `sectors`, several allowed) "Sectors to include (optional)": Leave empty to show every sector.
+- `populateBy` (select) "Show": one of: `collection` (Every customer (optionally by sector)), `selection` (Hand-picked customers); default `collection`. Every customer suits the customers page. Hand-picked suits a section on another page, where a short row is enough.
+- `sectors` (relationship to `sectors`, several allowed) "Sectors to include (optional)": only when `populateBy` is not `selection`. Leave empty to show every sector.
+- `selectedDocs` (relationship to `customers`, several allowed) "Customers": only when `populateBy` is `selection`. Up to six, drawn in the order you add them.
+- `challengeLabel` (text) "Challenge label": max 20 characters; default `Challenge`; only when `layout` is not `list`
+- `outcomeLabel` (text) "Outcome label": max 20 characters; default `Outcome`; only when `layout` is not `list`
 - `showFilters` (checkbox) "Show sector filters": default `true`
-- `layout` (select): one of: `list` (List), `grid` (Grid); default `list`
+- `layout` (select): one of: `list` (List), `grid` (Grid), `featured` (Featured and grid); default `list`. Featured and grid: the customer with Featured ticked as a wide card (photo, headline, figures), the rest as photo cards under it. Picking a sector filter shows that sector’s featured customer.
 - `emptyStateText` (text) "Text when nothing matches": max 120 characters; default `More stories coming soon.`
 
 ### Bento Grid
@@ -1108,6 +1063,25 @@ Used on: `/patient-360`, `/omnichannel-cx`
 - `motion` (select) "Animation": one of: `follow` (Follow the page), `on` (On), `reduced` (Reduced (a simple fade)), `off` (Off (no animation)); default `follow`. Reduced keeps a simple fade. Off shows the block with no animation.
 - `autoplay` (checkbox) "Play on its own": default `true`. Plays once when it comes into view. Off shows the finished state.
 - `speed` (select): one of: `slower` (Slower), `normal` (Normal), `faster` (Faster); default `normal`
+
+### Milestones
+
+blockType: `milestones` · appearance: **full**
+
+Used on: `/about-us`
+
+- `sectionLabel` (text) "Section label (optional)": max 40 characters; default `Milestones`. Small line above the heading. Clear it to show no label.
+- `heading` (text, **required**): max 70 characters. The section heading.
+- `intro` (text) "Intro (optional)": max 160 characters. One line under the heading, such as how to use the selector.
+- `items` (list, **required**): 2 to 6 items. 2 to 6 milestones, in the order they should read. The first one is open when the page loads.
+  - `period` (text, **required**): max 16 characters. The pill label, such as 2018 or Today. Keep it to a word or a year.
+  - `badge` (text, **required**): max 40 characters. The short phase name beside the period, such as Where it started.
+  - `title` (text, **required**): max 80 characters
+  - `description` (textarea, **required**): max 400 characters
+  - `highlight` (text) "Highlight (optional)": max 120 characters. One short proof line, shown in a callout under the description.
+  - `image` (upload from `media`) "Panel image (optional)": Fills the right panel. Leave it empty to draw the period as a large numeral on navy instead.
+  - `imageAlt` (text) "What the photo shows": max 160 characters; only when `image` is on
+- `motion` (select) "Animation": one of: `follow` (Follow the page), `on` (On), `reduced` (Reduced (a simple fade)), `off` (Off (no animation)); default `follow`. Reduced keeps a simple fade. Off shows the block with no animation.
 
 ### Comparison table
 
@@ -1329,7 +1303,7 @@ blockType: `companyStatementPanel` · appearance: **minimal**
 
 Statement panel: one navy panel that states what the company is, with a photo beside it. Navy by design, so it always spends the page's one Highlight (navy) and offers no background choice.
 
-Used on: no production page yet
+Used on: `/about-us`
 
 - `eyebrow` (text) "Small label above the heading": max 60 characters
 - `heading` (text, **required**): max 160 characters
@@ -1356,7 +1330,7 @@ blockType: `expandingCardCta` · appearance: **minimal**
 
 Closing call to action as a navy card that starts small on the light page and opens out to full bleed, revealing a centred heading (one or two lines), a description and one button. Navy by design: it counts as the page's one Highlight (navy) block (collections/Pages/hooks/validateHighlight.ts, fields/layout.ts navyProblem).
 
-Used on: `/neuroncx-vs-legacy-crms-and-cx-platform`, `/content-approval-workflow`, `/journey-aware-rag`, `/b2c-crm-for-hub-and-spoke`, `/call-quality-assurance`, `/harness-for-agentic-workflows`, `/corrective-semantic-knowledge-base-for-ai-agents`, `/omnichannel-cx`, `/home`
+Used on: `/about-us`, `/neuroncx-vs-legacy-crms-and-cx-platform`, `/content-approval-workflow`, `/journey-aware-rag`, `/b2c-crm-for-hub-and-spoke`, `/customers`, `/call-quality-assurance`, `/harness-for-agentic-workflows`, `/corrective-semantic-knowledge-base-for-ai-agents`, `/omnichannel-cx`, `/home`
 
 - `headingLine1` (text, **required**) "Heading (first line)": max 48 characters. First line of the heading. It is revealed on its own line, so break the sentence where it reads well.
 - `headingLine2` (text) "Heading (second line)": max 48 characters. Second line. Leave empty for a one line heading.
@@ -1364,6 +1338,9 @@ Used on: `/neuroncx-vs-legacy-crms-and-cx-platform`, `/content-approval-workflow
 - `ctaLabel` (text, **required**) "Button text": max 28 characters. The words on the button, such as Book a demo.
 - `ctaUrl` (text, **required**) "Button address": max 300 characters. A page on this site such as /contact, a section on this page such as #pricing, or an address starting https://.
 - `startShape` (select, **required**) "Start shape": one of: `square` (Square), `portrait` (Tall square), `wide` (Wide card); default `square`. The shape of the closed card before it opens out. Ignored when motion is off.
+- `backgroundWordmark` (group) "Background wordmark": The NeuronCx wordmark drawn large and faded across the bottom of the panel.
+  - `show` (checkbox): default `true`. Large faded NeuronCx wordmark along the bottom edge of the panel.
+  - `strength` (select, **required**): one of: `subtle` (Subtle), `medium` (Medium), `strong` (Strong); default `medium`. How strongly the wordmark shows against the navy. Medium suits most pages.
 - `motion` (select) "Animation": one of: `follow` (Follow the page), `on` (On), `reduced` (Reduced (a simple fade)), `off` (Off (no animation)); default `follow`. Reduced keeps a simple fade. Off shows the block with no animation.
 
 ### WhatsApp widget

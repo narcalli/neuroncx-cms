@@ -32,7 +32,7 @@ const PROD_URL = process.env.PROD_URL ?? 'https://main.duebzy83yxxuo.amplifyapp.
 // components; a page should carry exactly one of them, first, with the page
 // hero set to none.
 const H1_BLOCKS = new Set([
-  'conversationHero', 'statHero', 'heroFullBackground', 'heroRightPlacement', 'heroWorkforceGrid', 'agenticHero',
+  'conversationHero', 'statHero', 'heroRightPlacement', 'agenticHero',
   'heroCustom', 'heroHarness', 'heroStack', 'integrationsLanding',
   'companyRecordHero',
 ])
@@ -44,8 +44,6 @@ const PURPOSE_OVERRIDES: Record<string, string> = {
     'Hero with copy on the left and an image or video on the right, on the light stage. The picture is always shown whole, never cropped; its left, top and bottom edges fade into the page. Suits a diagram, screenshot or product shot.',
   agenticHero:
     'Hero on the light stage with a word-by-word headline reveal and an animated network of agents and people around a central point. Built for agentic CRM and workflow pages.',
-  heroFullBackground:
-    'Hero over a full-bleed background image or video with a dark overlay for legibility, or with the media placed on the right. Suits photos and textures; for a diagram with its own text use Media placement Right, or Hero (Right Placement).',
   conversationHero:
     'Hero on the light stage: headline, subhead, two buttons and capability chips on the left; a chat transcript card on the right, with optional workflow steps and a row of stats. Leaving the conversation empty leaves the right half of the hero blank.',
   statHero: 'Hero on the light stage with a headline, subhead, two buttons and a row of headline figures.',
