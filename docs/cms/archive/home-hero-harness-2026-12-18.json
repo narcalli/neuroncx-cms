@@ -1,0 +1,181 @@
+{
+  "source": "https://main.duebzy83yxxuo.amplifyapp.com/api/pages (slug home, depth 0, published)",
+  "fetchedAt": "2026-12-18T10:04:11.555Z",
+  "pageId": "6a995aceb611f78b36f76888",
+  "pageUpdatedAt": "2026-11-18T07:04:47.823Z",
+  "position": 0,
+  "block": {
+    "blockType": "heroHarness",
+    "textLayout": "centred",
+    "textBlock": "leftStage",
+    "eyebrow": "Enterprise AI",
+    "headline": "AI Harness for CRM, CX and Automations",
+    "intro": "NeuronCx is an AI harness that goes beyond SaaS silos, built for customer acquisition, engagement and retention. It is grounded in your enterprise ontology, so agents act on your own locations, services and rules, and hand over to your team when a person is needed. Your data layer and custom workflows run in your own cloud and change at your own pace.",
+    "buttons": [
+      {
+        "type": "reference",
+        "reference": {
+          "relationTo": "pages",
+          "value": "6aaa8cdd1efad85b0f741c4b"
+        },
+        "url": "/contact",
+        "label": "Book a demo ",
+        "id": "6aedab2cc12d69e36289502f"
+      },
+      {
+        "type": "section",
+        "section": "platform",
+        "label": "Explore Platform",
+        "id": "6aedbeeaccfe1845d58bfd59"
+      }
+    ],
+    "cardsPosition": "left",
+    "cards": [
+      {
+        "title": "Grounded in your enterprise ontology",
+        "body": "Agents read your locations, services, prices and rules from one shared model of your business, so every action matches how you actually work.",
+        "highlights": [
+          "ontology"
+        ],
+        "id": "6ae47b4fa044160032af90b5"
+      },
+      {
+        "title": "Orchestrated agents that act on their own",
+        "body": "Orchestration routes each customer event to the right agent, which qualifies, books, collects payment, follows up or runs a campaign.",
+        "highlights": [
+          "orchestration",
+          "actions"
+        ],
+        "id": "6ae47b4fa044160032af90b6"
+      },
+      {
+        "title": "Guardrails and a policy framework you set",
+        "body": "Every action passes your guardrails and policies first. Cases outside them go to your team with the full context.",
+        "highlights": [
+          "guardrails",
+          "policy",
+          "handover"
+        ],
+        "id": "6ae47b4fa044160032af90b7"
+      },
+      {
+        "title": "One Customer 360 record",
+        "body": "Each step writes back to one customer record, so profile, history and the next step stay current for every agent and team member.",
+        "highlights": [
+          "customer360"
+        ],
+        "id": "6ae47b4fa044160032af90b8"
+      },
+      {
+        "title": "Your own cloud, beyond SaaS",
+        "body": "The data layer, agents and custom workflows run inside your own cloud account instead of a shared SaaS tenant.",
+        "highlights": [
+          "boundary"
+        ],
+        "id": "6ae47b4fa044160032af90b9"
+      },
+      {
+        "title": "Improves at your own pace",
+        "body": "Outcomes feed back into your ontology and policies, so the harness gets better each cycle, on a schedule your team controls.",
+        "highlights": [
+          "loop"
+        ],
+        "id": "6ae47b4fa044160032af90ba"
+      }
+    ],
+    "triggerLabel": "Customer event",
+    "triggerEvents": [
+      {
+        "label": "New enquiry",
+        "id": "6ae47b4fa044160032af90bb"
+      },
+      {
+        "label": "Payment due",
+        "id": "6ae47b4fa044160032af90bc"
+      },
+      {
+        "label": "Follow-up due",
+        "id": "6ae47b4fa044160032af90bd"
+      }
+    ],
+    "boundaryLabel": "BYOC",
+    "ontologyLabel": "Enterprise ontology",
+    "ontologyItems": [
+      {
+        "label": "Locations",
+        "id": "6ae47b4fa044160032af90be"
+      },
+      {
+        "label": "Services",
+        "id": "6ae47b4fa044160032af90bf"
+      },
+      {
+        "label": "Rules and terms",
+        "id": "6ae47b4fa044160032af90c0"
+      }
+    ],
+    "policyLabel": "Policy framework",
+    "policySub": "Set by your team",
+    "orchestrationLabel": "Orchestration",
+    "orchestrationSubLabel": "Agents",
+    "guardrailsLabel": "Guardrails",
+    "actions": [
+      {
+        "label": "Qualify",
+        "id": "6ae47b4fa044160032af90c1"
+      },
+      {
+        "label": "Book and pay",
+        "id": "6ae47b4fa044160032af90c2"
+      },
+      {
+        "label": "Follow up",
+        "id": "6ae47b4fa044160032af90c3"
+      },
+      {
+        "label": "Campaigns",
+        "id": "6ae47b4fa044160032af90c4"
+      }
+    ],
+    "handoverLabel": "Team steps in",
+    "customer360Label": "Customer 360",
+    "customer360Fields": [
+      {
+        "label": "Profile",
+        "id": "6ae47b4fa044160032af90c5"
+      },
+      {
+        "label": "History",
+        "id": "6ae47b4fa044160032af90c6"
+      },
+      {
+        "label": "Next step",
+        "id": "6ae47b4fa044160032af90c7"
+      },
+      {
+        "label": "Care gaps",
+        "id": "6ae47b4fa044160032af90c8"
+      }
+    ],
+    "loopLabel": "Learns from every outcome",
+    "actionsName": "Agent actions",
+    "loopName": "Learning loop",
+    "headingSize": 44,
+    "spacing": "roomy",
+    "introWidth": 720,
+    "introMaxWidth": "860",
+    "background": "cloud",
+    "blockWidth": "site",
+    "frame": "framed",
+    "motion": "follow",
+    "autoplay": true,
+    "loop": true,
+    "speed": "normal",
+    "autoplaySeconds": 6,
+    "showStatus": true,
+    "showCaption": true,
+    "screenReaderDescription": "A diagram of the NeuronCx harness: customer events flow into orchestrated agents that work from your ontology, policies and guardrails, act or hand over to your team, write to Customer 360, and learn from each outcome. The agents run in your own cloud (BYOC).",
+    "hidden": false,
+    "id": "6ae47b4f60900a48e77e1edc"
+  }
+}

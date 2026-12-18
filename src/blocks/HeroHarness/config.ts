@@ -111,8 +111,8 @@ export const BUTTON_APPEARANCES = [
   { label: 'Secondary', value: 'secondary' },
 ] as const
 
-/** Up to two buttons under the intro, with the same link fields as the Hero (custom CSS) buttons. */
-const buttons: ArrayField = {
+/** Up to two buttons under the intro, with the same link fields as the Hero (custom CSS) buttons. Hero (network) uses it too. */
+export const buttons: ArrayField = {
   name: 'buttons',
   type: 'array',
   label: 'Buttons',

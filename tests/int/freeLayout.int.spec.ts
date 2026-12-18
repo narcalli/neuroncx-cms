@@ -29,8 +29,8 @@ const refs = (config: { fields: any[] }) => field(config, 'layout').blockReferen
 const row = (blockType: string, extra: Doc = {}) => ({ blockType, ...extra })
 
 // Heroes that draw an H1 but are not layout heroes, so no row could hold them.
-// Hero (harness loop) joins the layout heroes once the entry page draws it.
-const NOT_OFFERED = ['heroStack', 'integrationsLanding', 'heroHarness']
+// Hero (harness loop) and Hero (network) join the layout heroes once the entry page draws them.
+const NOT_OFFERED = ['heroStack', 'integrationsLanding', 'heroHarness', 'heroNetwork']
 
 describe('the block picker', () => {
   it('offers every Pages block on industries and industry topics, with their own sections', () => {

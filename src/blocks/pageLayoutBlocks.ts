@@ -11,6 +11,7 @@ import { ConversationHero } from './ConversationHero/config'
 import { HeroStack } from './HeroStack/config'
 import { HeroCustom } from './HeroCustom/config'
 import { HeroHarness } from './HeroHarness/config'
+import { HeroNetwork } from './HeroNetwork/config'
 import { HeroRightPlacement } from './HeroRightPlacement/config'
 import { MediaBlock } from './MediaBlock/config'
 import { ClosingCTA } from './ClosingCTA/config'
@@ -148,6 +149,7 @@ export const PAGE_LAYOUT_BLOCKS: Block[] = [
   withMinimalPresentation(CompanyRecordHero),
   withMinimalPresentation(HeroCustom), // test 1: its own background, edge to edge
   withMinimalPresentation(HeroHarness), // test 1: its own background, edge to edge
+  withMinimalPresentation(HeroNetwork), // tests 1 and 2: its own dark background, edge to edge
   withMinimalPresentation(AgenticHero),
   withMinimalPresentation(ConversationHero), // test 2: navy hero
   withMinimalPresentation(HeroStack), // test 1: its own light ground, edge to edge

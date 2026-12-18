@@ -1,6 +1,6 @@
 # NeuronCx CMS: page block reference
 
-Generated 2026-12-17 from the block configs by `neuroncx-cms/scripts/block-reference.ts`. Re-run it after any field change rather than editing this file by hand.
+Generated 2026-12-18 from the block configs by `neuroncx-cms/scripts/block-reference.ts`. Re-run it after any field change rather than editing this file by hand.
 
 Read this with `ncx-content-notes.md`, which holds the writing rules and the publishing workflow. This file says what each block is for and exactly what it accepts.
 
@@ -14,7 +14,7 @@ Read this with `ncx-content-notes.md`, which holds the writing rules and the pub
 
 ## Rules for the whole page
 
-- **One H1.** These blocks render the page's main heading: `conversationHero`, `statHero`, `heroRightPlacement`, `agenticHero`, `heroCustom`, `heroHarness`, `heroStack`, `integrationsLanding`, `companyRecordHero`. Use exactly one of them, as the first block, and set the page hero to `none`.
+- **One H1.** These blocks render the page's main heading: `conversationHero`, `statHero`, `heroRightPlacement`, `agenticHero`, `heroCustom`, `heroHarness`, `heroNetwork`, `heroStack`, `integrationsLanding`, `companyRecordHero`. Use exactly one of them, as the first block, and set the page hero to `none`.
 - **One highlight.** `background: navy` ("Highlight (navy)") marks the single section the page most wants read. Only one block per page may use it; a second one stops the page saving. There is no crimson background.
 - **Appearance fields.** Most blocks accept the optional set below. Leave every one at its default unless asked; the blocks are designed to look right as they are.
 
@@ -123,6 +123,7 @@ Used on: `/content-approval-workflow`, `/journey-aware-rag`, `/patient-360`, `/r
 
 - `eyebrow` (text) "Small label above the headline": max 60 characters. Optional.
 - `headline` (text, **required**): max 120 characters. This becomes the page's main heading (the H1), so use it only once per page. Set the page hero above to None when this block is on the page.
+- `headingSize` (number) "Title size (px)": min 32; max 60; default `60`. 60 is the standard size. Lower it for a long headline: 44 to 48 suits one that would wrap to four or five lines. This is the size on wide screens; it shrinks with the screen below that, and phones keep 36px.
 - `subhead` (textarea): max 400 characters. One or two sentences under the headline. Optional.
 - `primaryCta` (link) "Primary button": Optional. Leave the label empty to hide this button.
   - `type`: `reference` (an internal page or post, set in `reference`) or `custom` (a URL or site path in `url`); `label`: the visible text; `newTab`: open in a new tab
@@ -200,6 +201,30 @@ marketing automation and omnichannel CX.`. The page's main heading (the H1), so 
 - `showStatus` (checkbox) "Show the live status line": default `true`. The short line on the drawing that names each step as the dots move.
 - `showCaption` (checkbox) "Show the caption": default `true`. The selected card's explanation and the names of the lit parts, under the drawing.
 - `screenReaderDescription` (text) "Drawing description for screen readers": max 400 characters; default `A diagram of the NeuronCx harness: customer events flow into orchestrated agents that work from your ontology, policies and guardrails, act or hand over to your team, write to Customer 360, and learn from each outcome. The agents run in your own cloud (BYOC).`. Read out in place of the drawing by screen readers. Say what the drawing shows in a sentence or two.
+
+### Hero (network)
+
+blockType: `heroNetwork` · appearance: **minimal** · renders the page H1
+
+Used on: no production page yet
+
+- `eyebrow` (text) "Small line above the title": max 40 characters. Optional short line above the heading. Leave empty for none.
+- `headline` (text, **required**) "Title": max 90 characters. The page's main heading (the H1), so use this hero once per page, first on the page.
+- `highlight` (text) "Words to highlight": max 30 characters. Optional. Words from the title to show in red, typed exactly as they appear in the title. The first match is highlighted.
+- `intro` (textarea, **required**): max 420 characters. One paragraph under the title. Line breaks are joined into one paragraph on the page.
+- `buttons` (list): up to 2 items. Optional, up to 2, shown under the intro. Empty shows no buttons.
+  - `type` (radio): one of: `reference` (Internal link), `custom` (Custom URL), `section` (Section on this page); default `custom`. Link to a page or post on this site, type any address, or jump to a section further down this page.
+  - `newTab` (checkbox) "Open in new tab": shown only in some states. Opens the link in a new browser tab.
+  - `reference` (relationship to `pages` or `posts`) "Document to link to": only when `type` is `reference`. The page or post the button opens.
+  - `url` (text) "Custom URL": max 300 characters; shown only in some states. The address the button opens, such as /contact.
+  - `section` (text) "Section to jump to": max 60 characters; only when `type` is `section`. The block further down this page that the button scrolls to. Lists the blocks that have an Anchor ID, set in each block's Appearance panel.
+  - `label` (text) "Button text": max 40 characters. The words on the button. Empty hides the button.
+  - `appearance` (select) "Style": one of: `primary` (Primary), `secondary` (Secondary). Primary is the solid red button; Secondary is the plain grey one. Left empty, the first button is Primary and the second Secondary.
+- `headingSize` (number, **required**) "Title size (px)": min 32; max 64; default `60`. The size on wide screens. It gets smaller with the screen, down to 36px on phones.
+- `introMaxWidth` (number, **required**) "Intro width (px)": min 560; max 900; default `820`. The widest the intro paragraph gets. Narrower makes more, shorter lines.
+- `motion` (select) "Animation": one of: `follow` (Follow the page), `on` (On), `reduced` (Reduced (a simple fade)), `off` (Off (no animation)); default `follow`. How much this hero moves. Reduced keeps the flowing lines and the slow drift, with no signal pulses and no automatic pointer. Off shows a still network.
+- `speed` (select): one of: `slower` (Slower), `normal` (Normal), `faster` (Faster); default `normal`. How fast the nodes drift, the pointer moves and the signals travel.
+- `autoPointer` (checkbox) "Automatic pointer": default `true`. A pointer moves through the network on its own. Turn off to keep only the visitor's mouse.
 
 ### Agentic Hero
 
