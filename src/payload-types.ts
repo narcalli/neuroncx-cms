@@ -9222,7 +9222,7 @@ export interface HeroCustomBlock {
    */
   headline: string;
   /**
-   * Leave empty for the standard size, up to 60px. Set it for a long headline: 44 to 48 suits one that would wrap to four or five lines. This is the size on wide screens; it shrinks with the screen below that, and phones keep the standard size.
+   * 60 is the standard size. Lower it for a long headline: 44 to 48 suits one that would wrap to four or five lines. This is the size on wide screens; it shrinks with the screen below that, and phones keep 36px.
    */
   headingSize?: number | null;
   /**
