@@ -868,6 +868,7 @@ export interface Page {
     | CompanyRecordHeroBlock
     | HeroCustomBlock
     | HeroHarnessBlock
+    | HeroNetworkBlock
     | AgenticHeroBlock
     | ConversationHeroBlock
     | HeroStackBlock
@@ -3138,7 +3139,7 @@ export interface Customer {
   heroBlendScale?: number | null;
   heroBlendOffsetX?: number | null;
   /**
-   * Negative moves it up — it can go past the top of its slot, up toward the eyebrow line.
+   * Negative moves it up. It can go past the top of its slot, up toward the eyebrow line.
    */
   heroBlendOffsetY?: number | null;
   /**
@@ -9596,7 +9597,7 @@ export interface HeroHarnessBlock {
          */
         label?: string | null;
         /**
-         * Primary is the solid red button; Secondary is the plain grey one. Left empty, the first button is Primary and the second Secondary.
+         * Primary is the solid red button; Secondary is the quieter one beside it. Left empty, the first button is Primary and the second Secondary.
          */
         appearance?: ('primary' | 'secondary') | null;
         id?: string | null;
@@ -9802,6 +9803,103 @@ export interface HeroHarnessBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'heroHarness';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroNetworkBlock".
+ */
+export interface HeroNetworkBlock {
+  /**
+   * Optional short line above the heading. Leave empty for none.
+   */
+  eyebrow?: string | null;
+  /**
+   * The page's main heading (the H1), so use this hero once per page, first on the page.
+   */
+  headline: string;
+  /**
+   * Optional. Words from the title to show in red, typed exactly as they appear in the title. The first match is highlighted.
+   */
+  highlight?: string | null;
+  /**
+   * One paragraph under the title. Line breaks are joined into one paragraph on the page.
+   */
+  intro: string;
+  /**
+   * Optional, up to 2, shown under the intro. Empty shows no buttons.
+   */
+  buttons?:
+    | {
+        /**
+         * Link to a page or post on this site, type any address, or jump to a section further down this page.
+         */
+        type?: ('reference' | 'custom' | 'section') | null;
+        /**
+         * Opens the link in a new browser tab.
+         */
+        newTab?: boolean | null;
+        /**
+         * The page or post the button opens.
+         */
+        reference?:
+          | ({
+              relationTo: 'pages';
+              value: string | Page;
+            } | null)
+          | ({
+              relationTo: 'posts';
+              value: string | Post;
+            } | null);
+        /**
+         * The address the button opens, such as /contact.
+         */
+        url?: string | null;
+        /**
+         * The block further down this page that the button scrolls to. Lists the blocks that have an Anchor ID, set in each block's Appearance panel.
+         */
+        section?: string | null;
+        /**
+         * The words on the button. Empty hides the button.
+         */
+        label?: string | null;
+        /**
+         * Primary is the solid red button; Secondary is the quieter one beside it. Left empty, the first button is Primary and the second Secondary.
+         */
+        appearance?: ('primary' | 'secondary') | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The size on wide screens. It gets smaller with the screen, down to 36px on phones.
+   */
+  headingSize: number;
+  /**
+   * The widest the intro paragraph gets. Narrower makes more, shorter lines.
+   */
+  introMaxWidth: number;
+  /**
+   * How much this hero moves. Reduced keeps the flowing lines and the slow drift, with no signal pulses and no automatic pointer. Off shows a still network.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * How fast the nodes drift, the pointer moves and the signals travel.
+   */
+  speed?: ('slower' | 'normal' | 'faster') | null;
+  /**
+   * A pointer moves through the network on its own. Turn off to keep only the visitor's mouse.
+   */
+  autoPointer?: boolean | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'heroNetwork';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -12928,6 +13026,7 @@ export interface PagesSelect<T extends boolean = true> {
         companyRecordHero?: T | CompanyRecordHeroBlockSelect<T>;
         heroCustom?: T | HeroCustomBlockSelect<T>;
         heroHarness?: T | HeroHarnessBlockSelect<T>;
+        heroNetwork?: T | HeroNetworkBlockSelect<T>;
         agenticHero?: T | AgenticHeroBlockSelect<T>;
         conversationHero?: T | ConversationHeroBlockSelect<T>;
         heroStack?: T | HeroStackBlockSelect<T>;
@@ -14855,6 +14954,37 @@ export interface HeroHarnessBlockSelect<T extends boolean = true> {
   showStatus?: T;
   showCaption?: T;
   screenReaderDescription?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroNetworkBlock_select".
+ */
+export interface HeroNetworkBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  headline?: T;
+  highlight?: T;
+  intro?: T;
+  buttons?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        section?: T;
+        label?: T;
+        appearance?: T;
+        id?: T;
+      };
+  headingSize?: T;
+  introMaxWidth?: T;
+  motion?: T;
+  speed?: T;
+  autoPointer?: T;
   hidden?: T;
   htmlId?: T;
   id?: T;

@@ -61,6 +61,7 @@ export const NEVER_IN_LAYOUT = [
   'heroRightPlacement',
   'heroCustom',
   'heroHarness',
+  'heroNetwork',
   'agenticHero',
   'companyRecordHero',
   'integrationsLanding',
@@ -101,6 +102,7 @@ export const LAYOUT_HERO_BLOCKS = [
   // Hero (harness loop) is left out until the website's entry page draws it
   // (neuroncx-website src/components/industry/IndustryEntryPage.tsx,
   // LAYOUT_HERO_BLOCKS). Add 'heroHarness' here and there together.
+  // Hero (network) is left out for the same reason.
 ] as const
 
 /** Every block that draws a page's H1: the layout heroes, and two that only their own pages use. */

@@ -33,7 +33,7 @@ const PROD_URL = process.env.PROD_URL ?? 'https://main.duebzy83yxxuo.amplifyapp.
 // hero set to none.
 const H1_BLOCKS = new Set([
   'conversationHero', 'statHero', 'heroRightPlacement', 'agenticHero',
-  'heroCustom', 'heroHarness', 'heroStack', 'integrationsLanding',
+  'heroCustom', 'heroHarness', 'heroNetwork', 'heroStack', 'integrationsLanding',
   'companyRecordHero',
 ])
 
