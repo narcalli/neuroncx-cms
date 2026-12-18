@@ -9222,6 +9222,10 @@ export interface HeroCustomBlock {
    */
   headline: string;
   /**
+   * Leave empty for the standard size, up to 60px. Set it for a long headline: 44 to 48 suits one that would wrap to four or five lines. This is the size on wide screens; it shrinks with the screen below that, and phones keep the standard size.
+   */
+  headingSize?: number | null;
+  /**
    * One or two sentences under the headline. Optional.
    */
   subhead?: string | null;
@@ -14733,6 +14737,7 @@ export interface CompanyRecordHeroBlockSelect<T extends boolean = true> {
 export interface HeroCustomBlockSelect<T extends boolean = true> {
   eyebrow?: T;
   headline?: T;
+  headingSize?: T;
   subhead?: T;
   primaryCta?:
     | T
