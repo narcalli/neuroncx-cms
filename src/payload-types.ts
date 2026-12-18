@@ -3139,7 +3139,7 @@ export interface Customer {
   heroBlendScale?: number | null;
   heroBlendOffsetX?: number | null;
   /**
-   * Negative moves it up — it can go past the top of its slot, up toward the eyebrow line.
+   * Negative moves it up. It can go past the top of its slot, up toward the eyebrow line.
    */
   heroBlendOffsetY?: number | null;
   /**
@@ -9597,7 +9597,7 @@ export interface HeroHarnessBlock {
          */
         label?: string | null;
         /**
-         * Primary is the solid red button; Secondary is the plain grey one. Left empty, the first button is Primary and the second Secondary.
+         * Primary is the solid red button; Secondary is the quieter one beside it. Left empty, the first button is Primary and the second Secondary.
          */
         appearance?: ('primary' | 'secondary') | null;
         id?: string | null;
@@ -9863,7 +9863,7 @@ export interface HeroNetworkBlock {
          */
         label?: string | null;
         /**
-         * Primary is the solid red button; Secondary is the plain grey one. Left empty, the first button is Primary and the second Secondary.
+         * Primary is the solid red button; Secondary is the quieter one beside it. Left empty, the first button is Primary and the second Secondary.
          */
         appearance?: ('primary' | 'secondary') | null;
         id?: string | null;

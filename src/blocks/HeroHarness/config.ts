@@ -131,7 +131,7 @@ export const buttons: ArrayField = {
       options: [...BUTTON_APPEARANCES],
       admin: {
         description:
-          'Primary is the solid red button; Secondary is the plain grey one. Left empty, the first button is Primary and the second Secondary.',
+          'Primary is the solid red button; Secondary is the quieter one beside it. Left empty, the first button is Primary and the second Secondary.',
       },
     },
   ],

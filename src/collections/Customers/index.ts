@@ -450,7 +450,7 @@ export const Customers: CollectionConfig = {
                   max: 40,
                   admin: {
                     width: '33%',
-                    description: 'Negative moves it up — it can go past the top of its slot, up toward the eyebrow line.',
+                    description: 'Negative moves it up. It can go past the top of its slot, up toward the eyebrow line.',
                   },
                 },
               ],
