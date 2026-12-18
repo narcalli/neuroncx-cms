@@ -127,6 +127,18 @@ export const HeroCustom: Block = {
               },
             },
             {
+              name: 'headingSize',
+              type: 'number',
+              label: 'Title size (px)',
+              min: 32,
+              max: 60,
+              admin: {
+                step: 1,
+                description:
+                  'Leave empty for the standard size, up to 60px. Set it for a long headline: 44 to 48 suits one that would wrap to four or five lines. This is the size on wide screens; it shrinks with the screen below that, and phones keep the standard size.',
+              },
+            },
+            {
               name: 'subhead',
               type: 'textarea',
               label: 'Subhead',

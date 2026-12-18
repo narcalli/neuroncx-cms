@@ -23,7 +23,7 @@ describe('the block', () => {
 
   it('has Content, Layout and Custom visual tabs', () => {
     expect(tabs.map((t) => t.label)).toEqual(['Content', 'Layout', 'Custom visual'])
-    expect(Object.keys(flatten(tabs[0].fields))).toEqual(['eyebrow', 'headline', 'subhead', 'primaryCta', 'secondaryCta'])
+    expect(Object.keys(flatten(tabs[0].fields))).toEqual(['eyebrow', 'headline', 'headingSize', 'subhead', 'primaryCta', 'secondaryCta'])
     expect(all.headline).toMatchObject({ required: true, maxLength: 120 })
   })
 
