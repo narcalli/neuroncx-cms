@@ -23,6 +23,15 @@ const box: React.CSSProperties = {
   font: 'inherit',
 }
 
+/** A quiet icon button, like Payload's own row controls beside it. */
+const iconCss = `
+  .ncx-move-to-page{display:inline-grid;place-items:center;width:28px;height:28px;margin:0 0 0 auto;padding:0;border:0;border-radius:50%;
+    background:none;color:var(--theme-elevation-800);cursor:pointer}
+  .ncx-move-to-page:hover{background:var(--theme-elevation-100)}
+  .ncx-move-to-page:focus-visible{outline:2px solid var(--theme-elevation-800);outline-offset:1px}
+  .ncx-move-to-page svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+`
+
 /** Clicks inside must not open or close the block they sit in. */
 const stop = (e: React.SyntheticEvent) => e.stopPropagation()
 
@@ -85,8 +94,9 @@ export const MoveToPage: React.FC<{ blockId: string; label: string }> = ({ block
     <>
       <button
         type="button"
-        className="btn btn--style-secondary btn--size-small"
-        style={{ margin: 0, padding: '2px 10px', fontSize: 12, lineHeight: '20px' }}
+        aria-label="Move to page"
+        title="Move to page"
+        className="ncx-move-to-page"
         onClick={(e) => {
           stop(e)
           setOpen(true)
@@ -94,7 +104,11 @@ export const MoveToPage: React.FC<{ blockId: string; label: string }> = ({ block
         onPointerDown={stop}
         onKeyDown={stop}
       >
-        Move to page
+        <style>{iconCss}</style>
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+          <path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
+          <path d="M9 10h7m-3-3 3 3-3 3" />
+        </svg>
       </button>
       {open
         ? createPortal(

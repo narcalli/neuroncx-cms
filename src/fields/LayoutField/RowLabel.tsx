@@ -26,7 +26,7 @@ export const LayoutRowLabel: React.FC<{ kind?: 'section' | 'block'; label?: stri
   const movable = collectionSlug === 'pages' && /^layout\.\d+$/.test(row?.path ?? '') && row?.data?.id
   if (!movable) return <span>{text}</span>
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+    <span style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%' }}>
       <span>{text}</span>
       <MoveToPage blockId={String(row.data.id)} label={own ? `${label}, ${own}` : label} />
     </span>
