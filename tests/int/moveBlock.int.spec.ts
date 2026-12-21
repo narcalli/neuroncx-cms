@@ -74,9 +74,7 @@ describe('the parts', () => {
     })
   })
 
-  it('offers the panel in the sidebar and the endpoint on Pages', () => {
-    const field = Pages.fields.find((f: any) => f.name === 'moveBlock') as any
-    expect(field).toMatchObject({ type: 'ui', admin: { position: 'sidebar', components: { Field: '@/collections/Pages/MoveBlock#MoveBlock' } } })
+  it('offers the endpoint on Pages', () => {
     expect(Pages.endpoints).toEqual(expect.arrayContaining([expect.objectContaining({ path: '/:id/move-block', method: 'post' })]))
   })
 })

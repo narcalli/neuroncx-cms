@@ -209,15 +209,6 @@ export const Pages: CollectionConfig<'pages'> = {
       },
     },
     pageMotionField(),
-    // Move a block to the end of another page, both saved as drafts (./blockMove.ts).
-    {
-      name: 'moveBlock',
-      type: 'ui',
-      admin: {
-        position: 'sidebar',
-        components: { Field: '@/collections/Pages/MoveBlock#MoveBlock' },
-      },
-    },
     createBreadcrumbsField('pages', {
       label: 'Breadcrumbs (set on save)',
       localized: false,
@@ -283,6 +274,7 @@ export const Pages: CollectionConfig<'pages'> = {
       },
     },
   ],
+  // Move a block to the end of another page, both saved as drafts: the button in each block's header (./MoveToPage.tsx).
   endpoints: [moveBlockEndpoint],
   hooks: {
     afterChange: [revalidatePage, redirectMovedPage, revalidatePageOnSite],

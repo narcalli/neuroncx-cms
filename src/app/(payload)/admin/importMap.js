@@ -29,7 +29,6 @@ import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { SearchCheck as SearchCheck_bca3d97f1d142cce44bda3c9062cf2ae } from '@/fields/SearchCheckPanel'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
-import { MoveBlock as MoveBlock_52a00bcca39b280e2c3725cc7072e887 } from '@/collections/Pages/MoveBlock'
 import { ReviewPublishButton as ReviewPublishButton_5e723844f626c379476c66afb476e441 } from '@/review/ReviewPublishButton'
 import { ReviewUnpublishButton as ReviewUnpublishButton_1af1d4abab907b2a162dd108b2c74551 } from '@/review/ReviewUnpublishButton'
 import { HistoryView as HistoryView_622183fb16145707d7eaefe89562e38c } from '@/history/HistoryView'
@@ -90,7 +89,6 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@/fields/SearchCheckPanel#SearchCheck": SearchCheck_bca3d97f1d142cce44bda3c9062cf2ae,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
-  "@/collections/Pages/MoveBlock#MoveBlock": MoveBlock_52a00bcca39b280e2c3725cc7072e887,
   "@/review/ReviewPublishButton#ReviewPublishButton": ReviewPublishButton_5e723844f626c379476c66afb476e441,
   "@/review/ReviewUnpublishButton#ReviewUnpublishButton": ReviewUnpublishButton_1af1d4abab907b2a162dd108b2c74551,
   "@/history/HistoryView#HistoryView": HistoryView_622183fb16145707d7eaefe89562e38c,

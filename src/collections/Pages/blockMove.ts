@@ -1,8 +1,8 @@
 import type { Endpoint, Payload, PayloadRequest } from 'payload'
 
 /**
- * Move a block from one page to the end of another (the "Move a block" panel
- * in a page's sidebar, MoveBlock.tsx). Both pages are saved as drafts, so the
+ * Move a block from one page to the end of another (the "Move to page" button
+ * in a block's header, MoveToPage.tsx). Both pages are saved as drafts, so the
  * live site changes only when each is published. Runs as the signed-in user,
  * with their access.
  *
