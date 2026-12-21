@@ -86,7 +86,7 @@ describe('cardDesignFields', () => {
   it('builds the same fields with no argument as with allowItemDesigns off, and no switch', () => {
     const plain = cardDesignFields()
     const off = cardDesignFields({ allowItemDesigns: false })
-    expect(names(plain)).toEqual(['design', 'columns', 'lastRow', 'groupByCategory', 'linkLabel', 'showKeyPoints', 'look'])
+    expect(names(plain)).toEqual(['design', 'directoryStyle', 'row', 'columns', 'lastRow', 'groupByCategory', 'linkLabel', 'showKeyPoints', 'look'])
     expect(JSON.stringify(off)).toBe(JSON.stringify(plain))
     expect(conditions(off)).toEqual(conditions(plain))
     // Without the switch, the settings follow the block's own design only.
@@ -99,7 +99,7 @@ describe('cardDesignFields', () => {
 
   it('adds the switch with allowItemDesigns, on by default, hidden for directory and pill', () => {
     const field = cardDesignFields({ allowItemDesigns: true })
-    expect(names(field)).toEqual(['design', 'allowItemDesigns', 'columns', 'lastRow', 'groupByCategory', 'linkLabel', 'showKeyPoints', 'look'])
+    expect(names(field)).toEqual(['design', 'directoryStyle', 'row', 'allowItemDesigns', 'columns', 'lastRow', 'groupByCategory', 'linkLabel', 'showKeyPoints', 'look'])
     const toggle = child(field, 'allowItemDesigns') as { defaultValue?: unknown; label?: unknown }
     expect(toggle.defaultValue).toBe(true)
     expect(toggle.label).toBe('Let integrations and categories use their own design')

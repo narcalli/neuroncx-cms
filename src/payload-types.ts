@@ -7918,6 +7918,18 @@ export interface IntegrationsBlock {
   cardDesign: {
     design: 'grid' | 'logoCard' | 'directory' | 'feature' | 'story' | 'pill';
     /**
+     * How each card in the directory looks.
+     */
+    directoryStyle?: ('stories' | 'logoCards') | null;
+    /**
+     * A row of category buttons above the cards, each with its count. Shows only when there are two categories or more.
+     */
+    directoryFilters?: boolean | null;
+    /**
+     * A search box beside the filters. Logo cards only.
+     */
+    directorySearch?: boolean | null;
+    /**
      * When off, every card uses the design above.
      */
     allowItemDesigns?: boolean | null;
@@ -9023,6 +9035,18 @@ export interface ClusterLinksBlock {
     | null;
   cardDesign: {
     design: 'grid' | 'logoCard' | 'directory' | 'feature' | 'story' | 'pill';
+    /**
+     * How each card in the directory looks.
+     */
+    directoryStyle?: ('stories' | 'logoCards') | null;
+    /**
+     * A row of category buttons above the cards, each with its count. Shows only when there are two categories or more.
+     */
+    directoryFilters?: boolean | null;
+    /**
+     * A search box beside the filters. Logo cards only.
+     */
+    directorySearch?: boolean | null;
     /**
      * Leave empty to fit as many as the width allows.
      */
@@ -10174,6 +10198,18 @@ export interface IntegrationsMaster {
         cardDesign?: {
           design: 'grid' | 'logoCard' | 'directory' | 'feature' | 'story' | 'pill';
           /**
+           * How each card in the directory looks.
+           */
+          directoryStyle?: ('stories' | 'logoCards') | null;
+          /**
+           * A row of category buttons above the cards, each with its count. Shows only when there are two categories or more.
+           */
+          directoryFilters?: boolean | null;
+          /**
+           * A search box beside the filters. Logo cards only.
+           */
+          directorySearch?: boolean | null;
+          /**
            * When off, every card uses the design above.
            */
           allowItemDesigns?: boolean | null;
@@ -10212,6 +10248,18 @@ export interface IntegrationsMaster {
    */
   cardDesign: {
     design: 'grid' | 'logoCard' | 'directory' | 'feature' | 'story' | 'pill';
+    /**
+     * How each card in the directory looks.
+     */
+    directoryStyle?: ('stories' | 'logoCards') | null;
+    /**
+     * A row of category buttons above the cards, each with its count. Shows only when there are two categories or more.
+     */
+    directoryFilters?: boolean | null;
+    /**
+     * A search box beside the filters. Logo cards only.
+     */
+    directorySearch?: boolean | null;
     /**
      * When off, every card uses the design above.
      */
@@ -14279,6 +14327,9 @@ export interface IntegrationsBlockSelect<T extends boolean = true> {
     | T
     | {
         design?: T;
+        directoryStyle?: T;
+        directoryFilters?: T;
+        directorySearch?: T;
         allowItemDesigns?: T;
         columns?: T;
         lastRow?: T;
@@ -14569,6 +14620,9 @@ export interface ClusterLinksBlockSelect<T extends boolean = true> {
     | T
     | {
         design?: T;
+        directoryStyle?: T;
+        directoryFilters?: T;
+        directorySearch?: T;
         columns?: T;
         lastRow?: T;
         groupByCategory?: T;
@@ -16572,6 +16626,9 @@ export interface IntegrationsMasterSelect<T extends boolean = true> {
           | T
           | {
               design?: T;
+              directoryStyle?: T;
+              directoryFilters?: T;
+              directorySearch?: T;
               allowItemDesigns?: T;
               columns?: T;
               lastRow?: T;
@@ -16593,6 +16650,9 @@ export interface IntegrationsMasterSelect<T extends boolean = true> {
     | T
     | {
         design?: T;
+        directoryStyle?: T;
+        directoryFilters?: T;
+        directorySearch?: T;
         allowItemDesigns?: T;
         columns?: T;
         lastRow?: T;
