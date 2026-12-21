@@ -7985,6 +7985,10 @@ export interface IntegrationsBlock {
  * via the `definition` "ContactFormBlock".
  */
 export interface ContactFormBlock {
+  /**
+   * Split: the heading on a navy panel on the left and the form on grey on the right, edge to edge under the header. Best as the first block, with the page hero set to None.
+   */
+  layout?: ('standard' | 'split') | null;
   label?: string | null;
   heading?: string | null;
   intro?: string | null;
@@ -14360,6 +14364,7 @@ export interface IntegrationsBlockSelect<T extends boolean = true> {
  * via the `definition` "ContactFormBlock_select".
  */
 export interface ContactFormBlockSelect<T extends boolean = true> {
+  layout?: T;
   label?: T;
   heading?: T;
   intro?: T;
