@@ -32,6 +32,7 @@ import {
 } from '@payloadcms/plugin-seo/fields'
 import { noIndexField } from '../../fields/seo'
 import { searchCheckField } from '../../fields/searchCheck'
+import { moveBlockEndpoint } from './blockMove'
 
 export const Pages: CollectionConfig<'pages'> = {
   slug: 'pages',
@@ -273,6 +274,8 @@ export const Pages: CollectionConfig<'pages'> = {
       },
     },
   ],
+  // Move a block to the end of another page, both saved as drafts: the button in each block's header (./MoveToPage.tsx).
+  endpoints: [moveBlockEndpoint],
   hooks: {
     afterChange: [revalidatePage, redirectMovedPage, revalidatePageOnSite],
     beforeChange: [populatePublishedAt, notePublishedPath],
