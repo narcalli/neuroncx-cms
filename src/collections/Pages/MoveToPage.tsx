@@ -25,7 +25,8 @@ const box: React.CSSProperties = {
 
 /** A quiet icon button, like Payload's own row controls beside it. */
 const iconCss = `
-  .ncx-move-to-page{display:inline-grid;place-items:center;width:28px;height:28px;margin:0 0 0 auto;padding:0;border:0;border-radius:50%;
+  /* Above Payload's collapse toggle, which covers the whole title bar and would take the click; Payload turns clicks off on the title text, so turn them back on. */
+  .ncx-move-to-page{position:relative;z-index:2;pointer-events:auto;display:inline-grid;place-items:center;width:28px;height:28px;margin:0 0 0 auto;padding:0;border:0;border-radius:50%;
     background:none;color:var(--theme-elevation-800);cursor:pointer}
   .ncx-move-to-page:hover{background:var(--theme-elevation-100)}
   .ncx-move-to-page:focus-visible{outline:2px solid var(--theme-elevation-800);outline-offset:1px}
@@ -142,7 +143,7 @@ export const MoveToPage: React.FC<{ blockId: string; label: string }> = ({ block
                       {pages && !shown.length ? <option disabled>No pages match</option> : null}
                       {shown.map((p) => (
                         <option key={p.id} value={String(p.id)}>
-                          {p.title}
+                          {p.title?.trim() || '(untitled)'}
                           {p.slug ? ` (/${p.slug})` : ''}
                         </option>
                       ))}
@@ -155,7 +156,7 @@ export const MoveToPage: React.FC<{ blockId: string; label: string }> = ({ block
                     Cancel
                   </button>
                   <button type="button" className="btn btn--style-primary btn--size-small" style={{ margin: 0 }} disabled={busy || modified || !target} onClick={move}>
-                    {busy ? 'Moving' : target ? `Move to ${target.title}` : 'Move'}
+                    {busy ? 'Moving' : target ? `Move to ${target.title?.trim() || 'this page'}` : 'Move'}
                   </button>
                 </div>
               </div>
