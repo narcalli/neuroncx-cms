@@ -140,6 +140,10 @@ export type CardDesignValue = {
   /** Empty fits as many cards per row as the width allows. */
   columns?: ('2' | '3' | '4') | null
   lastRow?: ('stretch' | 'center' | 'leave') | null
+  /** Directory with filters only: the card style and the filter bar. */
+  directoryStyle?: ('stories' | 'logoCards') | null
+  directoryFilters?: boolean | null
+  directorySearch?: boolean | null
   groupByCategory?: boolean | null
   linkLabel?: string | null
   look?: {
@@ -229,6 +233,45 @@ export const cardDesignFields = ({
           // A small picture of each design instead of a dropdown.
           components: { Field: '@/fields/CardDesignPicker/Component#CardDesignPickerField' },
         },
+      },
+      // Directory with filters: its card style and filter bar.
+      {
+        name: 'directoryStyle',
+        type: 'select',
+        label: 'Card style',
+        defaultValue: 'stories',
+        options: [
+          { label: 'Story cards: a picture with the name on it', value: 'stories' },
+          { label: 'Logo cards: logo, category, name and one line', value: 'logoCards' },
+        ],
+        admin: { condition: designIs('directory'), description: 'How each card in the directory looks.' },
+      },
+      {
+        type: 'row',
+        fields: [
+          {
+            name: 'directoryFilters',
+            type: 'checkbox',
+            label: 'Show category filters',
+            defaultValue: true,
+            admin: {
+              width: '50%',
+              condition: designIs('directory'),
+              description: 'A row of category buttons above the cards, each with its count. Shows only when there are two categories or more.',
+            },
+          },
+          {
+            name: 'directorySearch',
+            type: 'checkbox',
+            label: 'Show search',
+            defaultValue: false,
+            admin: {
+              width: '50%',
+              condition: (_data, siblingData) => current(siblingData) === 'directory' && siblingData?.directoryStyle === 'logoCards',
+              description: 'A search box beside the filters. Logo cards only.',
+            },
+          },
+        ],
       },
       ...(allowItemDesigns
         ? [
