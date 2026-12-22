@@ -1,8 +1,9 @@
 import { timingSafeEqual } from 'crypto'
-import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
+import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 
 import { adminInPerson } from '../access/adminInPerson'
 import { createNcxLead } from './enquiries/ncxLead'
+import { cleanSource, DEVICES, sourceRows } from './enquiries/source'
 import { logEnquiryReads } from './EnquiryReads'
 
 const escapeHtml = (v: unknown): string =>
@@ -50,6 +51,7 @@ const notifyByEmail: CollectionAfterChangeHook = async ({ doc, operation, req })
       ['Mobile', doc.mobile],
       ['Message', doc.message],
       ['Submitted from', doc.sourcePage],
+      ...sourceRows(doc.source),
     ]
 
     const html = `
@@ -77,7 +79,7 @@ const notifyByEmail: CollectionAfterChangeHook = async ({ doc, operation, req })
         ReplyToAddresses: doc.email ? [String(doc.email)] : undefined,
         Content: {
           Simple: {
-            Subject: { Data: `New enquiry — ${doc.name || 'website'}` },
+            Subject: { Data: `New enquiry: ${doc.name || 'website'}` },
             Body: {
               Html: { Data: html },
               Text: { Data: text },
@@ -96,6 +98,10 @@ const notifyByEmail: CollectionAfterChangeHook = async ({ doc, operation, req })
 
   return doc
 }
+
+/** The source as the website sent it, reduced to the known keys (enquiries/source.ts). */
+const keepCleanSource: CollectionBeforeChangeHook = ({ data, operation }) =>
+  operation === 'create' ? { ...data, source: cleanSource(data?.source) } : data
 
 /**
  * Whether an enquiry came through the website. The website's enquiry route
@@ -132,8 +138,9 @@ export const Enquiries: CollectionConfig = {
     description: 'Enquiries submitted from the website contact form.',
   },
   hooks: {
-    // Creates the lead in the NCX dashboard (IID 4) and stores the outcome.
-    beforeChange: [createNcxLead],
+    // Keeps only the known source keys, then creates the lead in the NCX
+    // dashboard (IID 4) and stores the outcome.
+    beforeChange: [keepCleanSource, createNcxLead],
     afterChange: [notifyByEmail],
     // Who saw which enquiry (src/collections/EnquiryReads.ts).
     afterOperation: [logEnquiryReads],
@@ -149,6 +156,29 @@ export const Enquiries: CollectionConfig = {
       type: 'text',
       label: 'Submitted from',
       admin: { readOnly: true, description: 'The page the form was submitted from.' },
+    },
+    {
+      name: 'source',
+      type: 'group',
+      label: 'Source',
+      admin: {
+        position: 'sidebar',
+        description: 'Where the visit came from, as the website saw it. Empty values mean it was not known.',
+      },
+      fields: [
+        { name: 'landingPage', type: 'text', label: 'Landing page', admin: { readOnly: true } },
+        { name: 'referrer', type: 'text', label: 'Referring site', admin: { readOnly: true } },
+        { name: 'utmSource', type: 'text', label: 'UTM source', admin: { readOnly: true } },
+        { name: 'utmMedium', type: 'text', label: 'UTM medium', admin: { readOnly: true } },
+        { name: 'utmCampaign', type: 'text', label: 'UTM campaign', admin: { readOnly: true } },
+        {
+          name: 'device',
+          type: 'select',
+          label: 'Device',
+          options: DEVICES.map((d) => ({ label: d[0].toUpperCase() + d.slice(1), value: d })),
+          admin: { readOnly: true },
+        },
+      ],
     },
     {
       name: 'handled',
