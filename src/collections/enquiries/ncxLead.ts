@@ -1,5 +1,7 @@
 import type { CollectionBeforeChangeHook } from 'payload'
 
+import { type EnquirySource, sourceRows } from './source'
+
 /**
  * Creates a lead in the NCX dashboard for every new website enquiry.
  *
@@ -52,6 +54,7 @@ type Enquiry = {
   mobile?: string | null
   message?: string | null
   sourcePage?: string | null
+  source?: EnquirySource | null
 }
 
 /** The body NCX receives. phone is required; the other keys are optional. */
@@ -60,6 +63,7 @@ export const leadPayload = (e: Enquiry, phone: string) => {
     e.company && `Company: ${e.company}`,
     e.message && `Wants to automate: ${e.message}`,
     e.sourcePage && `Submitted from: ${e.sourcePage}`,
+    ...sourceRows(e.source).map(([label, value]) => `${label}: ${value}`),
   ].filter(Boolean)
 
   return {

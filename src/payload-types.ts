@@ -11828,6 +11828,17 @@ export interface Enquiry {
    * The page the form was submitted from.
    */
   sourcePage?: string | null;
+  /**
+   * Where the visit came from, as the website saw it. Empty values mean it was not known.
+   */
+  source?: {
+    landingPage?: string | null;
+    referrer?: string | null;
+    utmSource?: string | null;
+    utmMedium?: string | null;
+    utmCampaign?: string | null;
+    device?: ('mobile' | 'tablet' | 'desktop') | null;
+  };
   handled?: boolean | null;
   /**
    * Set when the enquiry arrives. A lead needs a mobile number.
@@ -15677,6 +15688,16 @@ export interface EnquiriesSelect<T extends boolean = true> {
   mobile?: T;
   message?: T;
   sourcePage?: T;
+  source?:
+    | T
+    | {
+        landingPage?: T;
+        referrer?: T;
+        utmSource?: T;
+        utmMedium?: T;
+        utmCampaign?: T;
+        device?: T;
+      };
   handled?: T;
   ncxLead?:
     | T

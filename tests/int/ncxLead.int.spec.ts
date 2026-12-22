@@ -45,6 +45,18 @@ describe('leadPayload', () => {
       'Company: Acme Clinics\nWants to automate: Appointment reminders on WhatsApp\nSubmitted from: /contact',
     )
   })
+
+  it('adds where the visit came from, when known', () => {
+    const body = leadPayload(
+      { ...enquiry, source: { landingPage: '/integrations/docpulse', utmSource: 'linkedin', utmMedium: 'paid', device: 'mobile' } },
+      '919886399991',
+    )
+    expect(body.message.split('\n').slice(3)).toEqual([
+      'Came from: linkedin / paid',
+      'Landing page: /integrations/docpulse',
+      'Device: mobile',
+    ])
+  })
 })
 
 describe('sendLead', () => {
