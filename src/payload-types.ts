@@ -984,8 +984,10 @@ export interface Post {
     };
     [k: string]: unknown;
   };
+  /**
+   * Up to 3. Left empty, the article shows related articles on its own: the same topic first, then the same industry.
+   */
   relatedPosts?: (string | Post)[] | null;
-  categories?: (string | Category)[] | null;
   meta?: {
     title?: string | null;
     /**
@@ -998,6 +1000,10 @@ export interface Post {
      */
     noIndex?: boolean | null;
   };
+  /**
+   * The main topic. It decides the topic page, the product link and related articles.
+   */
+  categories?: (string | Category)[] | null;
   publishedAt?: string | null;
   authors?: (string | User)[] | null;
   populatedAuthors?:
@@ -1209,6 +1215,14 @@ export interface FolderInterface {
 export interface Category {
   id: string;
   title: string;
+  /**
+   * Optional. The page an article on this topic links to, such as /omnichannel-cx.
+   */
+  productPagePath?: string | null;
+  /**
+   * Optional. The intro and search description of the topic page. Up to 160 characters.
+   */
+  description?: string | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -15427,7 +15441,6 @@ export interface PostsSelect<T extends boolean = true> {
   heroImage?: T;
   content?: T;
   relatedPosts?: T;
-  categories?: T;
   meta?:
     | T
     | {
@@ -15436,6 +15449,7 @@ export interface PostsSelect<T extends boolean = true> {
         description?: T;
         noIndex?: T;
       };
+  categories?: T;
   publishedAt?: T;
   authors?: T;
   populatedAuthors?:
@@ -15626,6 +15640,8 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface CategoriesSelect<T extends boolean = true> {
   title?: T;
+  productPagePath?: T;
+  description?: T;
   generateSlug?: T;
   slug?: T;
   updatedAt?: T;

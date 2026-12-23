@@ -113,8 +113,10 @@ export const Posts: CollectionConfig<'posts'> = {
             {
               name: 'relatedPosts',
               type: 'relationship',
+              label: 'Related articles (optional)',
               admin: {
-                position: 'sidebar',
+                description:
+                  'Up to 3. Left empty, the article shows related articles on its own: the same topic first, then the same industry.',
               },
               filterOptions: ({ id }) => {
                 return {
@@ -124,16 +126,8 @@ export const Posts: CollectionConfig<'posts'> = {
                 }
               },
               hasMany: true,
+              maxRows: 3,
               relationTo: 'posts',
-            },
-            {
-              name: 'categories',
-              type: 'relationship',
-              admin: {
-                position: 'sidebar',
-              },
-              hasMany: true,
-              relationTo: 'categories',
             },
           ],
           label: 'Meta',
@@ -170,6 +164,21 @@ export const Posts: CollectionConfig<'posts'> = {
     },
     // What search engines will see (fields/searchCheck.ts).
     searchCheckField(),
+    // Top level so it really sits in the sidebar. It was inside the Meta tab,
+    // which has no name, so the stored path is still `categories`. Kept as a
+    // list (maxRows 1) so existing data and the archive block's filter still fit.
+    {
+      name: 'categories',
+      type: 'relationship',
+      label: 'Topic',
+      admin: {
+        position: 'sidebar',
+        description: 'The main topic. It decides the topic page, the product link and related articles.',
+      },
+      hasMany: true,
+      maxRows: 1,
+      relationTo: 'categories',
+    },
     {
       name: 'publishedAt',
       type: 'date',
