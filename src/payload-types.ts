@@ -8554,9 +8554,20 @@ export interface ArticleGridBlock {
    */
   intro?: string | null;
   /**
-   * How many articles to show. The most recently published appear first.
+   * Published articles only, newest first. With none to show, the section is not drawn.
+   */
+  populateBy?: ('latest' | 'topic' | 'industry' | 'selection') | null;
+  topic?: (string | null) | Category;
+  industry?: ('healthcare' | 'higher-education') | null;
+  /**
+   * Up to 3, shown in this order.
+   */
+  selectedPosts?: (string | Post)[] | null;
+  /**
+   * How many articles to show, 1 to 3.
    */
   limit?: number | null;
+  showAllLink?: boolean | null;
   /**
    * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.
    */
@@ -14730,7 +14741,12 @@ export interface FeatureThreadBlockSelect<T extends boolean = true> {
 export interface ArticleGridBlockSelect<T extends boolean = true> {
   heading?: T;
   intro?: T;
+  populateBy?: T;
+  topic?: T;
+  industry?: T;
+  selectedPosts?: T;
   limit?: T;
+  showAllLink?: T;
   background?: T;
   width?: T;
   spacingTop?: T;
