@@ -25,6 +25,7 @@ import {
   OverviewField,
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
+import { INDUSTRY_OPTIONS } from '../../fields/industries'
 import { noIndexField } from '../../fields/seo'
 import { searchCheckField } from '../../fields/searchCheck'
 import { slugField } from 'payload'
@@ -48,6 +49,8 @@ export const Posts: CollectionConfig<'posts'> = {
     title: true,
     slug: true,
     categories: true,
+    industry: true,
+    publishedAt: true,
     meta: {
       image: true,
       description: true,
@@ -178,6 +181,16 @@ export const Posts: CollectionConfig<'posts'> = {
       hasMany: true,
       maxRows: 1,
       relationTo: 'categories',
+    },
+    {
+      name: 'industry',
+      type: 'select',
+      label: 'Industry',
+      options: INDUSTRY_OPTIONS,
+      admin: {
+        position: 'sidebar',
+        description: 'Optional. Related articles fall back to this when no other article shares the topic.',
+      },
     },
     {
       name: 'publishedAt',

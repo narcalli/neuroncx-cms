@@ -1004,6 +1004,10 @@ export interface Post {
    * The main topic. It decides the topic page, the product link and related articles.
    */
   categories?: (string | Category)[] | null;
+  /**
+   * Optional. Related articles fall back to this when no other article shares the topic.
+   */
+  industry?: ('healthcare' | 'higher-education') | null;
   publishedAt?: string | null;
   authors?: (string | User)[] | null;
   populatedAuthors?:
@@ -15450,6 +15454,7 @@ export interface PostsSelect<T extends boolean = true> {
         noIndex?: T;
       };
   categories?: T;
+  industry?: T;
   publishedAt?: T;
   authors?: T;
   populatedAuthors?:

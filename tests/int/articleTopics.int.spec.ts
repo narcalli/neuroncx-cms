@@ -51,3 +51,22 @@ describe('posts', () => {
     expect(related.admin.description).toMatch(/on its own/)
   })
 })
+
+describe('industry', () => {
+  it('is one optional choice from the shared list, in the sidebar', async () => {
+    const { INDUSTRIES } = await import('@/fields/industries')
+    expect(INDUSTRIES.map((i) => [i.value, i.label, i.path])).toEqual([
+      ['healthcare', 'Healthcare', '/healthcare'],
+      ['higher-education', 'Higher Education', '/higher-education'],
+    ])
+    const industry = Posts.fields.find((f) => 'name' in f && f.name === 'industry') as any
+    expect(industry).toMatchObject({ type: 'select', admin: { position: 'sidebar' } })
+    expect(industry.required).toBeFalsy()
+    expect(industry.hasMany).toBeFalsy()
+    expect(industry.options.map((o: any) => o.value)).toEqual(['healthcare', 'higher-education'])
+  })
+
+  it('reaches cards with the topic, through defaultPopulate', () => {
+    expect(Posts.defaultPopulate).toMatchObject({ categories: true, industry: true, publishedAt: true })
+  })
+})
