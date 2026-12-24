@@ -88,3 +88,11 @@ describe('alt text', () => {
     expect(imagesIn({ id: ROW, a: [{ b: { image: IMG, imageAlt: 'x' } }] })).toEqual([{ id: IMG, described: true }])
   })
 })
+
+describe('a new page', () => {
+  it('does not throw when the form sends an empty block list as its row count', () => {
+    expect(() => pageWarnings({ hero: { type: 'lowImpact' }, layout: 0 as any, checkH1: true })).not.toThrow()
+    expect(pageWarnings({ hero: { type: 'none' }, layout: 0 as any, checkH1: true })[0]).toMatch(/^No main heading/)
+    expect(() => pageWarnings({ hero: 0 as any, layout: undefined, checkH1: true })).not.toThrow()
+  })
+})
