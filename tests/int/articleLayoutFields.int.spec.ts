@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Posts } from '@/collections/Posts'
 
-/** The article page's own fields: cover image, intro and key figures, all optional. */
+/** The article page's own fields: cover image and intro, both optional. */
 
 const content = () => {
   const tabs = Posts.fields.find((f) => f.type === 'tabs') as any
@@ -21,18 +21,7 @@ describe('the article fields', () => {
     expect(field('intro').required).toBeFalsy()
   })
 
-  it('take up to 3 key figures, each a value and a label', () => {
-    const figures = field('keyFigures')
-    expect(figures).toMatchObject({ type: 'array', maxRows: 3 })
-    expect(figures.required).toBeFalsy()
-    const row = figures.fields[0].fields.map((f: any) => [f.name, f.required])
-    expect(row).toEqual([
-      ['value', true],
-      ['label', true],
-    ])
-  })
-
-  it('keep the cover, intro and figures above the body', () => {
-    expect(content().map((f) => f.name)).toEqual(['heroImage', 'intro', 'keyFigures', 'content'])
+  it('keep the cover and intro above the body, with no key figures', () => {
+    expect(content().map((f) => f.name)).toEqual(['heroImage', 'intro', 'content'])
   })
 })

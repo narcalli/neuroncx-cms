@@ -976,16 +976,6 @@ export interface Post {
    * Optional. One or two sentences under the title. Left empty, the SEO description is used.
    */
   intro?: string | null;
-  /**
-   * Optional. Up to 3 numbers shown in a row under the title, each with a short label.
-   */
-  keyFigures?:
-    | {
-        value: string;
-        label: string;
-        id?: string | null;
-      }[]
-    | null;
   content: {
     root: {
       type: string;
@@ -15477,13 +15467,6 @@ export interface PostsSelect<T extends boolean = true> {
   title?: T;
   heroImage?: T;
   intro?: T;
-  keyFigures?:
-    | T
-    | {
-        value?: T;
-        label?: T;
-        id?: T;
-      };
   content?: T;
   relatedPosts?: T;
   meta?:

@@ -105,31 +105,6 @@ export const Posts: CollectionConfig<'posts'> = {
               },
             },
             {
-              name: 'keyFigures',
-              type: 'array',
-              label: 'Key figures',
-              maxRows: 3,
-              admin: {
-                description: 'Optional. Up to 3 numbers shown in a row under the title, each with a short label.',
-                initCollapsed: true,
-              },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    { name: 'value', type: 'text', required: true, maxLength: 16, admin: { width: '30%', placeholder: '93%' } },
-                    {
-                      name: 'label',
-                      type: 'text',
-                      required: true,
-                      maxLength: 90,
-                      admin: { width: '70%', placeholder: 'Calls answered, up from 70%' },
-                    },
-                  ],
-                },
-              ],
-            },
-            {
               name: 'content',
               type: 'richText',
               editor: lexicalEditor({
