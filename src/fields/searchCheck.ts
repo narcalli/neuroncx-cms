@@ -96,7 +96,8 @@ export const imagesIn = (value: unknown): { id: string; described: boolean }[] =
 
 export type PageCheck = {
   hero?: { type?: string | null; richText?: unknown } | null
-  layout?: LayoutBlock[] | null
+  /** A list of blocks; the admin form sends a number (the row count) for an empty one. */
+  layout?: LayoutBlock[] | number | null
   /** Pages only: other entries take their H1 from their own template. */
   checkH1?: boolean
   /** The images placed, by id, as found in Media. An id not here is not an image. */
@@ -110,9 +111,19 @@ export type PageCheck = {
  * that run long, and images with no alt text. Hidden blocks are skipped, as
  * the website skips them.
  */
-export const pageWarnings = ({ hero, layout, checkH1, images = {}, labelOf = (t) => t }: PageCheck): string[] => {
+export const pageWarnings = ({
+  hero: heroValue,
+  layout: layoutValue,
+  checkH1,
+  images = {},
+  labelOf = (t) => t,
+}: PageCheck): string[] => {
+  // The admin form hands over an empty blocks field as its row count (0),
+  // not a list, so a new page has layout 0: anything else counts as no blocks.
+  const layout: LayoutBlock[] = Array.isArray(layoutValue) ? layoutValue : []
+  const hero = heroValue && typeof heroValue === 'object' ? heroValue : null
   const out: string[] = []
-  const shown = (layout ?? []).map((b, i) => ({ b, n: i + 1 })).filter(({ b }) => b && !b.hidden)
+  const shown = layout.map((b, i) => ({ b, n: i + 1 })).filter(({ b }) => b && !b.hidden)
   const name = ({ b, n }: { b: LayoutBlock; n: number }) => `${labelOf(String(b.blockType))} (block ${n})`
   const names = (list: { b: LayoutBlock; n: number }[]) => list.map(name).join(', ')
   const isHero = ({ b }: { b: LayoutBlock }) => PAGE_HERO_BLOCKS.includes(String(b.blockType))
