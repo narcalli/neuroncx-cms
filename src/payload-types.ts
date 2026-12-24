@@ -968,7 +968,24 @@ export interface Page {
 export interface Post {
   id: string;
   title: string;
+  /**
+   * Optional. Shown wide above the title, at 16:9: upload about 1600 by 900 so nothing is trimmed. Its alt text comes from the image in Media.
+   */
   heroImage?: (string | null) | Media;
+  /**
+   * Optional. One or two sentences under the title. Left empty, the SEO description is used.
+   */
+  intro?: string | null;
+  /**
+   * Optional. Up to 3 numbers shown in a row under the title, each with a short label.
+   */
+  keyFigures?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
   content: {
     root: {
       type: string;
@@ -15459,6 +15476,14 @@ export interface StackComparisonBlockSelect<T extends boolean = true> {
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
   heroImage?: T;
+  intro?: T;
+  keyFigures?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
   content?: T;
   relatedPosts?: T;
   meta?:

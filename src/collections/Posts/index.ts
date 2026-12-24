@@ -88,7 +88,46 @@ export const Posts: CollectionConfig<'posts'> = {
             {
               name: 'heroImage',
               type: 'upload',
+              label: 'Cover image',
               relationTo: 'media',
+              admin: {
+                description:
+                  'Optional. Shown wide above the title, at 16:9: upload about 1600 by 900 so nothing is trimmed. Its alt text comes from the image in Media.',
+              },
+            },
+            {
+              name: 'intro',
+              type: 'textarea',
+              label: 'Intro',
+              maxLength: 300,
+              admin: {
+                description: 'Optional. One or two sentences under the title. Left empty, the SEO description is used.',
+              },
+            },
+            {
+              name: 'keyFigures',
+              type: 'array',
+              label: 'Key figures',
+              maxRows: 3,
+              admin: {
+                description: 'Optional. Up to 3 numbers shown in a row under the title, each with a short label.',
+                initCollapsed: true,
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'value', type: 'text', required: true, maxLength: 16, admin: { width: '30%', placeholder: '93%' } },
+                    {
+                      name: 'label',
+                      type: 'text',
+                      required: true,
+                      maxLength: 90,
+                      admin: { width: '70%', placeholder: 'Calls answered, up from 70%' },
+                    },
+                  ],
+                },
+              ],
             },
             {
               name: 'content',
