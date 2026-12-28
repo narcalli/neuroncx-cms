@@ -79,7 +79,8 @@ export const ExpandingCardCta: Block = {
     },
     {
       // A block saved before this group existed has no value here: the site
-      // shows the wordmark at medium for it, as for a new block.
+      // shows the wordmark at medium for it, as for a new block. Its crimson
+      // glow (under the mouse, or resting on touch screens) is fixed in code.
       name: 'backgroundWordmark',
       type: 'group',
       label: 'Background wordmark',
@@ -90,7 +91,7 @@ export const ExpandingCardCta: Block = {
           type: 'checkbox',
           label: 'Show',
           defaultValue: true,
-          admin: { description: 'Large faded NeuronCx wordmark along the bottom edge of the panel.' },
+          admin: { description: 'Shows a large, faint NeuronCx along the bottom of the card. It lights up in crimson under the mouse.' },
         },
         {
           name: 'strength',

@@ -969,7 +969,7 @@ export interface Post {
   id: string;
   title: string;
   /**
-   * Optional. Shown wide above the title, at 16:9: upload about 1600 by 900 so nothing is trimmed. Its alt text comes from the image in Media.
+   * Optional. Shown beside the title on desktop and below it on phones, at 16:9: upload about 1600 by 900 so it fills the frame. Its alt text comes from the image in Media.
    */
   heroImage?: (string | null) | Media;
   /**
@@ -8810,7 +8810,7 @@ export interface ExpandingCardCtaBlock {
    */
   backgroundWordmark: {
     /**
-     * Large faded NeuronCx wordmark along the bottom edge of the panel.
+     * Shows a large, faint NeuronCx along the bottom of the card. It lights up in crimson under the mouse.
      */
     show?: boolean | null;
     /**
