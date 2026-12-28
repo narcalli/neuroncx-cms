@@ -92,7 +92,7 @@ export const Posts: CollectionConfig<'posts'> = {
               relationTo: 'media',
               admin: {
                 description:
-                  'Optional. Shown wide above the title, at 16:9: upload about 1600 by 900 so nothing is trimmed. Its alt text comes from the image in Media.',
+                  'Optional. Shown beside the title on desktop and below it on phones, at 16:9: upload about 1600 by 900 so it fills the frame. Its alt text comes from the image in Media.',
               },
             },
             {
