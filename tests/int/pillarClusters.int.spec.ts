@@ -89,6 +89,25 @@ describe('paths', () => {
     const top = (await payload.findByID({ ...quiet, collection: 'pages', id: pillar.id })) as Doc
     expect(top.breadcrumbs?.at(-1)?.url ?? '/zz-pc-pillar-a').toBe('/zz-pc-pillar-a')
   })
+
+  // Until 29 Dec 2026 a linked page came with its title and slug only, so the website's menu
+  // linked Patient 360 at /patient-360 (a redirect) instead of /healthcare/patient-360.
+  it('sends a linked page with its stored path, so a link can reach a cluster page directly', async () => {
+    const pillar = await page('pillar-link')
+    const cluster = await page('cluster-link', { parent: pillar.id })
+    const link = await payload.create({
+      ...quiet,
+      collection: 'redirects',
+      data: { from: '/zz-pc-linked', to: { type: 'reference', reference: { relationTo: 'pages', value: cluster.id } } } as any,
+    })
+    const read = (await payload.findByID({ ...quiet, depth: 1, collection: 'redirects', id: link.id })) as Doc
+    const value = read.to.reference.value as Doc
+    expect(value.slug).toBe('zz-pc-cluster-link')
+    expect(value.breadcrumbs.at(-1).url).toBe('/zz-pc-pillar-link/zz-pc-cluster-link')
+    expect(String(value.parent)).toBe(String(pillar.id))
+    // Still a small record: not the page's content.
+    expect(value.layout).toBeUndefined()
+  })
 })
 
 describe('one level only', () => {
