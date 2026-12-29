@@ -1,5 +1,7 @@
 import type { Endpoint, Payload, PayloadRequest } from 'payload'
 
+import { isStaff } from '@/access/staff'
+
 /**
  * Move a block from one page to the end of another (the "Move to page" button
  * in a block's header, MoveToPage.tsx). Both pages are saved as drafts, so the
@@ -39,7 +41,7 @@ export const moveBlock = async ({
   blockId: string
   toId: string
 }): Promise<MoveResult> => {
-  if (!user) return { ok: false, status: 401, error: 'Sign in to move blocks.' }
+  if (!isStaff({ user })) return { ok: false, status: 401, error: 'Sign in to move blocks.' }
   if (!fromId || !blockId || !toId) return { ok: false, status: 400, error: 'Choose a block and a page.' }
   if (fromId === toId) return { ok: false, status: 400, error: 'The block is already on this page.' }
 

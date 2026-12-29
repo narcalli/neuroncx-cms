@@ -1,6 +1,8 @@
 import type { CollectionAfterChangeHook, CollectionSlug, Endpoint, PayloadRequest } from 'payload'
 
+import { isOutsider, isStaff } from '@/access/staff'
 import { CONTENT_EVENTS, type EventAction } from '@/history/ContentEvents'
+import { publicError } from '@/utilities/publicError'
 
 import { contentHash } from './contentHash'
 import { gateFor } from './gate'
@@ -122,10 +124,14 @@ const GATE_NOTES = 'benchmarkGate'
 const noteKey = (slug: string, id: unknown) => `${slug}:${id ?? 'new'}`
 type Notes = Record<string, GateResult>
 
+export const OUTSIDER_PUBLISH_MESSAGE = 'Publishing needs a CMS staff account.'
+
 /**
- * Called by contentPublishCheck on a publish. Never throws: a failed check is
- * recorded as not scored. Saves with nobody signed in (scheduled publishes,
- * jobs, scripts) are left alone while the gate only warns.
+ * Called by contentPublishCheck on a publish. A failed check is recorded as
+ * not scored, never thrown. Saves with nobody signed in (scheduled publishes,
+ * jobs, scripts) are left alone while the gate only warns. An account signed
+ * in from outside users (src/access/staff.ts) is refused: it is neither staff
+ * nor server code.
  */
 export const noteBenchmarkGate = async (
   slug: string,
@@ -133,7 +139,9 @@ export const noteBenchmarkGate = async (
   docId: unknown,
   req: PayloadRequest,
 ): Promise<void> => {
-  if (!isLifecycleCollection(slug) || !req.user) return
+  if (!isLifecycleCollection(slug)) return
+  if (isOutsider(req)) throw publicError(OUTSIDER_PUBLISH_MESSAGE, 403)
+  if (!req.user) return
   let result: GateResult
   try {
     result = await checkBenchmark(req, slug, docId == null ? undefined : String(docId), content)
@@ -215,7 +223,7 @@ export const benchmarkStatusEndpoint = (slug: LifecycleCollection): Endpoint => 
   path: '/:id/benchmark-status',
   method: 'get',
   handler: async (req) => {
-    if (!req.user) return Response.json({ error: 'Sign in first.' }, { status: 401 })
+    if (!isStaff(req)) return Response.json({ error: 'Sign in first.' }, { status: 401 })
     const id = String(req.routeParams?.id ?? '')
     const latest = await req.payload.findVersions({
       collection: slug,

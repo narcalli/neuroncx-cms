@@ -102,7 +102,7 @@ describe('the gate, warning-only', () => {
     for (const f of gateOverrideFields()) {
       const read = ('access' in f && f.access?.read) as (args: { req: Partial<PayloadRequest> }) => boolean
       expect(read({ req: { user: null } }), 'name' in f ? f.name : '').toBe(false)
-      expect(read({ req: { user: { id: 'u' } as PayloadRequest['user'] } }), 'name' in f ? f.name : '').toBe(true)
+      expect(read({ req: { user: { id: 'u', collection: 'users' } as PayloadRequest['user'] } }), 'name' in f ? f.name : '').toBe(true)
     }
   })
 })

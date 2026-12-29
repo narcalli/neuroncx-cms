@@ -4,6 +4,7 @@ import type { AdminViewServerProps } from 'payload'
 import React from 'react'
 
 import { isApiKeyRequest } from '@/access/apiKeyRequest'
+import { isStaff } from '@/access/staff'
 
 import { pendingSchedules, reviewQueue } from './queue'
 import { canPublish, reviewWorkflowOn } from './scope'
@@ -24,7 +25,7 @@ const when = new Intl.DateTimeFormat('en-IN', {
 export async function ReviewQueue({ initPageResult, params, searchParams }: AdminViewServerProps) {
   const { req, locale, permissions, visibleEntities } = initPageResult
   const { payload, i18n, user } = req
-  const signedIn = Boolean(user) && !isApiKeyRequest(req)
+  const signedIn = isStaff(req) && !isApiKeyRequest(req)
   const publisher = signedIn && canPublish(user)
   const rows = signedIn ? await reviewQueue(req) : []
   const schedules = publisher ? await pendingSchedules(req) : []

@@ -41,11 +41,12 @@ describe('pending rows inside blocks', () => {
     expect(page.layout[0].stats).toHaveLength(2)
   })
 
-  it('are hidden from anonymous API readers by the stats field, and kept for signed-in readers and server code', () => {
+  it('are hidden from anonymous API readers and other accounts by the stats field, and kept for staff and server code', () => {
     const stats = page.layout[0].stats
     expect(readAs({ payloadAPI: 'REST' }, stats)).toEqual([stats[1]])
     expect(readAs({ payloadAPI: 'GraphQL' }, stats)).toEqual([stats[1]])
-    expect(readAs({ payloadAPI: 'REST', user: { id: 'u1' } as PayloadRequest['user'] }, stats)).toEqual(stats)
+    expect(readAs({ payloadAPI: 'REST', user: { id: 'u1', collection: 'users' } as PayloadRequest['user'] }, stats)).toEqual(stats)
+    expect(readAs({ payloadAPI: 'REST', user: { id: 'a1', collection: 'agencies' } as unknown as PayloadRequest['user'] }, stats)).toEqual([stats[1]])
     expect(readAs({ payloadAPI: 'local' }, stats)).toEqual(stats)
   })
 

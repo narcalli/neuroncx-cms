@@ -1,6 +1,8 @@
 import type { Field, FieldHook, Validate } from 'payload'
 import { select as validateSelect } from 'payload/shared'
 
+import { isStaff } from '@/access/staff'
+
 /**
  * The "Show" switch shared by every block that lists integrations
  * (Integrations, Integrations Marquee, Partner Strip). It reads entries from
@@ -35,7 +37,7 @@ const idOf = (v: unknown): string | null =>
 // reads a page and writes it back would otherwise drop the hidden entries
 // for good.
 const onlyLiveForVisitors: FieldHook = async ({ value, req }) => {
-  if (req.user || req.payloadAPI === 'local' || !Array.isArray(value) || value.length === 0)
+  if (isStaff(req) || req.payloadAPI === 'local' || !Array.isArray(value) || value.length === 0)
     return value
   const ids = value.map(idOf).filter((id): id is string => Boolean(id))
   const live = await req.payload.find({

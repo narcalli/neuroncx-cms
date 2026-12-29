@@ -1,10 +1,12 @@
 import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, Field, FieldAccess } from 'payload'
 
+import { isStaff } from '@/access/staff'
+
 import { notifyReviewers } from './notify'
 import { reviewWorkflowOn } from './scope'
 
-/** Visitors never see a review request. */
-const signedIn: FieldAccess = ({ req }) => Boolean(req.user)
+/** Only staff see a review request. */
+const signedIn: FieldAccess = ({ req }) => isStaff(req)
 
 export const REVIEW_FIELD_NAMES = ['readyForReview', 'reviewNote', 'reviewRequestedBy', 'reviewRequestedAt'] as const
 

@@ -1,7 +1,9 @@
 import type { Field, FieldAccess } from 'payload'
 
-/** Visitors never see who edited an entry, or its rollback marker. */
-const signedIn: FieldAccess = ({ req }) => Boolean(req.user)
+import { isStaff } from '@/access/staff'
+
+/** Only staff see who edited an entry, or its rollback marker. */
+const signedIn: FieldAccess = ({ req }) => isStaff(req)
 
 export const HISTORY_FIELD_NAMES = ['updatedBy', 'rolledBackFrom'] as const
 

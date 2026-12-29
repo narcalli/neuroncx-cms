@@ -221,7 +221,7 @@ describe('shared field groups', () => {
   })
 
   it('lets visitors read only published Live and Pilot entries', () => {
-    expect(publicLiveOrPilot({ req: { user: { id: '1' } } } as any)).toBe(true)
+    expect(publicLiveOrPilot({ req: { user: { id: '1', collection: 'users' } } } as any)).toBe(true)
     expect(publicLiveOrPilot({ req: { user: null } } as any)).toEqual({
       and: [{ _status: { equals: 'published' } }, { status: { in: ['live', 'pilot'] } }],
     })

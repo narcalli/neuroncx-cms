@@ -141,6 +141,75 @@ describe('the access matrix', () => {
   })
 })
 
+/**
+ * An account from an auth collection other than users (agency keys, later)
+ * is not staff (src/access/staff.ts): on every collection and global, every
+ * rule gives it exactly what it gives nobody. readVersions and unlock
+ * included, which Payload otherwise opens to anyone signed in
+ * (src/plugins/staffOnlyDefaults.ts). unlock is only an operation on auth
+ * collections, so it is compared there.
+ */
+describe('accounts outside users', () => {
+  let payload: Payload
+  beforeAll(async () => {
+    vi.stubEnv('ENQUIRY_SECRET', 'zz-matrix-secret')
+    payload = await getPayload({ config: await config })
+  })
+  afterAll(() => vi.unstubAllEnvs())
+
+  const OUTSIDERS: Record<string, unknown> = {
+    agencyKey: { id: '000000000000000000000002', collection: 'agencies', _strategy: 'api-key' },
+    agencySession: { id: '000000000000000000000002', collection: 'agencies', _strategy: 'local-jwt' },
+    // With a role field of its own, which must not count either.
+    agencyAdmin: { id: '000000000000000000000002', collection: 'agencies', role: 'admin', _strategy: 'local-jwt' },
+    mcpKeyRecord: { id: '000000000000000000000003', collection: 'payload-mcp-api-keys', _strategy: 'api-key' },
+  }
+  const COLLECTION_OPS = ['create', 'read', 'update', 'delete', 'readVersions', 'admin'] as const
+  const answers = async (access: Record<string, ((a: unknown) => unknown) | undefined>, ops: readonly string[], user: unknown) => {
+    const req = await createLocalReq({ user: user as never }, payload)
+    const out: Record<string, unknown> = {}
+    for (const op of ops) if (access[op]) out[op] = await access[op]!({ req, data: {} })
+    return out
+  }
+
+  it('gives them what nobody gets, on every collection', async () => {
+    const differ: string[] = []
+    for (const c of payload.config.collections) {
+      const access = c.access as Record<string, (a: unknown) => unknown>
+      const ops = c.auth ? [...COLLECTION_OPS, 'unlock'] : COLLECTION_OPS
+      const nobody = await answers(access, ops, null)
+      for (const [who, user] of Object.entries(OUTSIDERS)) {
+        const got = await answers(access, ops, user)
+        for (const op of ops) if (JSON.stringify(got[op]) !== JSON.stringify(nobody[op])) differ.push(`${c.slug}.${op} for ${who}`)
+      }
+    }
+    expect(differ).toEqual([])
+  })
+
+  it('gives them what nobody gets, on every global', async () => {
+    for (const g of payload.config.globals) {
+      const access = g.access as Record<string, (a: unknown) => unknown>
+      const nobody = await answers(access, ['read', 'update', 'readVersions'], null)
+      for (const [who, user] of Object.entries(OUTSIDERS)) expect(await answers(access, ['read', 'update', 'readVersions'], user), `${g.slug} for ${who}`).toEqual(nobody)
+    }
+  })
+
+  it('sets a staff-only readVersions on every collection with versions, and staff keep it', async () => {
+    const versioned = payload.config.collections.filter((c) => c.versions)
+    expect(versioned.length).toBeGreaterThan(10)
+    const author = { ...base, role: 'author', _strategy: 'local-jwt' }
+    const authorKey = { ...author, _strategy: 'api-key' }
+    for (const c of versioned) {
+      const readVersions = c.access.readVersions as (a: unknown) => unknown
+      expect(readVersions, `${c.slug} has no readVersions`).toBeTypeOf('function')
+      for (const [user, may] of [[null, false], [author, true], [authorKey, true], [OUTSIDERS.agencyKey, false]] as const) {
+        const req = await createLocalReq({ user: user as never }, payload)
+        expect(Boolean(await readVersions({ req })), `${c.slug} readVersions for ${JSON.stringify(user)}`).toBe(may)
+      }
+    }
+  })
+})
+
 describe('keys and sign-in', () => {
   let payload: Payload
   let author: Record<string, any>

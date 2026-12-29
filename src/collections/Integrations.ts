@@ -1,6 +1,7 @@
 import type { Access, CollectionConfig, Field, Where } from 'payload'
 
 import { authenticated } from '../access/authenticated'
+import { isStaff } from '../access/staff'
 import { itemCardDesignField } from '../fields/cardDesign'
 import { faqTab } from '../fields/faq'
 import { kbaseTab } from '../fields/kbase'
@@ -24,10 +25,11 @@ import { revalidateOnSite, revalidateOnSiteAfterDelete } from '../hooks/revalida
 const integrationPaths = (d: { slug?: string | null }) => [d.slug ? `/integrations/${d.slug}` : null, '/integrations']
 
 // Visitors only ever get entries that are both published and Live. Drafts,
-// Pilot and Planned stay visible to logged-in editors only. Relationships
-// obey this too, so a hand-picked entry that is not live is not populated.
-const liveOrAuthenticated: Access = ({ req: { user } }) => {
-  if (user) return true
+// Pilot and Planned stay visible to staff only (src/access/staff.ts).
+// Relationships obey this too, so a hand-picked entry that is not live is
+// not populated.
+const liveOrAuthenticated: Access = ({ req }) => {
+  if (isStaff(req)) return true
   const publishedAndLive: Where = {
     and: [{ _status: { equals: 'published' } }, { status: { equals: 'live' } }],
   }

@@ -14,10 +14,19 @@ const create = Enquiries.access!.create as (args: { req: any }) => boolean
 afterEach(() => vi.unstubAllEnvs())
 
 describe('enquiries from the website', () => {
-  it('are accepted from anyone while no secret is set', () => {
-    vi.stubEnv('ENQUIRY_SECRET', '')
-    expect(fromWebsite(headers())).toBe(true)
-    expect(create({ req: { user: null, headers: headers() } })).toBe(true)
+  it('are refused while no secret is set, whatever is sent', () => {
+    for (const secret of [undefined, '']) {
+      vi.stubEnv('ENQUIRY_SECRET', secret)
+      for (const sent of [undefined, '', 'undefined', 'anything']) {
+        expect(fromWebsite(headers(sent))).toBe(false)
+        expect(create({ req: { user: null, headers: headers(sent) } })).toBe(false)
+      }
+    }
+  })
+
+  it('are accepted from the website with the matching secret', () => {
+    vi.stubEnv('ENQUIRY_SECRET', 'the-shared-secret')
+    expect(create({ req: { user: null, headers: headers('the-shared-secret') } })).toBe(true)
   })
 
   it('need the matching secret once it is set', () => {

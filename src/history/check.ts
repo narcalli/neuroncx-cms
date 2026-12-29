@@ -1,5 +1,7 @@
 import type { Block, CollectionSlug, Endpoint, Field, PayloadRequest } from 'payload'
 
+import { isStaff } from '@/access/staff'
+
 /**
  * What to warn about before rolling back to a version: a different address,
  * and links to media or entries that no longer exist. Shown in the History
@@ -113,12 +115,12 @@ export const missingRefs = async (req: PayloadRequest, refs: Ref[]): Promise<Rol
   return [...counts.values()]
 }
 
-/** GET /api/{collection}/:id/rollback-check?version=<versionId>, for signed-in editors. */
+/** GET /api/{collection}/:id/rollback-check?version=<versionId>, for staff signed in (src/access/staff.ts). */
 export const rollbackCheckEndpoint = (slug: string): Endpoint => ({
   path: '/:id/rollback-check',
   method: 'get',
   handler: async (req) => {
-    if (!req.user) return Response.json({ error: 'Sign in first.' }, { status: 401 })
+    if (!isStaff(req)) return Response.json({ error: 'Sign in first.' }, { status: 401 })
     const collection = req.payload.collections[slug as CollectionSlug]?.config
     const id = String(req.routeParams?.id ?? '')
     const versionId = String(req.searchParams.get('version') ?? '')

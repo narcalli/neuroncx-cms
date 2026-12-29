@@ -2,7 +2,7 @@ import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { s3Storage } from '@payloadcms/storage-s3'
 import sharp from 'sharp'
 import path from 'path'
-import { buildConfig, PayloadRequest } from 'payload'
+import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
@@ -44,6 +44,7 @@ import { serializeTransactionCalls } from './db/serializeTransactionCalls'
 import { EnquiryReads } from './collections/EnquiryReads'
 import { applyReview } from './review'
 import { withJobsAccess } from './access/jobsCollection'
+import { jobsAccess } from './access/jobsRun'
 import { restrictInternalCollections } from './access/internalCollections'
 
 const filename = fileURLToPath(import.meta.url)
@@ -141,15 +142,7 @@ export default restrictInternalCollections(buildConfig({
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   jobs: {
-    access: {
-      run: ({ req }: { req: PayloadRequest }): boolean => {
-        if (req.user) return true
-        const secret = process.env.CRON_SECRET
-        if (!secret) return false
-        const authHeader = req.headers.get('authorization')
-        return authHeader === `Bearer ${secret}`
-      },
-    },
+    access: jobsAccess,
     tasks: [ragSyncDocTask, ragPurgeDocTask],
     // No creating, editing or deleting jobs through the API (src/access/jobsCollection.ts).
     jobsCollectionOverrides: ({ defaultJobsCollection }) => withJobsAccess(defaultJobsCollection),
