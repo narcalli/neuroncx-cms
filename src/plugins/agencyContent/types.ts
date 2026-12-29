@@ -54,6 +54,8 @@ export type AgencyContentOptions = {
   publishedUrl?: (doc: Record<string, unknown>) => string | null
   /** Scans agency files for malware. Without one, files stay pending until an admin marks them. */
   scanner?: FileScanner
+  /** Tells the site's admins when the automatic job gives up on an article. */
+  notifyAdmins?: (payload: Payload, message: { subject: string; text: string }) => Promise<void>
 }
 
 export const DEFAULT_LIMITS: Limits = {

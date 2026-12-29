@@ -9,6 +9,7 @@ import path from 'path'
 import { isApiKeyRequest } from '@/access/apiKeyRequest'
 import { hasRole } from '@/access/roles'
 import { isStaff } from '@/access/staff'
+import { escapeHtml, sendSesEmail } from '@/email/ses'
 
 import type { Payload } from 'payload'
 
@@ -75,6 +76,13 @@ export const neuroncxAgencyOptions = (): AgencyContentOptions => ({
   topics: { collection: 'categories', slugField: 'slug', nameField: 'title' },
   storage: fileStorage(),
   scanner: scannerFor(fileStorage()),
+  // To every admin, through SES as the review emails are (src/email/ses.ts).
+  notifyAdmins: async (payload, { subject, text }) => {
+    const admins = await payload.find({ collection: 'users', where: { role: { equals: 'admin' } }, depth: 0, pagination: false, overrideAccess: true, select: { email: true } })
+    const to = admins.docs.map((u) => String(u.email ?? '')).filter(Boolean)
+    const sent = await sendSesEmail({ to, subject, text, html: `<p>${escapeHtml(text)}</p>` })
+    if (!sent.sent) payload.logger.warn(`Agency content: the admins were not emailed (${sent.reason}).`)
+  },
   target: { collection: 'posts', contentField: 'content' },
   toTargetData: async (article, payload) => ({
     title: article.title,

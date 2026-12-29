@@ -296,6 +296,7 @@ export interface Config {
       ragPurgeDoc: TaskRagPurgeDoc;
       agencyScanFiles: TaskAgencyScanFiles;
       agencyCleanUp: TaskAgencyCleanUp;
+      agencyProcessSubmission: TaskAgencyProcessSubmission;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -12986,7 +12987,14 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'ragSyncDoc' | 'ragPurgeDoc' | 'agencyScanFiles' | 'agencyCleanUp' | 'schedulePublish';
+        taskSlug:
+          | 'inline'
+          | 'ragSyncDoc'
+          | 'ragPurgeDoc'
+          | 'agencyScanFiles'
+          | 'agencyCleanUp'
+          | 'agencyProcessSubmission'
+          | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -13019,7 +13027,17 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'ragSyncDoc' | 'ragPurgeDoc' | 'agencyScanFiles' | 'agencyCleanUp' | 'schedulePublish') | null;
+  taskSlug?:
+    | (
+        | 'inline'
+        | 'ragSyncDoc'
+        | 'ragPurgeDoc'
+        | 'agencyScanFiles'
+        | 'agencyCleanUp'
+        | 'agencyProcessSubmission'
+        | 'schedulePublish'
+      )
+    | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -18977,6 +18995,16 @@ export interface TaskAgencyScanFiles {
  */
 export interface TaskAgencyCleanUp {
   input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskAgencyProcessSubmission".
+ */
+export interface TaskAgencyProcessSubmission {
+  input: {
+    submission: string;
+  };
   output?: unknown;
 }
 /**

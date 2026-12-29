@@ -1,6 +1,6 @@
 import { createHash } from 'crypto'
 
-import type { Endpoint, Payload, PayloadRequest } from 'payload'
+import type { Endpoint, Payload } from 'payload'
 
 import type { SignedInAgency } from '../access'
 import { agencyEndpoint, type BeforeAgencyCall } from '../auth'
@@ -13,9 +13,6 @@ import { BASE_PATH, SUBMISSION_FILES, SUBMISSIONS } from '../slugs'
 import { DEFAULT_LIMITS, settingsOf, type AgencyContentOptions } from '../types'
 
 type Doc = Record<string, any>
-
-/** Called when a submission is saved accepted on arrival (approval off): the automatic path, step 7. */
-export type OnAccepted = (req: PayloadRequest, submissionId: string) => Promise<void>
 
 const ID = /^[a-f0-9]{24}$/i
 const REF = /^[A-Za-z0-9][A-Za-z0-9._:/-]*$/
@@ -215,7 +212,7 @@ const repeatOf = (existing: Doc, hash: string): Response => {
   ])
 }
 
-export const submissionEndpoints = (options: AgencyContentOptions, before?: BeforeAgencyCall, onAccepted?: OnAccepted): Endpoint[] => {
+export const submissionEndpoints = (options: AgencyContentOptions, before?: BeforeAgencyCall): Endpoint[] => {
   const limits = { ...DEFAULT_LIMITS, ...options.limits }
   const settings = settingsOf(options)
 
@@ -261,7 +258,7 @@ export const submissionEndpoints = (options: AgencyContentOptions, before?: Befo
         if (raced) return repeatOf(raced, hash)
         throw err
       }
-      if (status === 'accepted' && onAccepted) await onAccepted(req, String(doc.id))
+      // Accepted on arrival (approval off): the submissions afterChange hook hands it to the automatic job.
       return jsonResponse(submissionView(doc), 201)
     },
     before,

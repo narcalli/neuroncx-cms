@@ -7,6 +7,7 @@ import { submissionsCollection } from './collections/submissions'
 import { postFile } from './endpoints/files'
 import { submissionEndpoints } from './endpoints/submissions'
 import { getTopics } from './endpoints/topics'
+import { processTask } from './automatic'
 import { agencyTasks } from './jobs'
 import { SUBMISSION_FILES } from './slugs'
 import { withAgencyTarget } from './target'
@@ -51,7 +52,7 @@ export const agencyContentPlugin =
         agencyUsageCollection(),
       ],
       endpoints: [...(incoming.endpoints ?? []), getTopics(options, limitCalls), postFile(options, limitCalls), ...submissionEndpoints(options, limitCalls)],
-      jobs: { ...incoming.jobs, tasks: [...(incoming.jobs?.tasks ?? []), ...agencyTasks(options)] },
+      jobs: { ...incoming.jobs, tasks: [...(incoming.jobs?.tasks ?? []), ...agencyTasks(options), processTask(options)] },
     }
 
     // Agency files go to a private bucket of their own, through a second

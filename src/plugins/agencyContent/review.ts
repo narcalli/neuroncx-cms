@@ -219,3 +219,7 @@ export const undoFailedAccept =
     await removeMedia(req.payload, options, done.mediaIds)
     await release(req.payload, undefined, done.id, done.token)
   }
+
+/** The same claim for the automatic job, which has no save of its own: on an accepted article with no claim held. */
+export const claimForJob = (payload: Payload, id: string) => claim(payload, undefined, id, 'accepted')
+export const releaseClaim = (payload: Payload, id: string, token: string) => release(payload, undefined, id, token)

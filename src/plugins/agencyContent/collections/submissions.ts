@@ -1,5 +1,6 @@
 import type { CollectionConfig, Field, FieldAccess } from 'payload'
 
+import { queueAutomaticWork } from '../automatic'
 import { decideSubmission, undoFailedAccept } from '../review'
 import { AGENCIES, SUBMISSION_FILES, SUBMISSIONS } from '../slugs'
 import { DEFAULT_LIMITS, type AgencyContentOptions } from '../types'
@@ -51,7 +52,7 @@ export const submissionsCollection = (options: AgencyContentOptions, usersSlug: 
       delete: ({ req }) => isAdmin(req),
     },
     indexes: [{ fields: ['agency', 'externalRef'], unique: true }],
-    hooks: { beforeChange: [decideSubmission(options)], afterError: [undoFailedAccept(options)] },
+    hooks: { beforeChange: [decideSubmission(options)], afterChange: [queueAutomaticWork], afterError: [undoFailedAccept(options)] },
     fields: [
       sent({ name: 'agency', type: 'relationship', relationTo: AGENCIES as never, required: true, index: true }),
       sent({ name: 'externalRef', type: 'text', required: true, maxLength: 100 }),

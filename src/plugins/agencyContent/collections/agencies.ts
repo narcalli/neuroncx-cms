@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { requeueWaiting } from '../automatic'
 import { AGENCIES } from '../slugs'
 import type { AgencyContentOptions } from '../types'
 
@@ -23,6 +24,8 @@ export const agenciesCollection = ({ isAdmin }: AgencyContentOptions): Collectio
       defaultColumns: ['name', 'contactEmail', 'active', 'keyExpiresAt', 'hourlyLimit'],
       description: 'Content agencies and their API keys. A key works only while the agency is active and before its expiry date.',
     },
+    // Switched back on: its accepted articles waiting for the automatic job are queued again.
+    hooks: { afterChange: [requeueWaiting] },
     access: {
       admin: () => false,
       create: admin,

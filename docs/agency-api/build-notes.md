@@ -22,7 +22,7 @@ Working notes for building agency-content-api-spec.md. Updated every session.
 | 4. submissions and its endpoints | Done | see git log |
 | 5. Admin review path and draft post creation | Done | see git log |
 | 6. Limits, scanning and clean-up | Done | see git log |
-| 7. Automatic path from 7.2 | Not started | |
+| 7. Automatic path from 7.2 | Done | see git log |
 | 8. Trial on the NeuronCx site with one agency | Not started (needs a deploy) | |
 | 9. Audit the client's project, then install there | Not started | |
 
@@ -95,6 +95,21 @@ Section 4, as built:
 - Found on the way: with any scheduled task, Payload adds a payload-jobs-stats global whose default access lets anyone signed in read and rewrite it. It is now closed to the API (src/access/internalCollections.ts); Payload writes it through the database adapter. A site that installs the plugin must do the same.
 - Tests: tests/int/agencyLimits.int.spec.ts. Agencies in the other agency tests get a high hourlyLimit; the scan and clean-up runs in tests are narrowed to their own records, since test files share one database.
 
+### Step 7 (automatic path, sections 7.1 and 7.2)
+
+The plan, as built:
+
+- When the job runs: an afterChange hook on submissions queues agencyProcessSubmission (agency queue) when an article becomes accepted and there is work: no draft yet (approval off, accepted on arrival) or manual publishing off (a draft to publish). With both settings on, no job is ever queued.
+- Waiting for scans: if any image is still pending, the job ends and queues itself again in two minutes. It never waits forever: a file still pending after 60 minutes is failed by the scan check (step 6), and the next run rejects the article. If any image is infected or failed, the article is rejected with plain feedback and nothing is created.
+- Retries: 5, with exponential backoff from one minute, for errors (a failed copy, the database). onFail runs on every failed attempt in Payload 3.84.1 (queues/errors/handleTaskError.js), so the admins are emailed only when totalTried has reached 5; the article stays accepted.
+- No second post: the job uses the same atomic claim as an admin's accept (accepted, no claim held), and does nothing once the article has a post except publish it. Run twice in a row or twice at once: one post (tested).
+- Hooks that could block a job with no user, checked: the posts guard from step 5 (lets the job through by a context marker that only processSubmission sets); the API key draft-only rule and the publish check (both look at req.user, none here); the review workflow (publishStatus and unpublish both skip a request with no user, so the job publishes even with the review workflow on: the spec allows this job, and only this job, to publish without an admin); the benchmark gate (posts are not a lifecycle collection, and it skips no-user saves); media upload checks (no user is fine). The posts revalidate hooks still fire, as for any publish.
+- Agency switched off while an article waits: the job checks the agency before creating and again before publishing. Off: it stops, leaves the article accepted with an internal note for an admin, and does not queue itself again. Switching the agency back on queues its waiting articles again (afterChange on agencies).
+- decidedBy stays empty on the automatic path; decidedAt is set when the draft is made or the article rejected. An article follows the settings it arrived with (approvalRequired and manualPublishRequired on the record).
+- The site keeps both settings on (neuroncx.ts sets neither). The plugin refuses to start with requireApproval off and no scanner (step 6).
+- The admins are emailed through SES (src/email/ses.ts) at every users record with the admin role.
+- Tests: tests/int/agencyAutomatic.int.spec.ts builds the endpoints with each combination and signs the agency in as Payload would (createPayloadRequest), then runs the real job through payload.jobs.run.
+
 ## Env values needed
 
 | Name | Where it is set | Purpose |
@@ -124,4 +139,5 @@ Section 4, as built:
   4. Optional: a bucket policy that denies s3:GetObject unless the tag is NO_THREATS_FOUND, with an exception for the GuardDuty role and the CMS key (AWS's tag-based access example).
 - Likely cost (aws.amazon.com/guardduty/pricing, read 29 Dec 2026): US East (N. Virginia) $0.09 per GB scanned and $0.215 per 1,000 objects evaluated (the second from the page's worked example). Free each month: 1,000 objects and 1 GB. The page did not list ap-south-1; check the AWS Pricing Calculator. S3 object tagging, S3 requests and EventBridge are billed separately and are not in the free tier. For scale: 2,000 images a month at 2 MB each is about 4 GB and 2,000 objects, roughly $0.27 + $0.22 = about $0.50 a month in US East after the free tier.
 - Per IP limit: an AWS WAF rate-based rule on /api/v1/agency/* in front of the CMS (Amplify supports WAF). The CMS only limits per agency key.
-- Make sure the scheduler (EventBridge) is live and calls /api/payload-jobs/run?allQueues=true: scans, clean-up and (step 7) automatic publishing depend on it.
+- Make sure the scheduler (EventBridge) is live and calls /api/payload-jobs/run?allQueues=true: scans, clean-up and automatic publishing depend on it. With limit=1 it runs one job a minute across all queues; with approval off and many articles, raise it or add a second call for the agency queue (queue=agency).
+- For the admin email when the job gives up: SES_FROM_ADDRESS (and SES keys) must be set, as for the review emails.
