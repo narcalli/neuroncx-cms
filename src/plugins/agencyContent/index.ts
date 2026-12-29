@@ -3,7 +3,9 @@ import type { Config, Plugin } from 'payload'
 
 import { agenciesCollection } from './collections/agencies'
 import { submissionFilesCollection } from './collections/submissionFiles'
+import { submissionsCollection } from './collections/submissions'
 import { postFile } from './endpoints/files'
+import { submissionEndpoints } from './endpoints/submissions'
 import { getTopics } from './endpoints/topics'
 import { SUBMISSION_FILES } from './slugs'
 import type { AgencyContentOptions } from './types'
@@ -26,10 +28,11 @@ export const agencyContentPlugin =
       throw new Error('agencyContentPlugin: storage.localDir is for tests only (NODE_ENV=test). Set up the private bucket instead.')
     }
 
+    const usersSlug = incoming.admin?.user ?? 'users'
     let config: Config = {
       ...incoming,
-      collections: [...(incoming.collections ?? []), agenciesCollection(options), submissionFilesCollection(options)],
-      endpoints: [...(incoming.endpoints ?? []), getTopics(options), postFile(options)],
+      collections: [...(incoming.collections ?? []), agenciesCollection(options), submissionFilesCollection(options), submissionsCollection(options, usersSlug)],
+      endpoints: [...(incoming.endpoints ?? []), getTopics(options), postFile(options), ...submissionEndpoints(options)],
     }
 
     // Agency files go to a private bucket of their own, through a second

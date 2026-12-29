@@ -64,6 +64,8 @@ const EXPECTED: Record<string, Row> = {
   'agencies': { nobody: 'nnnn', author: 'nnnn', authorKey: 'nnnn', owner: 'nnnn', admin: 'yyyy', adminKey: 'nnnn' },
   // Agency files: staff read; only the server creates and deletes; an admin in person may set the scan result.
   'submissionFiles': { nobody: 'nnnn', author: 'nynn', authorKey: 'nynn', owner: 'nynn', admin: 'nyyn', adminKey: 'nynn' },
+  // Agency articles: staff read; only the server creates them; an admin in person decides and may delete.
+  'submissions': { nobody: 'nnnn', author: 'nynn', authorKey: 'nynn', owner: 'nynn', admin: 'nyyy', adminKey: 'nynn' },
   // Fixed 279da24: read only through the API (src/access/jobsCollection.ts).
   'payload-jobs': { nobody: 'nnnn', author: 'nynn', authorKey: 'nynn', owner: 'nynn', admin: 'nynn', adminKey: 'nynn' },
   // Fixed (wave 3): people only, never a key (src/access/internalCollections.ts).

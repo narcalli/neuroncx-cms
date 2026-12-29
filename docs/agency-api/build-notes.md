@@ -19,7 +19,7 @@ Working notes for building agency-content-api-spec.md. Updated every session.
 | 1. Section 4 fixes, with tests | Done on fix/staff-only-access, carried into this branch | 6e3e07a |
 | 2. agencies collection and key checks | Done | see git log |
 | 3. submissionFiles and image upload | Done | see git log |
-| 4. submissions and its endpoints | Not started | |
+| 4. submissions and its endpoints | Done | see git log |
 | 5. Admin review path and draft post creation | Not started | |
 | 6. Limits, scanning and clean-up | Not started | |
 | 7. Automatic path from 7.2 | Not started | |
@@ -57,6 +57,19 @@ Section 4, as built:
 - With the private bucket's values missing, POST /files answers 503 not_configured and the rest of the CMS starts as usual. Local file storage is allowed only under NODE_ENV=test; the plugin throws at start otherwise.
 - @aws-sdk/client-s3 comes with @payloadcms/storage-s3 (3.1046.0, top level in package-lock.json, so Amplify's npm ci installs it). It is not a direct dependency of the CMS; worth declaring the next time dependencies change.
 - Tests: tests/int/agencyFiles.int.spec.ts; tests/helpers/routes.ts calls Payload's REST and GraphQL routes in the test process. Payload's `like` matches each word separately, so each test file's temporary records use a one-word prefix of their own (ZZAF, ZZSA).
+
+### Step 4 (submissions and their endpoints)
+
+- One record per agency and reference: the unique index on agency and externalRef. Two identical requests at once both try to create; the index lets one through and the other finds it and answers 200. Tested with two and five at once, and with two different bodies at once (one 201, one 409). The adapter builds indexes when it connects (db-mongodb 3.84.1, autoIndex); the tests wait for them first.
+- An exact repeat is recognised before the body is checked again (by a hash of the normalised fields), so a retried request gets 200 even if, say, a topic has gone since. The same reference with other content is 409 whatever the new content.
+- PUT only lands while the record is still at the revision and status it was read at. Two resends at once: one 200, the other 409 (the database refuses the second write as a transaction conflict, mapped to 409).
+- Text rules: HTML is refused outside code (fenced blocks and inline code are blanked first, so an article can show HTML as code); image links are refused; every link, reference definition and autolink must be https, http, mailto or tel (relative links too are refused). After conversion with the posts editor, the result is checked again for link schemes and for images or blocks.
+- bodyMarkdown has its own maxLength (100,000): Payload's default for text fields is 40,000 characters (defaultMaxTextLength), which made a long article fail with a 500 until set.
+- Another agency's file, a file that does not exist and a malformed id all get the same "File not found." A file the scan failed is refused at submission. Another agency's article, a missing id and a malformed id all get the same 404 body.
+- The list takes page and limit only (other query parameters are 400, so where and sort cannot be passed through).
+- A JSON body over 1 MB is 400 bad_request (the spec's 413 is for files).
+- Each submission keeps the review settings in force when it arrived (approvalRequired, manualPublishRequired). With approval off it is saved as accepted, ready for the step 7 job.
+- internalNotes is never in an agency response: every response in tests/int/agencySubmissions.int.spec.ts is collected and checked at the end.
 
 ## Env values needed
 

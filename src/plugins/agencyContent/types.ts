@@ -23,6 +23,10 @@ export type Limits = {
   maxFileBytes: number
   /** Characters in bodyMarkdown. */
   maxBodyChars: number
+  /** Bytes in a JSON request body. */
+  maxJsonBytes: number
+  /** Images listed on one article. */
+  maxImages: number
 }
 
 export type AgencyContentOptions = {
@@ -34,9 +38,25 @@ export type AgencyContentOptions = {
   topics: { collection: string; slugField: string; nameField: string }
   storage: FileStorage
   limits?: Partial<Limits>
+  /** Where accepted articles go: a collection with drafts, and its rich text field. */
+  target: { collection: string; contentField: string }
+  /** An admin accepts each article first (spec section 7.1). Default on. */
+  requireApproval?: boolean
+  /** An admin publishes each draft (spec section 7.1). Default on. */
+  requireManualPublish?: boolean
+  /** The article's address on the site, once published. */
+  publishedUrl?: (doc: Record<string, unknown>) => string | null
 }
 
 export const DEFAULT_LIMITS: Limits = {
   maxFileBytes: 5 * 1024 * 1024,
   maxBodyChars: 100_000,
+  maxJsonBytes: 1_000_000,
+  maxImages: 20,
 }
+
+/** The two review settings, on unless switched off. */
+export const settingsOf = (o: Pick<AgencyContentOptions, 'requireApproval' | 'requireManualPublish'>) => ({
+  requireApproval: o.requireApproval !== false,
+  requireManualPublish: o.requireManualPublish !== false,
+})

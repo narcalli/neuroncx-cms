@@ -211,6 +211,7 @@ export interface Config {
     redirects: Redirect;
     agencies: Agency;
     submissionFiles: SubmissionFile;
+    submissions: Submission;
     'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -253,6 +254,7 @@ export interface Config {
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     agencies: AgenciesSelect<false> | AgenciesSelect<true>;
     submissionFiles: SubmissionFilesSelect<false> | SubmissionFilesSelect<true>;
+    submissions: SubmissionsSelect<false> | SubmissionsSelect<true>;
     'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -12801,6 +12803,47 @@ export interface SubmissionFile {
   height?: number | null;
 }
 /**
+ * Articles sent by agencies. Nothing here is public. Accepting one creates a draft article.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "submissions".
+ */
+export interface Submission {
+  id: string;
+  agency: string | Agency;
+  externalRef: string;
+  contentType: 'article';
+  title: string;
+  bodyMarkdown: string;
+  topic?: (string | null) | Category;
+  heroImage?: (string | null) | SubmissionFile;
+  images?: (string | SubmissionFile)[] | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  status: 'in_review' | 'changes_requested' | 'rejected' | 'accepted' | 'published';
+  /**
+   * Shown to the agency. Needed to ask for changes or to reject.
+   */
+  feedback?: string | null;
+  /**
+   * For the site team only. Never shown to the agency.
+   */
+  internalNotes?: string | null;
+  contentHash?: string | null;
+  revision?: number | null;
+  /**
+   * The setting when the article arrived, which it follows.
+   */
+  approvalRequired?: boolean | null;
+  manualPublishRequired?: boolean | null;
+  post?: (string | null) | Post;
+  publishedUrl?: string | null;
+  decidedBy?: (string | null) | User;
+  decidedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * API keys control which collections, resources, tools, and prompts MCP clients can access
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -13074,6 +13117,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'submissionFiles';
         value: string | SubmissionFile;
+      } | null)
+    | ({
+        relationTo: 'submissions';
+        value: string | Submission;
       } | null)
     | ({
         relationTo: 'payload-mcp-api-keys';
@@ -17855,6 +17902,35 @@ export interface SubmissionFilesSelect<T extends boolean = true> {
   filesize?: T;
   width?: T;
   height?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "submissions_select".
+ */
+export interface SubmissionsSelect<T extends boolean = true> {
+  agency?: T;
+  externalRef?: T;
+  contentType?: T;
+  title?: T;
+  bodyMarkdown?: T;
+  topic?: T;
+  heroImage?: T;
+  images?: T;
+  metaTitle?: T;
+  metaDescription?: T;
+  status?: T;
+  feedback?: T;
+  internalNotes?: T;
+  contentHash?: T;
+  revision?: T;
+  approvalRequired?: T;
+  manualPublishRequired?: T;
+  post?: T;
+  publishedUrl?: T;
+  decidedBy?: T;
+  decidedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

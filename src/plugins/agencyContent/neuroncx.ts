@@ -35,4 +35,10 @@ export const neuroncxAgencyOptions = (): AgencyContentOptions => ({
   isAdmin: (req) => hasRole(req.user, 'admin') && !isApiKeyRequest(req),
   topics: { collection: 'categories', slugField: 'slug', nameField: 'title' },
   storage: fileStorage(),
+  target: { collection: 'posts', contentField: 'content' },
+  // The website's article route (neuroncx-website src/app/(frontend)/posts/[slug]).
+  publishedUrl: (doc) => {
+    const site = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '')
+    return site && typeof doc.slug === 'string' ? `${site}/posts/${doc.slug}` : null
+  },
 })
