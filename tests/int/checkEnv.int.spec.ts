@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest'
 
 const script = path.resolve(__dirname, '../../scripts/check-env.mjs')
 const run = (env: Record<string, string>, ...args: string[]) => {
-  const res = spawnSync(process.execPath, [script, ...args], { env: { PATH: process.env.PATH ?? '', SystemRoot: process.env.SystemRoot ?? '', ...env }, encoding: 'utf8' })
+  const res = spawnSync(process.execPath, [script, ...args], { env: { PATH: process.env.PATH ?? '', SystemRoot: process.env.SystemRoot ?? '', ...env } as unknown as NodeJS.ProcessEnv, encoding: 'utf8' })
   return { code: res.status, out: `${res.stdout}${res.stderr}` }
 }
 const line = (out: string, name: string) => out.split('\n').find((l) => l.startsWith(`${name} `)) ?? ''
