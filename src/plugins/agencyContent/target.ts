@@ -2,7 +2,7 @@ import type { CollectionAfterChangeHook, CollectionBeforeOperationHook, Collecti
 
 import { isAutomaticJob, isServerWrite, serverContext } from './context'
 import { shownError } from './errors'
-import { releaseHeldMedia } from './media'
+import { rehideMedia, releaseHeldMedia } from './media'
 import { SKIP_SYNC, SOURCE_FIELD } from './review'
 import { SUBMISSIONS } from './slugs'
 import type { AgencyContentOptions } from './types'
@@ -73,18 +73,40 @@ export const guardAgencyArticles =
 /**
  * afterChange on the target collection: when an agency article's draft is
  * published, its submission moves from accepted to published and records
- * the address (spec section 7.3, the last move). A server write: the agency
- * sees the new status and address through GET /submissions.
+ * the address (spec section 7.3, the last move), and its images are shown.
+ * When the live post is unpublished (the record itself goes back to draft;
+ * a draft save leaves the record as it was, payload 3.84.1
+ * collections/operations/utilities/update.js), the submission goes back to
+ * accepted with no address, and its images are hidden again unless other
+ * published content uses them. Server writes: the agency sees the status
+ * and address through GET /submissions.
  */
 export const syncPublished =
   (options: AgencyContentOptions): CollectionAfterChangeHook =>
-  async ({ doc, req }) => {
+  async ({ collection, doc, req }) => {
     const sourceId = doc?.[SOURCE_FIELD] && typeof doc[SOURCE_FIELD] === 'object' ? doc[SOURCE_FIELD].id : doc?.[SOURCE_FIELD]
-    if (!sourceId || doc._status !== 'published' || req.context?.[SKIP_SYNC]) return doc
+    if (!sourceId || req.context?.[SKIP_SYNC]) return doc
     const submission = (await req.payload
       .findByID({ collection: SUBMISSIONS as never, id: String(sourceId), depth: 0, overrideAccess: true, req, disableErrors: true })
       .catch(() => null)) as Doc | null
-    if (!submission || submission.status !== 'accepted') return doc
+    if (!submission) return doc
+    if (doc._status !== 'published') {
+      if (submission.status !== 'published') return doc
+      const record = (await req.payload.db.findOne({ collection: collection.slug, where: { id: { equals: doc.id } }, req })) as Doc | null
+      if (record?._status === 'published') return doc // a draft saved over the live post
+      await req.payload.update({
+        collection: SUBMISSIONS as never,
+        id: String(sourceId),
+        data: { status: 'accepted', publishedUrl: null } as never,
+        depth: 0,
+        overrideAccess: true,
+        req,
+        context: serverContext(),
+      })
+      await rehideMedia(req.payload, options, String(sourceId), { collection: collection.slug, id: String(doc.id) })
+      return doc
+    }
+    if (submission.status !== 'accepted') return doc
     await req.payload.update({
       collection: SUBMISSIONS as never,
       id: String(sourceId),

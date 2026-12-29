@@ -12,7 +12,7 @@ import {
 import { isServerWrite, serverContext } from './context'
 import { shownError } from './errors'
 import { convertArticle } from './markdown'
-import { HELD_FIELD, releaseHeldMedia } from './media'
+import { HELD_FIELD, HIDDEN_FIELD, releaseHeldMedia } from './media'
 import { SUBMISSION_FILES, SUBMISSIONS } from './slugs'
 import { readStoredFile } from './storedFile'
 import type { AgencyContentOptions } from './types'
@@ -181,6 +181,7 @@ export const acceptSteps = async (
           }),
           // Hidden from visitors until the post is published (media.ts).
           [HELD_FIELD]: submissionId,
+          [HIDDEN_FIELD]: true,
         } as never,
         file: { data, mimetype: String(file.mimeType), name: String(file.filename), size: data.byteLength },
       })) as Doc

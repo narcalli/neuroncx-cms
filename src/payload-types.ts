@@ -1103,9 +1103,13 @@ export interface Media {
     [k: string]: unknown;
   } | null;
   /**
-   * Copied from an agency article. Hidden from visitors until its post is published.
+   * Copied from an agency article.
    */
   agencyHeldFor?: (string | null) | Submission;
+  /**
+   * Hidden from visitors while the article's post is not published.
+   */
+  agencyHidden?: boolean | null;
   folder?: (string | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -15726,6 +15730,7 @@ export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
   agencyHeldFor?: T;
+  agencyHidden?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
