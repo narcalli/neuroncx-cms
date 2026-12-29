@@ -1,7 +1,7 @@
 // @vitest-environment node
 import 'dotenv/config'
 
-import { getPayload, type Payload } from 'payload'
+import { getPayload, type Payload, type Where } from 'payload'
 import sharp from 'sharp'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -46,7 +46,7 @@ describe('both settings off, through the whole app', () => {
   }
   /** The article's job, as the runner would find it once its wait is over (it comes back in two minutes). */
   const processNow = async (id: string) => {
-    const waiting = { and: [{ 'input.submission': { equals: id } }, { completedAt: { exists: false } }] }
+    const waiting: Where = { and: [{ 'input.submission': { equals: id } }, { completedAt: { exists: false } }] }
     await payload.update({ collection: 'payload-jobs', where: waiting, data: { waitUntil: new Date(Date.now() - 1000).toISOString() } as never, overrideAccess: true })
     await runJobs({ 'input.submission': { equals: id } })
   }
@@ -125,7 +125,7 @@ describe('both settings off, through the whole app', () => {
     expect(post.body.totalDocs).toBe(1)
     const block = (post.body.docs[0].content.root.children as Doc[]).find((n) => n.type === 'block')
     expect(block?.fields.blockType).toBe('mediaBlock')
-    expect((await rest('GET', `media/file/${block.fields.media.filename}`, {})).status).toBe(200)
+    expect((await rest('GET', `media/file/${block!.fields.media.filename}`, {})).status).toBe(200)
   })
 
   it('rejects an article whose image is infected, through the same path', async () => {
