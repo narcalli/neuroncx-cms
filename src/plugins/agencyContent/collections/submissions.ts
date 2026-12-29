@@ -1,5 +1,6 @@
 import type { CollectionConfig, Field, FieldAccess } from 'payload'
 
+import { decideSubmission, undoFailedAccept } from '../review'
 import { AGENCIES, SUBMISSION_FILES, SUBMISSIONS } from '../slugs'
 import { DEFAULT_LIMITS, type AgencyContentOptions } from '../types'
 
@@ -50,6 +51,7 @@ export const submissionsCollection = (options: AgencyContentOptions, usersSlug: 
       delete: ({ req }) => isAdmin(req),
     },
     indexes: [{ fields: ['agency', 'externalRef'], unique: true }],
+    hooks: { beforeChange: [decideSubmission(options)], afterError: [undoFailedAccept(options)] },
     fields: [
       sent({ name: 'agency', type: 'relationship', relationTo: AGENCIES as never, required: true, index: true }),
       sent({ name: 'externalRef', type: 'text', required: true, maxLength: 100 }),
@@ -98,6 +100,8 @@ export const submissionsCollection = (options: AgencyContentOptions, usersSlug: 
       { name: 'publishedUrl', type: 'text', access: { update: fixed }, admin: { ...readOnly, position: 'sidebar' } },
       { name: 'decidedBy', type: 'relationship', relationTo: usersSlug as never, access: { update: fixed }, admin: { ...readOnly, position: 'sidebar' } },
       { name: 'decidedAt', type: 'date', access: { update: fixed }, admin: { ...readOnly, position: 'sidebar' } },
+      // Held while the accept steps run, so an article is accepted once (../review.ts).
+      { name: 'acceptLock', type: 'text', access: { read: fixed, update: fixed }, admin: { hidden: true } },
     ],
   }
 }

@@ -1065,6 +1065,10 @@ export interface Post {
   readyForReview?: boolean | null;
   reviewRequestedBy?: (string | null) | User;
   reviewRequestedAt?: string | null;
+  /**
+   * Sent by an agency. Only an admin publishes it.
+   */
+  agencySubmission?: (string | null) | Submission;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1299,6 +1303,111 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * Articles sent by agencies. Nothing here is public. Accepting one creates a draft article.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "submissions".
+ */
+export interface Submission {
+  id: string;
+  agency: string | Agency;
+  externalRef: string;
+  contentType: 'article';
+  title: string;
+  bodyMarkdown: string;
+  topic?: (string | null) | Category;
+  heroImage?: (string | null) | SubmissionFile;
+  images?: (string | SubmissionFile)[] | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  status: 'in_review' | 'changes_requested' | 'rejected' | 'accepted' | 'published';
+  /**
+   * Shown to the agency. Needed to ask for changes or to reject.
+   */
+  feedback?: string | null;
+  /**
+   * For the site team only. Never shown to the agency.
+   */
+  internalNotes?: string | null;
+  contentHash?: string | null;
+  revision?: number | null;
+  /**
+   * The setting when the article arrived, which it follows.
+   */
+  approvalRequired?: boolean | null;
+  manualPublishRequired?: boolean | null;
+  post?: (string | null) | Post;
+  publishedUrl?: string | null;
+  decidedBy?: (string | null) | User;
+  decidedAt?: string | null;
+  acceptLock?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Content agencies and their API keys. A key works only while the agency is active and before its expiry date.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "agencies".
+ */
+export interface Agency {
+  id: string;
+  name: string;
+  contactEmail: string;
+  /**
+   * Off: the key is refused at once, and waiting articles are not published.
+   */
+  active?: boolean | null;
+  /**
+   * The key is refused from this moment.
+   */
+  keyExpiresAt: string;
+  /**
+   * Calls to the agency API per hour.
+   */
+  hourlyLimit: number;
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  collection: 'agencies';
+}
+/**
+ * Images sent by agencies. Private: never shown on the site. Copied into Media when an article is accepted.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "submissionFiles".
+ */
+export interface SubmissionFile {
+  id: string;
+  agency: string | Agency;
+  /**
+   * The name the agency gave the file. Stored under a new name, so names never clash between agencies.
+   */
+  originalName?: string | null;
+  alt: string;
+  credit?: string | null;
+  licence: string;
+  showsPeople?: boolean | null;
+  consentConfirmed?: boolean | null;
+  /**
+   * Only clean files are copied into Media. Set by the scanner; an admin can set it by hand.
+   */
+  scanStatus: 'pending' | 'clean' | 'infected' | 'failed';
+  scanDetail?: string | null;
+  scannedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -12740,110 +12849,6 @@ export interface Redirect {
   createdAt: string;
 }
 /**
- * Content agencies and their API keys. A key works only while the agency is active and before its expiry date.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "agencies".
- */
-export interface Agency {
-  id: string;
-  name: string;
-  contactEmail: string;
-  /**
-   * Off: the key is refused at once, and waiting articles are not published.
-   */
-  active?: boolean | null;
-  /**
-   * The key is refused from this moment.
-   */
-  keyExpiresAt: string;
-  /**
-   * Calls to the agency API per hour.
-   */
-  hourlyLimit: number;
-  updatedAt: string;
-  createdAt: string;
-  enableAPIKey?: boolean | null;
-  apiKey?: string | null;
-  apiKeyIndex?: string | null;
-  collection: 'agencies';
-}
-/**
- * Images sent by agencies. Private: never shown on the site. Copied into Media when an article is accepted.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "submissionFiles".
- */
-export interface SubmissionFile {
-  id: string;
-  agency: string | Agency;
-  /**
-   * The name the agency gave the file. Stored under a new name, so names never clash between agencies.
-   */
-  originalName?: string | null;
-  alt: string;
-  credit?: string | null;
-  licence: string;
-  showsPeople?: boolean | null;
-  consentConfirmed?: boolean | null;
-  /**
-   * Only clean files are copied into Media. Set by the scanner; an admin can set it by hand.
-   */
-  scanStatus: 'pending' | 'clean' | 'infected' | 'failed';
-  scanDetail?: string | null;
-  scannedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-}
-/**
- * Articles sent by agencies. Nothing here is public. Accepting one creates a draft article.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "submissions".
- */
-export interface Submission {
-  id: string;
-  agency: string | Agency;
-  externalRef: string;
-  contentType: 'article';
-  title: string;
-  bodyMarkdown: string;
-  topic?: (string | null) | Category;
-  heroImage?: (string | null) | SubmissionFile;
-  images?: (string | SubmissionFile)[] | null;
-  metaTitle?: string | null;
-  metaDescription?: string | null;
-  status: 'in_review' | 'changes_requested' | 'rejected' | 'accepted' | 'published';
-  /**
-   * Shown to the agency. Needed to ask for changes or to reject.
-   */
-  feedback?: string | null;
-  /**
-   * For the site team only. Never shown to the agency.
-   */
-  internalNotes?: string | null;
-  contentHash?: string | null;
-  revision?: number | null;
-  /**
-   * The setting when the article arrived, which it follows.
-   */
-  approvalRequired?: boolean | null;
-  manualPublishRequired?: boolean | null;
-  post?: (string | null) | Post;
-  publishedUrl?: string | null;
-  decidedBy?: (string | null) | User;
-  decidedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * API keys control which collections, resources, tools, and prompts MCP clients can access
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -15644,6 +15649,7 @@ export interface PostsSelect<T extends boolean = true> {
   readyForReview?: T;
   reviewRequestedBy?: T;
   reviewRequestedAt?: T;
+  agencySubmission?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -17929,6 +17935,7 @@ export interface SubmissionsSelect<T extends boolean = true> {
   publishedUrl?: T;
   decidedBy?: T;
   decidedAt?: T;
+  acceptLock?: T;
   updatedAt?: T;
   createdAt?: T;
 }

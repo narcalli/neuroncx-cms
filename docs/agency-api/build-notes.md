@@ -20,7 +20,7 @@ Working notes for building agency-content-api-spec.md. Updated every session.
 | 2. agencies collection and key checks | Done | see git log |
 | 3. submissionFiles and image upload | Done | see git log |
 | 4. submissions and its endpoints | Done | see git log |
-| 5. Admin review path and draft post creation | Not started | |
+| 5. Admin review path and draft post creation | Done | see git log |
 | 6. Limits, scanning and clean-up | Not started | |
 | 7. Automatic path from 7.2 | Not started | |
 | 8. Trial on the NeuronCx site with one agency | Not started (needs a deploy) | |
@@ -70,6 +70,16 @@ Section 4, as built:
 - A JSON body over 1 MB is 400 bad_request (the spec's 413 is for files).
 - Each submission keeps the review settings in force when it arrived (approvalRequired, manualPublishRequired). With approval off it is saved as accepted, ready for the step 7 job.
 - internalNotes is never in an agency response: every response in tests/int/agencySubmissions.int.spec.ts is collected and checked at the end.
+
+### Step 5 (admin review, section 7.3)
+
+- The moves are enforced in a beforeChange hook on submissions (review.ts), whatever sent the save: only an admin in person changes the status, only from in_review to changes_requested, rejected or accepted; changes and rejection need feedback; decidedBy and decidedAt are set by the server. Payload applies field access before collection hooks (fields/hooks/beforeValidate, payload 3.84.1), so the hook can set fields nobody may write. The plugin's own writes (resend, publish sync) carry a context marker (context.ts) and skip the hook; a script with no user does not.
+- Accepting claims the article first with one atomic MongoDB update (status still in review, no claim held), inside the save's transaction when there is one. Payload's own update finds then writes, so it could not stop two at once. A second accept at once is refused, by the claim or by the database's write conflict. An article that already has a post gets no second one. Accepting needs the MongoDB adapter.
+- The accept steps (copy each clean image into media as the admin, convert the Markdown with the posts editor, create the draft) each commit on their own, not inside the save's transaction: a rolled-back transaction would not remove a file already written to storage. If a step fails, the copies made so far are deleted (files included) and the save fails, leaving the article in review. If the save itself fails afterwards, an afterError hook removes the draft and the copies; Payload runs afterError for REST and GraphQL saves (utilities/routeError.js), which is what the admin screen uses.
+- This site's mapping (neuroncx.ts): the post gets title, a free slug (the title, or with the article id on the end when taken; posts.slug is unique), content, cover image, topic (categories, one), SEO title, description and image. Media gets the alt text, and the credit as the caption. The licence stays on the agency file.
+- Posts get a hidden agencySubmission link, set by the accept steps only. A beforeOperation hook on posts lets only an admin in person (or the automatic job, step 7) publish such a post, unpublish it, save its live version or delete it. Draft saves stay open to editors. Scripts with no user are refused too. Publishing it moves the submission to published with its address (NEXT_PUBLIC_SITE_URL + /posts/slug).
+- Media copies in tests go to public/media on disk: the media bucket plugin is off locally (no S3 keys in .env). tests/int/agencyReview.int.spec.ts refuses to run if media ever has a storage adapter.
+- Not covered by the guard: restoring an old version of such a post (Payload's restore version operation). Worth a look in review.
 
 ## Env values needed
 

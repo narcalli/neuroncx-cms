@@ -8,6 +8,7 @@ import { postFile } from './endpoints/files'
 import { submissionEndpoints } from './endpoints/submissions'
 import { getTopics } from './endpoints/topics'
 import { SUBMISSION_FILES } from './slugs'
+import { withAgencyTarget } from './target'
 import type { AgencyContentOptions } from './types'
 
 export type { AgencyContentOptions } from './types'
@@ -29,9 +30,16 @@ export const agencyContentPlugin =
     }
 
     const usersSlug = incoming.admin?.user ?? 'users'
+    const existing = incoming.collections ?? []
+    if (!existing.some((c) => c.slug === options.target.collection)) throw new Error(`agencyContentPlugin: no ${options.target.collection} collection to send accepted articles to.`)
     let config: Config = {
       ...incoming,
-      collections: [...(incoming.collections ?? []), agenciesCollection(options), submissionFilesCollection(options), submissionsCollection(options, usersSlug)],
+      collections: [
+        ...existing.map((c) => (c.slug === options.target.collection ? withAgencyTarget(c, options) : c)),
+        agenciesCollection(options),
+        submissionFilesCollection(options),
+        submissionsCollection(options, usersSlug),
+      ],
       endpoints: [...(incoming.endpoints ?? []), getTopics(options), postFile(options), ...submissionEndpoints(options)],
     }
 

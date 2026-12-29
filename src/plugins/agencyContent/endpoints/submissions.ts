@@ -6,6 +6,7 @@ import type { SignedInAgency } from '../access'
 import { agencyEndpoint, type BeforeAgencyCall } from '../auth'
 import { readJsonObject } from '../body'
 import { AGENCY_FIELDS } from '../collections/submissions'
+import { serverContext } from '../context'
 import { AgencyApiError, jsonResponse, notFound, validationFailed, type FieldProblem } from '../errors'
 import { convertArticle } from '../markdown'
 import { BASE_PATH, SUBMISSION_FILES, SUBMISSIONS } from '../slugs'
@@ -253,6 +254,7 @@ export const submissionEndpoints = (options: AgencyContentOptions, before?: Befo
           } as never,
           depth: 0,
           overrideAccess: true,
+          context: serverContext(),
         })) as Doc
       } catch (err) {
         const raced = await byRef(req.payload, agency, input.externalRef)
@@ -339,6 +341,7 @@ export const submissionEndpoints = (options: AgencyContentOptions, before?: Befo
           data: { ...dataOf(input, topicId), status: 'in_review', revision, feedback: null } as never,
           depth: 0,
           overrideAccess: true,
+          context: serverContext(),
         })
         saved = (updated.docs as Doc[])[0]
       } catch (err) {

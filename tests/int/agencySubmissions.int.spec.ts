@@ -59,6 +59,8 @@ describe('agency submissions', () => {
       await payload.delete({ ...quiet, collection: 'agencies', id: d.id })
     for (const d of (await payload.find({ ...quiet, collection: 'categories', where: { slug: { like: 'zzas-' } }, pagination: false })).docs)
       await payload.delete({ ...quiet, collection: 'categories', id: d.id })
+    for (const u of (await payload.find({ ...quiet, collection: 'users', where: { email: { like: 'zzas-' } }, pagination: false })).docs)
+      await payload.delete({ ...quiet, collection: 'users', id: u.id })
   }
   const upload = async (key: Record<string, string>, name: string) => {
     const bytes = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#335' } }).png().toBuffer()
@@ -76,6 +78,10 @@ describe('agency submissions', () => {
       collection: 'agencies',
       data: { name, contactEmail: `${name.replace(/\W+/g, '-').toLowerCase()}@example.test`, keyExpiresAt: new Date(Date.now() + DAY).toISOString(), enableAPIKey: true, apiKey, ...extra } as never,
     })
+  let admin: Doc
+  /** An admin in person asks for changes: the only way into changes_requested (src/plugins/agencyContent/review.ts). */
+  const askForChanges = (id: string, data: Doc) =>
+    payload.update({ collection: 'submissions', id, data: data as never, user: { ...admin, collection: 'users', _strategy: 'local-jwt' } as never, overrideAccess: false, depth: 0 })
   const stored = async (id: string) => (await payload.findByID({ ...quiet, collection: 'submissions', id })) as Doc
   const expectError = (res: Res, status: number, code: string) => {
     expect(res.status, JSON.stringify(res.body)).toBe(status)
@@ -91,6 +97,7 @@ describe('agency submissions', () => {
     await sweep()
     // The unique index on agency and externalRef is what keeps two requests at once to one record.
     await (payload.db as any).collections.submissions.createIndexes()
+    admin = (await payload.create({ ...quiet, collection: 'users', data: { email: 'zzas-admin@example.test', password: keys.A, role: 'admin' } as never })) as Doc
     agencyA = await agency('ZZAS A', keys.A)
     await agency('ZZAS B', keys.B)
     await agency('ZZAS C', keys.C)
@@ -158,7 +165,7 @@ describe('agency submissions', () => {
     let aId: string
     beforeAll(async () => {
       aId = (await call('POST', 'submissions', A, article('zzas-private'))).body.id
-      await payload.update({ ...quiet, collection: 'submissions', id: aId, data: { status: 'changes_requested', feedback: 'Shorter title, please.', internalNotes: SECRET_NOTE } as never })
+      await askForChanges(aId, { status: 'changes_requested', feedback: 'Shorter title, please.', internalNotes: SECRET_NOTE })
     })
 
     it("answers 404 to B reading or resending A's article, exactly as for an id that does not exist", async () => {
@@ -319,7 +326,7 @@ describe('agency submissions', () => {
     it('resends after changes are requested, as the next revision, back in review, with the feedback cleared', async () => {
       const created = (await call('POST', 'submissions', A, article('zzas-resend'))).body
       expectError(await call('PUT', `submissions/${created.id}`, A, article('zzas-resend', { title: 'Shorter' })), 409, 'conflict')
-      await payload.update({ ...quiet, collection: 'submissions', id: created.id, data: { status: 'changes_requested', feedback: 'Shorter title, please.', internalNotes: SECRET_NOTE } as never })
+      await askForChanges(created.id, { status: 'changes_requested', feedback: 'Shorter title, please.', internalNotes: SECRET_NOTE })
       const asked = await call('GET', `submissions/${created.id}`, A)
       expect(asked.body).toEqual({ ...created, status: 'changes_requested', feedback: 'Shorter title, please.' })
       expectError(await call('PUT', `submissions/${created.id}`, A, article('zzas-resend-other')), 422, 'validation_failed')
@@ -334,7 +341,7 @@ describe('agency submissions', () => {
 
     it('lets only one of two resends at once through', async () => {
       const created = (await call('POST', 'submissions', A, article('zzas-resend-race'))).body
-      await payload.update({ ...quiet, collection: 'submissions', id: created.id, data: { status: 'changes_requested', feedback: 'Again.' } as never })
+      await askForChanges(created.id, { status: 'changes_requested', feedback: 'Again.' })
       const both = await Promise.all([
         call('PUT', `submissions/${created.id}`, A, article('zzas-resend-race', { title: 'One' })),
         call('PUT', `submissions/${created.id}`, A, article('zzas-resend-race', { title: 'Two' })),

@@ -1,4 +1,4 @@
-import type { PayloadRequest } from 'payload'
+import type { Payload, PayloadRequest } from 'payload'
 
 /** Who may do what, decided by the site that installs the plugin. */
 export type RequestRule = (req: PayloadRequest) => boolean
@@ -40,6 +40,10 @@ export type AgencyContentOptions = {
   limits?: Partial<Limits>
   /** Where accepted articles go: a collection with drafts, and its rich text field. */
   target: { collection: string; contentField: string }
+  /** The draft created on accept, in the target collection's own fields. */
+  toTargetData: (article: AcceptedArticle, payload: Payload) => Promise<Record<string, unknown>> | Record<string, unknown>
+  /** Where accepted images are copied, and the record each one gets there. */
+  media: { collection: string; toData: (file: AgencyFile) => Record<string, unknown> }
   /** An admin accepts each article first (spec section 7.1). Default on. */
   requireApproval?: boolean
   /** An admin publishes each draft (spec section 7.1). Default on. */
@@ -60,3 +64,18 @@ export const settingsOf = (o: Pick<AgencyContentOptions, 'requireApproval' | 're
   requireApproval: o.requireApproval !== false,
   requireManualPublish: o.requireManualPublish !== false,
 })
+
+/** An agency file as the site sees it when copying it to media. */
+export type AgencyFile = { id: string; alt: string; credit?: string | null; licence: string; showsPeople: boolean; consentConfirmed: boolean }
+
+/** What toTargetData gets on accept: the article, its content converted, and the copied images' new ids in media. */
+export type AcceptedArticle = {
+  submissionId: string
+  title: string
+  content: Record<string, unknown>
+  heroImage: string | null
+  images: string[]
+  topic: string | null
+  metaTitle: string | null
+  metaDescription: string | null
+}

@@ -260,7 +260,7 @@ describe('agency keys and files', () => {
   describe('setup', () => {
     it('refuses local file storage outside tests', () => {
       vi.stubEnv('NODE_ENV', 'production')
-      expect(() => agencyContentPlugin({ ...neuroncxAgencyOptions(), storage: { localDir: '/tmp/x' } })({ collections: [] } as never)).toThrow(/tests only/)
+      expect(() => agencyContentPlugin({ ...neuroncxAgencyOptions(), storage: { localDir: '/tmp/x' } })({ collections: [{ slug: 'posts', fields: [] }] } as never)).toThrow(/tests only/)
     })
 
     it('starts with no private bucket set: nothing stored, and POST /files answers 503', async () => {
@@ -268,7 +268,7 @@ describe('agency keys and files', () => {
       for (const name of ['AGENCY_FILES_BUCKET', 'AGENCY_FILES_REGION', 'AGENCY_FILES_ACCESS_KEY_ID', 'AGENCY_FILES_SECRET_ACCESS_KEY']) vi.stubEnv(name, undefined)
       const options = neuroncxAgencyOptions()
       expect(options.storage).toBeUndefined()
-      const built = (await agencyContentPlugin(options)({ collections: [] } as never)) as Doc
+      const built = (await agencyContentPlugin(options)({ collections: [{ slug: 'posts', fields: [] }] } as never)) as Doc
       const files = built.collections.find((c: Doc) => c.slug === 'submissionFiles')
       expect(files.upload).toMatchObject({ disableLocalStorage: true })
       expect(files.upload.staticDir).toBeUndefined()
@@ -281,7 +281,7 @@ describe('agency keys and files', () => {
       const options = neuroncxAgencyOptions()
       expect(options.storage).toEqual({ s3: { bucket: 'zz-private-bucket', region: 'ap-south-1', accessKeyId: 'zz-dummy-id', secretAccessKey: 'zz-dummy-secret' } })
       const media = { slug: 'media', upload: { staticDir: 'media' }, fields: [] }
-      const built = (await agencyContentPlugin(options)({ collections: [media] } as never)) as Doc
+      const built = (await agencyContentPlugin(options)({ collections: [media, { slug: 'posts', fields: [] }] } as never)) as Doc
       const files = built.collections.find((c: Doc) => c.slug === 'submissionFiles')
       expect(files.upload.disableLocalStorage).toBe(true)
       expect(files.upload.handlers?.length).toBeGreaterThan(0)

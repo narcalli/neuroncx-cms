@@ -10,7 +10,37 @@ import { isApiKeyRequest } from '@/access/apiKeyRequest'
 import { hasRole } from '@/access/roles'
 import { isStaff } from '@/access/staff'
 
+import type { Payload } from 'payload'
+
 import type { AgencyContentOptions, FileStorage } from './types'
+
+const slugify = (title: string) =>
+  title
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80) || 'article'
+
+/** The title's slug, or with the article's id on the end when a post has it already (posts.slug is unique). */
+const freeSlug = async (payload: Payload, title: string, submissionId: string) => {
+  const base = slugify(title)
+  const { totalDocs } = await payload.count({ collection: 'posts', where: { slug: { equals: base } }, overrideAccess: true })
+  return totalDocs ? `${base}-${submissionId.slice(-6)}` : base
+}
+
+/** One paragraph of plain text, as Lexical stores it. */
+const paragraph = (text: string) => ({
+  root: {
+    type: 'root',
+    format: '',
+    indent: 0,
+    version: 1,
+    direction: 'ltr',
+    children: [{ type: 'paragraph', format: '', indent: 0, version: 1, direction: 'ltr', textFormat: 0, children: [{ type: 'text', text, format: 0, detail: 0, mode: 'normal', style: '', version: 1 }] }],
+  },
+})
 
 /**
  * The private bucket for agency files: four values of its own, never the
@@ -36,6 +66,23 @@ export const neuroncxAgencyOptions = (): AgencyContentOptions => ({
   topics: { collection: 'categories', slugField: 'slug', nameField: 'title' },
   storage: fileStorage(),
   target: { collection: 'posts', contentField: 'content' },
+  toTargetData: async (article, payload) => ({
+    title: article.title,
+    slug: await freeSlug(payload, article.title, article.submissionId),
+    content: article.content,
+    heroImage: article.heroImage,
+    categories: article.topic ? [article.topic] : [],
+    meta: {
+      title: article.metaTitle ?? undefined,
+      description: article.metaDescription ?? undefined,
+      image: article.heroImage ?? undefined,
+    },
+  }),
+  // Media has alt and a rich text caption. The credit goes in the caption; the licence stays on the agency file.
+  media: {
+    collection: 'media',
+    toData: (file) => ({ alt: file.alt, ...(file.credit ? { caption: paragraph(`Credit: ${file.credit}`) } : {}) }),
+  },
   // The website's article route (neuroncx-website src/app/(frontend)/posts/[slug]).
   publishedUrl: (doc) => {
     const site = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '')

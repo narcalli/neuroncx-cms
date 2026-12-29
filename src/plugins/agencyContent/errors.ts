@@ -1,3 +1,5 @@
+import { APIError } from 'payload'
+
 /**
  * The agency API's answers (spec section 6, Errors). Every error has the same
  * shape: { error: { code, message, fields? } }. Messages never mention
@@ -59,3 +61,15 @@ export const validationFailed = (fields: FieldProblem[]): AgencyApiError =>
   new AgencyApiError('validation_failed', 'Some fields need attention.', fields)
 
 export const notFound = (what = 'Not found.'): AgencyApiError => new AgencyApiError('not_found', what)
+
+/**
+ * An error for the admin and Payload's own routes whose message reaches the
+ * person: the production build empties class names, and Payload then answers
+ * an unnamed error with "An unknown error occurred." (payload 3.84.1,
+ * utilities/formatErrors.js).
+ */
+export const shownError = (message: string, status: number): APIError => {
+  const error = new APIError(message, status, null, true)
+  error.name = 'APIError'
+  return error
+}
