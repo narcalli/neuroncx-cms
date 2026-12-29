@@ -241,7 +241,7 @@ describe('agency submissions', () => {
       for (const md of ['![A photo](https://example.com/a.png)', 'Text ![x][ref]\n\n[ref]: https://example.com/a.png']) {
         const { res, fields } = await problemsOf(md)
         expectError(res, 422, 'validation_failed')
-        expect(fields[0]).toEqual({ field: 'bodyMarkdown', message: 'Remove image links. Send images as files and list them in images; an editor places them.' })
+        expect(fields[0]).toEqual({ field: 'bodyMarkdown', message: 'Remove image links. Send images as files, list them in images, and place each with a line {{image:FILE_ID}}.' })
       }
     })
 

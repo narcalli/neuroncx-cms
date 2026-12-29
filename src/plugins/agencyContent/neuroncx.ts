@@ -83,7 +83,8 @@ export const neuroncxAgencyOptions = (): AgencyContentOptions => ({
     const sent = await sendSesEmail({ to, subject, text, html: `<p>${escapeHtml(text)}</p>` })
     if (!sent.sent) payload.logger.warn(`Agency content: the admins were not emailed (${sent.reason}).`)
   },
-  target: { collection: 'posts', contentField: 'content' },
+  // A placed image becomes the posts editor's Media block (src/blocks/MediaBlock).
+  target: { collection: 'posts', contentField: 'content', imageBlock: { blockType: 'mediaBlock', field: 'media' } },
   toTargetData: async (article, payload) => ({
     title: article.title,
     slug: await freeSlug(payload, article.title, article.submissionId),

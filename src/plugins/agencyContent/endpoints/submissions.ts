@@ -82,6 +82,7 @@ const parseArticle = async (
   options: AgencyContentOptions,
   agency: SignedInAgency,
   body: Record<string, unknown>,
+  manualPublish: boolean,
 ): Promise<{ input: ArticleInput; topicId?: string }> => {
   const limits = { ...DEFAULT_LIMITS, ...options.limits }
   const unknown = Object.keys(body).filter((k) => !(AGENCY_FIELDS as readonly string[]).includes(k))
@@ -160,7 +161,14 @@ const parseArticle = async (
   }
 
   if (bodyMarkdown && !problems.some((p) => p.field === 'bodyMarkdown')) {
-    problems.push(...(await convertArticle(payload, options.target, bodyMarkdown)).problems)
+    const converted = await convertArticle(payload, options.target, bodyMarkdown, { listed: images, block: options.target.imageBlock })
+    problems.push(...converted.problems)
+    // Published with no editor in between: every listed image must be placed, or be the cover.
+    if (!manualPublish && !converted.problems.length)
+      images.forEach((id, i) => {
+        if (id !== heroImage && !converted.placed.includes(id))
+          problems.push({ field: `images[${i}]`, message: `Place this image with a line {{image:${id}}}, or make it the heroImage.` })
+      })
   }
   if (problems.length) throw validationFailed(problems)
   return {
@@ -234,7 +242,7 @@ export const submissionEndpoints = (options: AgencyContentOptions, before?: Befo
       const sentRef = typeof body.externalRef === 'string' ? body.externalRef.trim() : ''
       const existing = sentRef ? await byRef(req.payload, agency, sentRef) : null
       if (existing) return repeatOf(existing, contentHashOf(asSent(body)))
-      const { input, topicId } = await parseArticle(req.payload, options, agency, body)
+      const { input, topicId } = await parseArticle(req.payload, options, agency, body, settings.requireManualPublish)
       const hash = contentHashOf(input)
       const status = settings.requireApproval ? 'in_review' : 'accepted'
       let doc: Doc
@@ -326,7 +334,8 @@ export const submissionEndpoints = (options: AgencyContentOptions, before?: Befo
       const body = await readJsonObject(req, limits.maxJsonBytes)
       if (doc.status !== 'changes_requested')
         throw new AgencyApiError('conflict', 'This article can be resent only when changes are requested.', [{ field: 'status', message: `The article is ${String(doc.status).replace('_', ' ')}.` }])
-      const { input, topicId } = await parseArticle(req.payload, options, agency, body)
+      // The settings the article arrived with.
+      const { input, topicId } = await parseArticle(req.payload, options, agency, body, doc.manualPublishRequired !== false)
       if (input.externalRef !== doc.externalRef)
         throw validationFailed([{ field: 'externalRef', message: 'Keep the reference the article was sent with.' }])
       const current = typeof doc.revision === 'number' ? doc.revision : 1

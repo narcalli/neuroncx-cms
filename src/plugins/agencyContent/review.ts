@@ -154,8 +154,10 @@ export const acceptSteps = async (
   })
   if (notClean.length) throw invalid('status', `${NOT_CLEAN_MESSAGE} Not clean yet: ${notClean.length} of ${fileIds.length}.`)
 
-  const { state, problems } = await convertArticle(payload, options.target, String(submission.bodyMarkdown ?? ''))
-  if (problems.length) throw invalid('bodyMarkdown', problems.map((p) => p.message).join(' '))
+  const markdown = String(submission.bodyMarkdown ?? '')
+  const placement = { listed: imageIds, block: options.target.imageBlock }
+  const checked = await convertArticle(payload, options.target, markdown, placement)
+  if (checked.problems.length) throw invalid('bodyMarkdown', checked.problems.map((p) => p.message).join(' '))
 
   const req = await createLocalReq({ user: (actor.user ?? undefined) as never, context: serverContext() }, payload)
   const as = { req, overrideAccess: actor.overrideAccess, depth: 0 } as const
@@ -184,6 +186,8 @@ export const acceptSteps = async (
       })) as Doc
       copied.set(id, String(media.id))
     }
+    // Again, now each placed image's block points at its copy in media.
+    const { state } = await convertArticle(payload, options.target, markdown, { ...placement, mediaFor: (fileId) => copied.get(fileId)! })
     const article = {
       submissionId,
       title: String(submission.title),

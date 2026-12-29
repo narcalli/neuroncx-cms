@@ -40,8 +40,12 @@ export type AgencyContentOptions = {
   topics: { collection: string; slugField: string; nameField: string }
   storage: FileStorage
   limits?: Partial<Limits>
-  /** Where accepted articles go: a collection with drafts, and its rich text field. */
-  target: { collection: string; contentField: string }
+  /**
+   * Where accepted articles go: a collection with drafts, its rich text field,
+   * and the block an image placed with {{image:FILE_ID}} becomes (its slug and
+   * upload field). Without imageBlock, images cannot be placed.
+   */
+  target: { collection: string; contentField: string; imageBlock?: { blockType: string; field: string } }
   /** The draft created on accept, in the target collection's own fields. */
   toTargetData: (article: AcceptedArticle, payload: Payload) => Promise<Record<string, unknown>> | Record<string, unknown>
   /** Where accepted images are copied, and the record each one gets there. */
