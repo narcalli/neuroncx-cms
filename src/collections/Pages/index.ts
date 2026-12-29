@@ -45,9 +45,13 @@ export const Pages: CollectionConfig<'pages'> = {
   // This config controls what's populated by default when a page is referenced
   // https://payloadcms.com/docs/queries/select#defaultpopulate-collection-config-property
   // Type safe if the collection slug generic is passed to `CollectionConfig` - `CollectionConfig<'pages'>
+  // parent and breadcrumbs give a link its full address: a cluster page is at
+  // /{pillar}/{slug} (nesting.ts), so the slug alone links to a redirect.
   defaultPopulate: {
     title: true,
     slug: true,
+    parent: true,
+    breadcrumbs: true,
   },
   admin: {
     defaultColumns: ['title', 'slug', 'updatedAt'],
