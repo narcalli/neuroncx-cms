@@ -13,6 +13,7 @@ import { escapeHtml, sendSesEmail } from '@/email/ses'
 
 import type { Payload } from 'payload'
 
+import { isLocalDatabase, localNameScanner } from './localTrial'
 import { guardDutyForBucket } from './scanning'
 import type { AgencyContentOptions, FileStorage } from './types'
 
@@ -69,6 +70,42 @@ const fileStorage = (): FileStorage => {
 const scannerFor = (storage: FileStorage) =>
   process.env.AGENCY_SCAN_PROVIDER === 'guardduty' && storage && 's3' in storage ? guardDutyForBucket(storage.s3) : undefined
 
+/** Where agency files go while trying the API on this machine (LOCAL_AGENCY_TRIAL). */
+export const LOCAL_TRIAL_DIR = path.join(os.tmpdir(), 'ncx-agency-local-trial')
+
+export type LocalTrial = 'images' | 'both-off'
+
+/**
+ * Trying the agency API on this machine, with images and, if wanted, both
+ * review settings off, without a bucket or a scanner. Turned on from the
+ * shell, never from a .env file:
+ *
+ *   LOCAL_AGENCY_TRIAL=images     agency images on local disk; the site's settings (both on);
+ *                                 an admin marks files clean by hand
+ *   LOCAL_AGENCY_TRIAL=both-off   the same, plus requireApproval and requireManualPublish off
+ *                                 and a stand-in scanner that goes by the file name
+ *
+ * Only outside production and only with a database on this machine: with
+ * NODE_ENV production or any other database it refuses to start. The name
+ * is not on the amplify.yml allowlist, so it never reaches the live CMS.
+ */
+export const localTrial = (env: NodeJS.ProcessEnv = process.env): LocalTrial | null => {
+  const asked = env.LOCAL_AGENCY_TRIAL?.trim()
+  if (!asked) return null
+  if (asked !== 'images' && asked !== 'both-off') throw new Error('LOCAL_AGENCY_TRIAL must be "images" or "both-off".')
+  if (env.NODE_ENV === 'production') throw new Error('LOCAL_AGENCY_TRIAL is for trying the API on this machine. It cannot be used in production.')
+  if (!isLocalDatabase(env.DATABASE_URL)) throw new Error('LOCAL_AGENCY_TRIAL needs a database on this machine (mongodb://127.0.0.1 or localhost). DATABASE_URL points somewhere else.')
+  return asked
+}
+
+const trialOptions = (trial: LocalTrial | null): Partial<AgencyContentOptions> =>
+  !trial
+    ? {}
+    : {
+        storage: { localDir: LOCAL_TRIAL_DIR },
+        ...(trial === 'both-off' ? { requireApproval: false, requireManualPublish: false, scanner: localNameScanner() } : { scanner: undefined }),
+      }
+
 export const neuroncxAgencyOptions = (): AgencyContentOptions => ({
   isStaff,
   // The same rule as src/access/adminInPerson.ts, as a plain boolean.
@@ -108,4 +145,6 @@ export const neuroncxAgencyOptions = (): AgencyContentOptions => ({
     const site = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '')
     return site && typeof doc.slug === 'string' ? `${site}/posts/${doc.slug}` : null
   },
+  // Only when LOCAL_AGENCY_TRIAL is set, on this machine (see localTrial).
+  ...trialOptions(localTrial()),
 })

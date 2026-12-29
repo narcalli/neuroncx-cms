@@ -39,7 +39,7 @@ export const scanPendingFiles = async (payload: Payload, options: AgencyContentO
   for (const file of pending) {
     let result
     try {
-      result = toScanStatus(await scanner.check({ id: String(file.id), filename: String(file.filename), prefix: file.prefix ?? null, mimeType: file.mimeType ?? null }))
+      result = toScanStatus(await scanner.check({ id: String(file.id), filename: String(file.filename), prefix: file.prefix ?? null, mimeType: file.mimeType ?? null, originalName: file.originalName ?? null }))
     } catch (err) {
       result = { status: 'pending' as const, detail: `The scanner could not be asked: ${(err as Error).message}`.slice(0, 300) }
     }

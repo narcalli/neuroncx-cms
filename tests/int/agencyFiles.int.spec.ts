@@ -259,9 +259,9 @@ describe('agency keys and files', () => {
   })
 
   describe('setup', () => {
-    it('refuses local file storage outside tests', () => {
+    it('refuses local file storage in production', () => {
       vi.stubEnv('NODE_ENV', 'production')
-      expect(() => agencyContentPlugin({ ...neuroncxAgencyOptions(), storage: { localDir: '/tmp/x' } })({ collections: [{ slug: 'posts', fields: [] }] } as never)).toThrow(/tests only/)
+      expect(() => agencyContentPlugin({ ...neuroncxAgencyOptions(), storage: { localDir: '/tmp/x' } })({ collections: [{ slug: 'posts', fields: [] }] } as never)).toThrow(/tests and local development only/)
     })
 
     it('starts with no private bucket set: nothing stored, and POST /files answers 503', async () => {

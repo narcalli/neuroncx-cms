@@ -14,8 +14,8 @@ export type S3FileStorage = {
 
 /**
  * Where agency files are kept. A private S3 bucket of their own, never the
- * public media bucket. localDir is for tests only: the plugin refuses it
- * unless NODE_ENV is 'test'. undefined: uploads are not set up yet, POST
+ * public media bucket. localDir is for tests and local development only:
+ * the plugin refuses it in production. undefined: uploads are not set up yet, POST
  * /files answers 503 and the rest of the CMS runs as usual.
  */
 export type FileStorage = { s3: S3FileStorage } | { localDir: string } | undefined

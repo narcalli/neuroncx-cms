@@ -35,8 +35,12 @@ export const agencyContentPlugin =
     // The address agencies are given is never a private one in production (publishedUrl.ts).
     const options: AgencyContentOptions = given.publishedUrl ? { ...given, publishedUrl: publicAddressOnly(given.publishedUrl) } : given
     const { storage } = options
-    if (storage && 'localDir' in storage && process.env.NODE_ENV !== 'test') {
-      throw new Error('agencyContentPlugin: storage.localDir is for tests only (NODE_ENV=test). Set up the private bucket instead.')
+    // Files on local disk: for tests and for trying the API on this machine, never in production.
+    if (storage && 'localDir' in storage && process.env.NODE_ENV !== 'test' && process.env.NODE_ENV !== 'development') {
+      throw new Error('agencyContentPlugin: storage.localDir is for tests and local development only. Set up the private bucket instead.')
+    }
+    if (options.scanner?.localOnly && (process.env.NODE_ENV === 'production' || !process.env.NODE_ENV)) {
+      throw new Error(`agencyContentPlugin: the scanner "${options.scanner.name}" is for trying the API on this machine only.`)
     }
 
     if (options.scanner?.testOnly && process.env.NODE_ENV !== 'test') {

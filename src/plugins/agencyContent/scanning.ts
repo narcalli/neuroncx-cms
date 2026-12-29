@@ -13,12 +13,14 @@ import type { ScanStatus } from './collections/submissionFiles'
 export type ScanVerdict = 'clean' | 'infected' | 'failed' | 'pending'
 export type ScanResult = { verdict: ScanVerdict; detail: string }
 
-export type ScannedFile = { id: string; filename: string; prefix?: string | null; mimeType?: string | null }
+export type ScannedFile = { id: string; filename: string; prefix?: string | null; mimeType?: string | null; originalName?: string | null }
 
 export type FileScanner = {
   name: string
   /** A stand-in for tests. The plugin refuses to start with one unless NODE_ENV is 'test'. */
   testOnly?: boolean
+  /** A stand-in for trying the API on this machine (localTrial.ts). The plugin refuses it in production. */
+  localOnly?: boolean
   check: (file: ScannedFile) => Promise<ScanResult>
 }
 
