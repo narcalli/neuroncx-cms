@@ -126,6 +126,15 @@ An independent review (no code changes) found these; each was fixed with a test 
 
 Accepted, not fixed (review problem 7): the hourly limit counts per clock hour, so up to twice the limit can pass around the turn of an hour. Accepted for version 1.
 
+### Before release (29 Dec 2026)
+
+- Both settings off, through the whole app: payload.config.ts now exports buildSiteConfig(agency) and src/plugins/index.ts sitePlugins(agency), so tests/int/agencyBothOffApp.int.spec.ts runs this site with both settings off through Payload's real routes and job runner (hourly limit, expired and switched-off keys included). The site's own config is unchanged: both settings on.
+- Unpublishing: when an admin unpublishes an agency post, the article goes back to accepted with publishedUrl null (that is what the agency sees), and each copied image is hidden again unless other published content uses it. Media keeps agencyHeldFor for good and a separate agencyHidden flag. "Used elsewhere" is read from MongoDB over every content collection's live records and every global (upload and relationship fields at any depth; rich text upload nodes and block fields two levels down). A draft save leaves the live record as it was, so it is not taken for an unpublish.
+- publishedUrl: from NEXT_PUBLIC_SITE_URL (the public website address the CMS already uses for preview and revalidation). In production the plugin gives out only https on a public host; anything else is null, with an error logged. The test for this was written before the code but only run after it, so it was not seen failing first.
+- Env names: every name read in src and next.config.ts was compared with this file and the amplify.yml allowlist. NCX_SYNC_BUDGET_MS was missing from the allowlist (added). RAG_DEBUG_SHEET is local only and stays off it. scripts/check-env.mjs reports each name as set or missing (never a value); the Amplify build prints its report for what reaches the CMS.
+- Direct S3 addresses: none in use. All 1,197 stored media addresses (99 records) are /api/media/file ones and the website's home page loads images through the CMS (read-only GETs, 29 Dec 2026). The S3 host in both next.config.ts files is allowed but unused. A private media bucket breaks nothing in the CMS or the website; only outside links straight to S3 objects would.
+- Release steps, the values that must match, AWS and EventBridge checks, the duplicate post check, undo and the after-deploy checklist: docs/agency-api/release.md.
+
 ## Env values needed
 
 | Name | Where it is set | Purpose |
@@ -138,6 +147,8 @@ Accepted, not fixed (review problem 7): the hourly limit counts per clock hour, 
 | AGENCY_FILES_REGION | Amplify (CMS) | That bucket's region. |
 | AGENCY_FILES_ACCESS_KEY_ID | Amplify (CMS) | An IAM key that can read, write and delete objects in that bucket only. |
 | AGENCY_FILES_SECRET_ACCESS_KEY | Amplify (CMS) | Its secret. |
+| NEXT_PUBLIC_SITE_URL | Amplify (CMS), allowlisted as NEXT_PUBLIC_* | The public website address: preview, revalidation and the address agencies are given. Must be public https in production. Same as Netlify NEXT_PUBLIC_SERVER_URL. |
+| NCX_SYNC_BUDGET_MS | Amplify (CMS), optional | Knowledge base sync time per job. Now on the allowlist. |
 | AGENCY_SCAN_PROVIDER | Amplify (CMS); allowlisted as AGENCY_* | Set to guardduty once GuardDuty protects the private bucket. Unset: no scanner, an admin marks files clean. |
 
 ## Setup I must do by hand

@@ -336,7 +336,7 @@ Accepting does not publish when `requireManualPublish` is on. Add a hook so that
 
 As built, "the live version" means any save that is not a real draft (a save with `draft` set but `_status: published` publishes, and counts), a restore of a version to live, an unpublish and a delete. The plugin enforces this itself, on any site.
 
-Images copied into `media` on accept stay hidden from visitors and agencies (lists, reads by id, GraphQL and Payload's file address) until the post is published. This holds only while files are served through Payload: a public bucket, or a folder the web server serves directly, would show them. The link from a post to its submission is readable by staff only.
+Images copied into `media` on accept stay hidden from visitors and agencies (lists, reads by id, GraphQL and Payload's file address) until the post is published. If an admin unpublishes the post, the article goes back to `accepted` with no `publishedUrl`, and its images are hidden again, each unless other published content uses it. In production, `publishedUrl` is only ever a public https address from the site's config; otherwise it is null. This holds only while files are served through Payload: a public bucket, or a folder the web server serves directly, would show them. The link from a post to its submission is readable by staff only.
 
 ## 8. Limits and scanning
 
