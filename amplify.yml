@@ -12,7 +12,9 @@ frontend:
         - export NEXT_PUBLIC_SERVER_URL="${NEXT_PUBLIC_SERVER_URL:-https://${AWS_BRANCH}.${AWS_APP_ID}.amplifyapp.com}"
         - echo "Using NEXT_PUBLIC_SERVER_URL=$NEXT_PUBLIC_SERVER_URL"
         - env | grep -e '^NEXT_PUBLIC_' >> .env.production || true
-        - env | grep -e '^DATABASE_URL=' -e '^PAYLOAD_SECRET=' -e '^CRON_SECRET=' -e '^PREVIEW_SECRET=' -e '^REVALIDATE_SECRET=' -e '^ENQUIRY_SECRET=' -e '^WA_API_KEY=' -e '^AGENCY_' -e '^S3_BUCKET=' -e '^S3_REGION=' -e '^S3_ACCESS_KEY_ID=' -e '^S3_SECRET_ACCESS_KEY=' -e '^NCX_SYNC_URL=' -e '^NCX_SYNC_KEY=' -e '^NCX_SITE_URL=' -e '^NCX_LEAD_URL=' -e '^NCX_LEAD_TOKEN=' -e '^SES_' >> .env.production || true
+        - env | grep -e '^DATABASE_URL=' -e '^PAYLOAD_SECRET=' -e '^CRON_SECRET=' -e '^PREVIEW_SECRET=' -e '^REVALIDATE_SECRET=' -e '^ENQUIRY_SECRET=' -e '^WA_API_KEY=' -e '^AGENCY_' -e '^S3_BUCKET=' -e '^S3_REGION=' -e '^S3_ACCESS_KEY_ID=' -e '^S3_SECRET_ACCESS_KEY=' -e '^NCX_SYNC_URL=' -e '^NCX_SYNC_KEY=' -e '^NCX_SYNC_BUDGET_MS=' -e '^NCX_SITE_URL=' -e '^NCX_LEAD_URL=' -e '^NCX_LEAD_TOKEN=' -e '^SES_' >> .env.production || true
+        # Names only, never values: which required environment names reach the CMS. Reports, never fails the build.
+        - node --env-file=.env.production scripts/check-env.mjs --production || true
         - npm run build
     postBuild:
       commands:
