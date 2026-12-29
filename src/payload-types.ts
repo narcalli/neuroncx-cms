@@ -1349,7 +1349,12 @@ export interface Submission {
   publishedUrl?: string | null;
   decidedBy?: (string | null) | User;
   decidedAt?: string | null;
+  /**
+   * For an accepted article the automatic job could not finish: makes the draft now, as you, and publishes it if it arrived with manual publishing off.
+   */
+  finishNow?: boolean | null;
   acceptLock?: string | null;
+  acceptLockUntil?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -17984,7 +17989,9 @@ export interface SubmissionsSelect<T extends boolean = true> {
   publishedUrl?: T;
   decidedBy?: T;
   decidedAt?: T;
+  finishNow?: T;
   acceptLock?: T;
+  acceptLockUntil?: T;
   updatedAt?: T;
   createdAt?: T;
 }

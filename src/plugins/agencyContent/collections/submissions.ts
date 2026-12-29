@@ -101,8 +101,20 @@ export const submissionsCollection = (options: AgencyContentOptions, usersSlug: 
       { name: 'publishedUrl', type: 'text', access: { update: fixed }, admin: { ...readOnly, position: 'sidebar' } },
       { name: 'decidedBy', type: 'relationship', relationTo: usersSlug as never, access: { update: fixed }, admin: { ...readOnly, position: 'sidebar' } },
       { name: 'decidedAt', type: 'date', access: { update: fixed }, admin: { ...readOnly, position: 'sidebar' } },
-      // Held while the accept steps run, so an article is accepted once (../review.ts).
+      {
+        name: 'finishNow',
+        type: 'checkbox',
+        label: 'Finish now',
+        access: { update: byAdmin },
+        admin: {
+          position: 'sidebar',
+          description: 'For an accepted article the automatic job could not finish: makes the draft now, as you, and publishes it if it arrived with manual publishing off.',
+          condition: (data) => data?.status === 'accepted',
+        },
+      },
+      // Held while the accept steps run, so an article is accepted once; it expires unless renewed (../review.ts).
       { name: 'acceptLock', type: 'text', access: { read: fixed, update: fixed }, admin: { hidden: true } },
+      { name: 'acceptLockUntil', type: 'date', access: { read: fixed, update: fixed }, admin: { hidden: true } },
     ],
   }
 }

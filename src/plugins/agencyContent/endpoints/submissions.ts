@@ -9,6 +9,7 @@ import { AGENCY_FIELDS } from '../collections/submissions'
 import { serverContext } from '../context'
 import { AgencyApiError, jsonResponse, notFound, validationFailed, type FieldProblem } from '../errors'
 import { convertArticle } from '../markdown'
+import { submissionsModel } from '../review'
 import { BASE_PATH, SUBMISSION_FILES, SUBMISSIONS } from '../slugs'
 import { DEFAULT_LIMITS, settingsOf, type AgencyContentOptions } from '../types'
 
@@ -328,26 +329,41 @@ export const submissionEndpoints = (options: AgencyContentOptions, before?: Befo
       const { input, topicId } = await parseArticle(req.payload, options, agency, body)
       if (input.externalRef !== doc.externalRef)
         throw validationFailed([{ field: 'externalRef', message: 'Keep the reference the article was sent with.' }])
-      const revision = (typeof doc.revision === 'number' ? doc.revision : 1) + 1
+      const current = typeof doc.revision === 'number' ? doc.revision : 1
       const changed = new AgencyApiError('conflict', 'The article changed while it was being resent. Read it and try again.')
-      let saved: Doc | undefined
+      // First the move itself, in one atomic update: still changes_requested at the revision read, so of
+      // two resends at once only one moves it, with or without a transaction (Payload's own update
+      // finds, then writes). Then the content, as a Payload save.
+      let moved: unknown
       try {
-        const updated = await req.payload.update({
+        moved = await submissionsModel(req.payload).findOneAndUpdate(
+          { _id: doc.id, agency: agency.id, status: 'changes_requested', revision: current },
+          { $set: { status: 'in_review', revision: current + 1, feedback: null, updatedAt: new Date() } },
+          { new: true },
+        )
+      } catch (err) {
+        if ((err as { code?: number }).code === 112) throw changed
+        throw err
+      }
+      if (!moved) throw changed
+      let saved: Doc
+      try {
+        saved = (await req.payload.update({
           collection: SUBMISSIONS as never,
-          where: { and: [{ id: { equals: doc.id } }, { agency: { equals: agency.id } }, { status: { equals: 'changes_requested' } }, { revision: { equals: doc.revision ?? 1 } }] },
-          data: { ...dataOf(input, topicId), status: 'in_review', revision, feedback: null } as never,
+          id: doc.id,
+          data: { ...dataOf(input, topicId), status: 'in_review', revision: current + 1, feedback: null } as never,
           depth: 0,
           overrideAccess: true,
           context: serverContext(),
-        })
-        saved = (updated.docs as Doc[])[0]
+        })) as Doc
       } catch (err) {
-        // Two resends at once: the database refuses the second write (a transaction write conflict).
-        const now = await ownSubmission(req.payload, agency, String(doc.id))
-        if (now && (now.revision !== doc.revision || now.status !== 'changes_requested')) throw changed
+        // Put the move back, so the agency can try again.
+        await submissionsModel(req.payload).updateOne(
+          { _id: doc.id, status: 'in_review', revision: current + 1 },
+          { $set: { status: 'changes_requested', revision: current, feedback: doc.feedback ?? null } },
+        )
         throw err
       }
-      if (!saved) throw changed
       return jsonResponse(submissionView(saved))
     },
     before,

@@ -2,7 +2,7 @@ import type { CollectionAfterChangeHook, CollectionBeforeOperationHook, Collecti
 
 import { isAutomaticJob, isServerWrite, serverContext } from './context'
 import { shownError } from './errors'
-import { SOURCE_FIELD } from './review'
+import { SKIP_SYNC, SOURCE_FIELD } from './review'
 import { SUBMISSIONS } from './slugs'
 import type { AgencyContentOptions } from './types'
 
@@ -15,7 +15,7 @@ export const sourceField = (): Field => ({
   name: SOURCE_FIELD,
   type: 'relationship',
   relationTo: SUBMISSIONS as never,
-  index: true,
+  // Unique, for records that have one: a partial index made on init (ensureOnePostIndex in review.ts).
   access: { create: ({ req }) => isServerWrite(req.context), update: () => false },
   admin: { position: 'sidebar', readOnly: true, description: 'Sent by an agency. Only an admin publishes it.' },
 })
@@ -78,7 +78,7 @@ export const syncPublished =
   (options: AgencyContentOptions): CollectionAfterChangeHook =>
   async ({ doc, req }) => {
     const sourceId = doc?.[SOURCE_FIELD] && typeof doc[SOURCE_FIELD] === 'object' ? doc[SOURCE_FIELD].id : doc?.[SOURCE_FIELD]
-    if (!sourceId || doc._status !== 'published') return doc
+    if (!sourceId || doc._status !== 'published' || req.context?.[SKIP_SYNC]) return doc
     const submission = (await req.payload
       .findByID({ collection: SUBMISSIONS as never, id: String(sourceId), depth: 0, overrideAccess: true, req, disableErrors: true })
       .catch(() => null)) as Doc | null

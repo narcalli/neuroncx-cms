@@ -2,7 +2,7 @@ import type { CollectionAfterChangeHook, Payload, PayloadRequest, TaskConfig } f
 
 import { AUTOMATIC_JOB, serverContext } from './context'
 import { AGENCY_QUEUE } from './jobs'
-import { acceptSteps, claimForJob, releaseClaim } from './review'
+import { acceptSteps, claimForJob, keepClaim, releaseClaim } from './review'
 import { AGENCIES, SUBMISSION_FILES, SUBMISSIONS } from './slugs'
 import type { AgencyContentOptions } from './types'
 
@@ -80,8 +80,9 @@ export const processSubmission = async (payload: Payload, options: AgencyContent
     const token = await claimForJob(payload, id)
     if (!token) return 'busy'
     try {
-      const done = await acceptSteps(payload, options, submission, { user: null, overrideAccess: true })
-      submission = (await saveSubmission(payload, id, { post: done.postId, acceptLock: null, decidedAt: new Date().toISOString() })) as Doc
+      // Renewed at every step, so the claim does not expire while this runs. An earlier run's post is reused.
+      const done = await acceptSteps(payload, options, submission, { user: null, overrideAccess: true }, () => keepClaim(payload, id, token))
+      submission = (await saveSubmission(payload, id, { post: done.postId, acceptLock: null, acceptLockUntil: null, decidedAt: new Date().toISOString() })) as Doc
     } catch (err) {
       await releaseClaim(payload, id, token)
       throw err
