@@ -12,6 +12,7 @@ export type ErrorCode =
   | 'not_found'
   | 'conflict'
   | 'file_too_large'
+  | 'request_too_large'
   | 'unsupported_file_type'
   | 'validation_failed'
   | 'rate_limited'
@@ -24,6 +25,7 @@ const STATUS: Record<ErrorCode, number> = {
   not_found: 404,
   conflict: 409,
   file_too_large: 413,
+  request_too_large: 413,
   unsupported_file_type: 415,
   validation_failed: 422,
   rate_limited: 429,

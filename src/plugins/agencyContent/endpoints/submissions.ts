@@ -41,6 +41,12 @@ export type ArticleInput = {
   metaDescription?: string
 }
 
+/** Only the listed fields (spec section 6, rule 4): 400 naming the others. */
+const onlyKnownFields = (body: Record<string, unknown>) => {
+  const unknown = Object.keys(body).filter((k) => !(AGENCY_FIELDS as readonly string[]).includes(k))
+  if (unknown.length) throw new AgencyApiError('bad_request', 'Some fields are not accepted.', unknown.map((field) => ({ field, message: 'Unknown field.' })))
+}
+
 /** The body as parseArticle normalises it (trimmed text, no empty values), unchecked: for spotting a repeat. */
 const asSent = (body: Record<string, unknown>): ArticleInput => {
   const t = (name: string) => {
@@ -85,8 +91,7 @@ const parseArticle = async (
   manualPublish: boolean,
 ): Promise<{ input: ArticleInput; topicId?: string }> => {
   const limits = { ...DEFAULT_LIMITS, ...options.limits }
-  const unknown = Object.keys(body).filter((k) => !(AGENCY_FIELDS as readonly string[]).includes(k))
-  if (unknown.length) throw new AgencyApiError('bad_request', 'Some fields are not accepted.', unknown.map((field) => ({ field, message: 'Unknown field.' })))
+  onlyKnownFields(body)
 
   const problems: FieldProblem[] = []
   const str = (name: string, required: boolean, max: number): string | undefined => {
@@ -239,6 +244,7 @@ export const submissionEndpoints = (options: AgencyContentOptions, before?: Befo
       const body = await readJsonObject(req, limits.maxJsonBytes)
       // A repeat is recognised before the body is checked again, so a retried request gets the
       // same answer even if, say, a topic has gone since.
+      onlyKnownFields(body)
       const sentRef = typeof body.externalRef === 'string' ? body.externalRef.trim() : ''
       const existing = sentRef ? await byRef(req.payload, agency, sentRef) : null
       if (existing) return repeatOf(existing, contentHashOf(asSent(body)))

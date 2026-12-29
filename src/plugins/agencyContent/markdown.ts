@@ -14,6 +14,7 @@ type Problem = string
 
 export const IMAGE_LINK_MESSAGE = 'Remove image links. Send images as files, list them in images, and place each with a line {{image:FILE_ID}}.'
 export const MISPLACED_MARKER_MESSAGE = 'Put each {{image:FILE_ID}} on a line of its own.'
+export const FENCE_MESSAGE = 'Fenced code blocks (``` or ~~~) are not supported. Write the code as plain text or inline `code`.'
 
 /** A line holding only {{image:FILE_ID}}: an image placed at that point. */
 const MARKER = /^\s*\{\{image:([^{}\s]*)\}\}\s*$/
@@ -58,23 +59,28 @@ const schemeOk = (url: string): boolean => {
 const linkMessage = (url: string) => `The link ${url.replace(/^<|>$/g, '')} is not allowed. Use https, http, mailto or tel links.`
 
 /**
- * What the Markdown itself breaks, before conversion: raw HTML, image links,
- * and links whose address is not https, http, mailto or tel. Code is left
- * alone, so an article can show HTML inside a code block.
+ * What the Markdown itself breaks, before conversion: fenced code blocks
+ * (the target editor has no code blocks, so their contents would become
+ * plain paragraphs, HTML included), raw HTML in any form, image links, and
+ * links whose address is not https, http, mailto or tel. Inline code is left
+ * alone, so an article can mention a tag as `code`.
  */
 const textProblems = (markdown: string): Problem[] => {
   const problems: Problem[] = []
+  if (markdown.split(/\r?\n/).some((line) => FENCE.test(line))) problems.push(FENCE_MESSAGE)
   let md = withoutCode(markdown)
-  if (/!\[[^\]]*\]\s*[([]/.test(md)) problems.push(IMAGE_LINK_MESSAGE)
+  // Any "![", whatever follows: an image link, however its brackets are written.
+  if (md.includes('![')) problems.push(IMAGE_LINK_MESSAGE)
   // Autolinks (<https://...>, <name@example.com>) are Markdown, not HTML: checked, then taken out.
   md = md.replace(/<([a-z][a-z0-9+.-]*:[^\s<>]*)>/gi, (_m, url: string) => {
     if (!schemeOk(url)) problems.push(linkMessage(url))
     return ' '
   })
   md = md.replace(/<[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>/g, ' ')
-  if (/<\/?[a-z][a-z0-9-]*(\s[^>]*)?\/?>|<!--|<![a-z]|<\?/i.test(md)) problems.push('Remove the HTML. Use Markdown only.')
+  // A tag name right after "<", then a space, a slash, ">" or the end of the line: closed or not.
+  if (/<\/?[a-z][a-z0-9-]*(?=[\s/>]|$)/im.test(md) || /<!--|<![a-z]|<\?/i.test(md)) problems.push('Remove the HTML. Use Markdown only.')
   const links = [
-    ...md.matchAll(/\]\(\s*(<[^>]*>|[^\s)]+)/g), // [text](url)
+    ...md.matchAll(/\]\(\s*(<[^>]*>|(?:[^\s()]|\([^\s()]*\))+)/g), // [text](url), with one level of brackets in the url
     ...md.matchAll(/^ {0,3}\[[^\]]+\]:\s*(<[^>]*>|\S+)/gm), // [ref]: url
   ].map((m) => m[1])
   for (const url of links) if (!schemeOk(url)) problems.push(linkMessage(url))

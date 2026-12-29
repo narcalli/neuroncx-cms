@@ -59,7 +59,7 @@ export const readJsonObject = async (req: PayloadRequest, maxBytes: number): Pro
   const type = req.headers.get('content-type') ?? ''
   if (!type.toLowerCase().startsWith('application/json')) throw new AgencyApiError('bad_request', 'Send the body as application/json.')
   const declared = Number(req.headers.get('content-length') ?? '')
-  const tooBig = () => new AgencyApiError('bad_request', 'The request body is too large.')
+  const tooBig = () => new AgencyApiError('request_too_large', `The request body is too large. Send up to ${Math.round(maxBytes / 1_000_000)} MB of JSON.`)
   if (Number.isFinite(declared) && declared > maxBytes) throw tooBig()
   let bytes: Uint8Array
   try {

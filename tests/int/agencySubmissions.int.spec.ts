@@ -225,13 +225,13 @@ describe('agency submissions', () => {
       ])
     })
 
-    it('refuses raw HTML, but not HTML shown as code', async () => {
+    it('refuses raw HTML, but not HTML shown as inline code (fenced code is refused: agencyTextChecks)', async () => {
       for (const md of ['Hello <script>alert(1)</script>', '<div>block</div>', 'Text <img src=x onerror=alert(1)>', 'A <!-- comment -->', '<a href="https://example.com">x</a>', 'Line<br/>break']) {
         const { res, fields } = await problemsOf(md)
         expectError(res, 422, 'validation_failed')
         expect(fields, md).toContainEqual({ field: 'bodyMarkdown', message: 'Remove the HTML. Use Markdown only.' })
       }
-      for (const md of ['Use `<div>` for blocks.', '```html\n<div>shown as code</div>\n```\n\nAfter.', 'Five < six and seven > two.']) {
+      for (const md of ['Use `<div>` for blocks.', 'Five < six and seven > two.']) {
         const { res } = await problemsOf(md)
         expect(res.status, md).toBe(201)
       }
