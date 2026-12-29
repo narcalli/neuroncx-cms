@@ -33,7 +33,8 @@ import { Header } from './Header/config'
 import { SiteSettings } from './SiteSettings/config'
 import { WhatsappLists } from './WhatsappLists/config'
 import { ContentStandards } from './ContentStandards/config'
-import { plugins } from './plugins'
+import type { AgencyContentOptions } from './plugins/agencyContent'
+import { sitePlugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 import { withRag } from './rag/with-rag'
@@ -50,8 +51,13 @@ import { restrictInternalCollections } from './access/internalCollections'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-// Payload's own collections get their access after the build (src/access/internalCollections.ts).
-export default restrictInternalCollections(buildConfig({
+/**
+ * The site's config. agency changes the agency content settings, for tests
+ * that run the whole app with them changed; the site uses buildSiteConfig().
+ * Payload's own collections get their access after the build
+ * (src/access/internalCollections.ts).
+ */
+export const buildSiteConfig = (agency: Partial<AgencyContentOptions> = {}) => restrictInternalCollections(buildConfig({
   admin: {
     components: {
       // The review queue (src/review/ReviewQueue.tsx), linked from the nav.
@@ -134,7 +140,7 @@ export default restrictInternalCollections(buildConfig({
       bucket: process.env.S3_BUCKET || '',
       disableLocalStorage: true,
     }),
-    ...plugins,
+    ...sitePlugins(agency),
   ],
   secret: process.env.PAYLOAD_SECRET,
   sharp,
@@ -148,3 +154,5 @@ export default restrictInternalCollections(buildConfig({
     jobsCollectionOverrides: ({ defaultJobsCollection }) => withJobsAccess(defaultJobsCollection),
   },
 }))
+
+export default buildSiteConfig()
