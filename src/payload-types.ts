@@ -212,6 +212,7 @@ export interface Config {
     agencies: Agency;
     submissionFiles: SubmissionFile;
     submissions: Submission;
+    agencyUsage: AgencyUsage;
     'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -255,6 +256,7 @@ export interface Config {
     agencies: AgenciesSelect<false> | AgenciesSelect<true>;
     submissionFiles: SubmissionFilesSelect<false> | SubmissionFilesSelect<true>;
     submissions: SubmissionsSelect<false> | SubmissionsSelect<true>;
+    agencyUsage: AgencyUsageSelect<false> | AgencyUsageSelect<true>;
     'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -273,6 +275,7 @@ export interface Config {
     siteSettings: SiteSetting;
     whatsappLists: WhatsappList;
     contentStandards: ContentStandard;
+    'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
@@ -280,6 +283,7 @@ export interface Config {
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     whatsappLists: WhatsappListsSelect<false> | WhatsappListsSelect<true>;
     contentStandards: ContentStandardsSelect<false> | ContentStandardsSelect<true>;
+    'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -290,6 +294,8 @@ export interface Config {
     tasks: {
       ragSyncDoc: TaskRagSyncDoc;
       ragPurgeDoc: TaskRagPurgeDoc;
+      agencyScanFiles: TaskAgencyScanFiles;
+      agencyCleanUp: TaskAgencyCleanUp;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -12849,6 +12855,18 @@ export interface Redirect {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "agencyUsage".
+ */
+export interface AgencyUsage {
+  id: string;
+  agency: string;
+  hour: string;
+  count: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * API keys control which collections, resources, tools, and prompts MCP clients can access
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -12968,7 +12986,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'ragSyncDoc' | 'ragPurgeDoc' | 'schedulePublish';
+        taskSlug: 'inline' | 'ragSyncDoc' | 'ragPurgeDoc' | 'agencyScanFiles' | 'agencyCleanUp' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -13001,10 +13019,19 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'ragSyncDoc' | 'ragPurgeDoc' | 'schedulePublish') | null;
+  taskSlug?: ('inline' | 'ragSyncDoc' | 'ragPurgeDoc' | 'agencyScanFiles' | 'agencyCleanUp' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
+  meta?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -13126,6 +13153,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'submissions';
         value: string | Submission;
+      } | null)
+    | ({
+        relationTo: 'agencyUsage';
+        value: string | AgencyUsage;
       } | null)
     | ({
         relationTo: 'payload-mcp-api-keys';
@@ -17941,6 +17972,17 @@ export interface SubmissionsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "agencyUsage_select".
+ */
+export interface AgencyUsageSelect<T extends boolean = true> {
+  agency?: T;
+  hour?: T;
+  count?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-mcp-api-keys_select".
  */
 export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
@@ -18009,6 +18051,7 @@ export interface PayloadJobsSelect<T extends boolean = true> {
   queue?: T;
   waitUntil?: T;
   processing?: T;
+  meta?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -18578,6 +18621,24 @@ export interface ContentStandard {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats".
+ */
+export interface PayloadJobsStat {
+  id: string;
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -18853,6 +18914,16 @@ export interface ContentStandardsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats_select".
+ */
+export interface PayloadJobsStatsSelect<T extends boolean = true> {
+  stats?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -18891,6 +18962,22 @@ export interface TaskRagPurgeDoc {
     unchanged?: number | null;
     archived?: number | null;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskAgencyScanFiles".
+ */
+export interface TaskAgencyScanFiles {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskAgencyCleanUp".
+ */
+export interface TaskAgencyCleanUp {
+  input?: unknown;
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

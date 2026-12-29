@@ -7,9 +7,11 @@ import { submissionsCollection } from './collections/submissions'
 import { postFile } from './endpoints/files'
 import { submissionEndpoints } from './endpoints/submissions'
 import { getTopics } from './endpoints/topics'
+import { agencyTasks } from './jobs'
 import { SUBMISSION_FILES } from './slugs'
 import { withAgencyTarget } from './target'
-import type { AgencyContentOptions } from './types'
+import { settingsOf, type AgencyContentOptions } from './types'
+import { agencyUsageCollection, limitCalls } from './usage'
 
 export type { AgencyContentOptions } from './types'
 
@@ -29,6 +31,13 @@ export const agencyContentPlugin =
       throw new Error('agencyContentPlugin: storage.localDir is for tests only (NODE_ENV=test). Set up the private bucket instead.')
     }
 
+    if (options.scanner?.testOnly && process.env.NODE_ENV !== 'test') {
+      throw new Error(`agencyContentPlugin: the scanner "${options.scanner.name}" is for tests only (NODE_ENV=test).`)
+    }
+    if (!settingsOf(options).requireApproval && !options.scanner) {
+      throw new Error('agencyContentPlugin: requireApproval is off, so articles are accepted on arrival, but no scanner is set up. Set up scanning, or leave requireApproval on.')
+    }
+
     const usersSlug = incoming.admin?.user ?? 'users'
     const existing = incoming.collections ?? []
     if (!existing.some((c) => c.slug === options.target.collection)) throw new Error(`agencyContentPlugin: no ${options.target.collection} collection to send accepted articles to.`)
@@ -39,8 +48,10 @@ export const agencyContentPlugin =
         agenciesCollection(options),
         submissionFilesCollection(options),
         submissionsCollection(options, usersSlug),
+        agencyUsageCollection(),
       ],
-      endpoints: [...(incoming.endpoints ?? []), getTopics(options), postFile(options), ...submissionEndpoints(options)],
+      endpoints: [...(incoming.endpoints ?? []), getTopics(options, limitCalls), postFile(options, limitCalls), ...submissionEndpoints(options, limitCalls)],
+      jobs: { ...incoming.jobs, tasks: [...(incoming.jobs?.tasks ?? []), ...agencyTasks(options)] },
     }
 
     // Agency files go to a private bucket of their own, through a second

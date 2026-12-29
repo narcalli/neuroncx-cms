@@ -12,6 +12,7 @@ import { isStaff } from '@/access/staff'
 
 import type { Payload } from 'payload'
 
+import { guardDutyForBucket } from './scanning'
 import type { AgencyContentOptions, FileStorage } from './types'
 
 const slugify = (title: string) =>
@@ -59,12 +60,21 @@ const fileStorage = (): FileStorage => {
   return undefined
 }
 
+/**
+ * GuardDuty Malware Protection for S3 on the private bucket, once it is set
+ * up there with object tagging on (build notes, Setup): AGENCY_SCAN_PROVIDER
+ * set to guardduty. Until then no scanner, and an admin marks files clean.
+ */
+const scannerFor = (storage: FileStorage) =>
+  process.env.AGENCY_SCAN_PROVIDER === 'guardduty' && storage && 's3' in storage ? guardDutyForBucket(storage.s3) : undefined
+
 export const neuroncxAgencyOptions = (): AgencyContentOptions => ({
   isStaff,
   // The same rule as src/access/adminInPerson.ts, as a plain boolean.
   isAdmin: (req) => hasRole(req.user, 'admin') && !isApiKeyRequest(req),
   topics: { collection: 'categories', slugField: 'slug', nameField: 'title' },
   storage: fileStorage(),
+  scanner: scannerFor(fileStorage()),
   target: { collection: 'posts', contentField: 'content' },
   toTargetData: async (article, payload) => ({
     title: article.title,

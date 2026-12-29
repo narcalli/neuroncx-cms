@@ -76,7 +76,7 @@ describe('agency submissions', () => {
     payload.create({
       ...quiet,
       collection: 'agencies',
-      data: { name, contactEmail: `${name.replace(/\W+/g, '-').toLowerCase()}@example.test`, keyExpiresAt: new Date(Date.now() + DAY).toISOString(), enableAPIKey: true, apiKey, ...extra } as never,
+      data: { name, contactEmail: `${name.replace(/\W+/g, '-').toLowerCase()}@example.test`, keyExpiresAt: new Date(Date.now() + DAY).toISOString(), hourlyLimit: 100000, enableAPIKey: true, apiKey, ...extra } as never,
     })
   let admin: Doc
   /** An admin in person asks for changes: the only way into changes_requested (src/plugins/agencyContent/review.ts). */

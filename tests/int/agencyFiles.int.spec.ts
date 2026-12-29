@@ -59,6 +59,7 @@ describe('agency keys and files', () => {
     name,
     contactEmail: `${name.toLowerCase().replace(/\W+/g, '-')}@example.test`,
     keyExpiresAt: new Date(Date.now() + DAY).toISOString(),
+    hourlyLimit: 100000,
     enableAPIKey: true,
     apiKey,
     ...extra,
@@ -214,11 +215,11 @@ describe('agency keys and files', () => {
       const handler = postFile({ ...neuroncxAgencyOptions(), storage: undefined }).handler
       const signedIn = { ...(await payload.findByID({ ...quiet, collection: 'agencies', id: agencyA.id })), collection: 'agencies', _strategy: 'api-key' }
       const req = await createLocalReq({ user: signedIn as never }, payload)
-      const before = (await payload.count({ collection: 'submissionFiles', overrideAccess: true })).totalDocs
+      const before = (await payload.count({ collection: 'submissionFiles', where: { agency: { equals: agencyA.id } }, overrideAccess: true })).totalDocs
       const res = await handler(req)
       expect(res.status).toBe(503)
       expect((await res.json()).error).toEqual({ code: 'not_configured', message: 'Image uploads are not set up on this site yet. Ask the site team.' })
-      expect((await payload.count({ collection: 'submissionFiles', overrideAccess: true })).totalDocs).toBe(before)
+      expect((await payload.count({ collection: 'submissionFiles', where: { agency: { equals: agencyA.id } }, overrideAccess: true })).totalDocs).toBe(before)
     })
   })
 

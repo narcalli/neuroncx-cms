@@ -21,7 +21,7 @@ Working notes for building agency-content-api-spec.md. Updated every session.
 | 3. submissionFiles and image upload | Done | see git log |
 | 4. submissions and its endpoints | Done | see git log |
 | 5. Admin review path and draft post creation | Done | see git log |
-| 6. Limits, scanning and clean-up | Not started | |
+| 6. Limits, scanning and clean-up | Done | see git log |
 | 7. Automatic path from 7.2 | Not started | |
 | 8. Trial on the NeuronCx site with one agency | Not started (needs a deploy) | |
 | 9. Audit the client's project, then install there | Not started | |
@@ -81,6 +81,20 @@ Section 4, as built:
 - Media copies in tests go to public/media on disk: the media bucket plugin is off locally (no S3 keys in .env). tests/int/agencyReview.int.spec.ts refuses to run if media ever has a storage adapter.
 - Not covered by the guard: restoring an old version of such a post (Payload's restore version operation). Worth a look in review.
 
+### Step 6 (limits, scanning, clean-up, section 8)
+
+- Hourly limit: one counter per agency per clock hour, in MongoDB (agencyUsage), raised with one atomic upsert per call (usage.ts), so every server instance shares it. Over hourlyLimit: 429 rate_limited with Retry-After to the next hour. Every answer carries X-RateLimit-Limit, -Remaining and -Reset. Every agency call counts, refused ones included. agencyUsage is closed to every generated route. Counts older than two days are deleted by the clean-up.
+- Per IP address: not in the CMS. Add an AWS WAF rate-based rule in front of the site (Setup below).
+- Scanning sits behind a small interface (scanning.ts: FileScanner, one check per file). Only an exact clean, infected or failed answer counts (toScanStatus); a missing answer, an unknown word or a thrown error is pending, never clean. A file still pending after 60 minutes is failed ("the scan did not finish"). Files already failed or infected are refused at submission (step 4) and block accepting (step 5).
+- The fake scanner is in tests/helpers/fakeScanner.ts, outside src, so it is never in the build, and is marked testOnly; the plugin refuses to start with a testOnly scanner unless NODE_ENV is 'test'.
+- The real scanner: GuardDuty Malware Protection for S3 on the private bucket, with object tagging on. From the AWS GuardDuty user guide, read 29 Dec 2026: each scanned object gets the tag GuardDutyMalwareScanStatus with one of NO_THREATS_FOUND, THREATS_FOUND, UNSUPPORTED, ACCESS_DENIED or FAILED; tagging is optional and must be on before objects are uploaded; results also go to EventBridge (detail-type "GuardDuty Malware Protection Object Scan Result", at least once). The scanner reads the tag with GetObjectTagging: no tag yet is pending, NO_THREATS_FOUND is clean, THREATS_FOUND infected, the other three failed, and any other value failed. Polling the tag was chosen over an EventBridge target, so no new endpoint takes calls from AWS.
+- Without AGENCY_SCAN_PROVIDER=guardduty there is no scanner: files stay pending and an admin marks them clean by hand (as the spec says, until scanning is live).
+- The plugin refuses to start with requireApproval off and no scanner.
+- Two scheduled tasks on the agency queue: agencyScanFiles every 2 minutes (25 files a run) and agencyCleanUp hourly. Payload queues scheduled tasks when the job runner is called (queues/endpoints/run.js), so the existing scheduler call drives them. Note: the scheduler runs one job a minute (limit=1), shared with the knowledge base sync and scheduled publishes.
+- Clean-up deletes agency files older than 7 days that no article lists, as cover or among its images, whatever the article's status; deleting the record removes the stored file.
+- Found on the way: with any scheduled task, Payload adds a payload-jobs-stats global whose default access lets anyone signed in read and rewrite it. It is now closed to the API (src/access/internalCollections.ts); Payload writes it through the database adapter. A site that installs the plugin must do the same.
+- Tests: tests/int/agencyLimits.int.spec.ts. Agencies in the other agency tests get a high hourlyLimit; the scan and clean-up runs in tests are narrowed to their own records, since test files share one database.
+
 ## Env values needed
 
 | Name | Where it is set | Purpose |
@@ -93,6 +107,7 @@ Section 4, as built:
 | AGENCY_FILES_REGION | Amplify (CMS) | That bucket's region. |
 | AGENCY_FILES_ACCESS_KEY_ID | Amplify (CMS) | An IAM key that can read, write and delete objects in that bucket only. |
 | AGENCY_FILES_SECRET_ACCESS_KEY | Amplify (CMS) | Its secret. |
+| AGENCY_SCAN_PROVIDER | Amplify (CMS); allowlisted as AGENCY_* | Set to guardduty once GuardDuty protects the private bucket. Unset: no scanner, an admin marks files clean. |
 
 ## Setup I must do by hand
 
@@ -102,3 +117,11 @@ Section 4, as built:
 - Confirm CMS_PREVIEW_API_KEY on Netlify belongs to a users record.
 - Create the private bucket for agency files: Block Public Access on, no public policy, default encryption on. Not the media bucket.
 - Create an IAM user (or role) for it with s3:PutObject, s3:GetObject, s3:DeleteObject and s3:GetObjectTagging on that bucket only, and set the four AGENCY_FILES_ values in Amplify.
+- GuardDuty Malware Protection for S3 on the private bucket, before agencies upload anything:
+  1. Create the protection plan's IAM role: trusted by malware-protection-plan.guardduty.amazonaws.com, with the bucket permissions in the AWS guide (EventBridge managed rule, s3:GetObject and GetObjectVersion, s3:PutObjectTagging, GetObjectTagging and the Version forms, bucket notification, the validation object, ListBucket; KMS decrypt only if the bucket uses SSE-KMS).
+  2. In GuardDuty (same Region as the bucket), enable Malware Protection for S3 for the bucket, whole bucket (no prefixes), with tagging of scanned objects ON. It can be used without enabling the rest of GuardDuty (then no findings, but tags and events still work).
+  3. Set AGENCY_SCAN_PROVIDER=guardduty in Amplify.
+  4. Optional: a bucket policy that denies s3:GetObject unless the tag is NO_THREATS_FOUND, with an exception for the GuardDuty role and the CMS key (AWS's tag-based access example).
+- Likely cost (aws.amazon.com/guardduty/pricing, read 29 Dec 2026): US East (N. Virginia) $0.09 per GB scanned and $0.215 per 1,000 objects evaluated (the second from the page's worked example). Free each month: 1,000 objects and 1 GB. The page did not list ap-south-1; check the AWS Pricing Calculator. S3 object tagging, S3 requests and EventBridge are billed separately and are not in the free tier. For scale: 2,000 images a month at 2 MB each is about 4 GB and 2,000 objects, roughly $0.27 + $0.22 = about $0.50 a month in US East after the free tier.
+- Per IP limit: an AWS WAF rate-based rule on /api/v1/agency/* in front of the CMS (Amplify supports WAF). The CMS only limits per agency key.
+- Make sure the scheduler (EventBridge) is live and calls /api/payload-jobs/run?allQueues=true: scans, clean-up and (step 7) automatic publishing depend on it.

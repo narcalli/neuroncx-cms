@@ -115,7 +115,7 @@ describe('agency articles: the admin path', () => {
     await payload.create({
       ...quiet,
       collection: 'agencies',
-      data: { name: 'ZZAR agency', contactEmail: 'zzar@example.test', keyExpiresAt: new Date(Date.now() + DAY).toISOString(), enableAPIKey: true, apiKey: secret } as never,
+      data: { name: 'ZZAR agency', contactEmail: 'zzar@example.test', keyExpiresAt: new Date(Date.now() + DAY).toISOString(), hourlyLimit: 100000, enableAPIKey: true, apiKey: secret } as never,
     })
     await payload.create({ ...quiet, collection: 'categories', data: { title: 'ZZAR topic', slug: 'zzar-topic' } as never })
   })

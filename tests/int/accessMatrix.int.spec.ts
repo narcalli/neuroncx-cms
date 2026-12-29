@@ -66,6 +66,8 @@ const EXPECTED: Record<string, Row> = {
   'submissionFiles': { nobody: 'nnnn', author: 'nynn', authorKey: 'nynn', owner: 'nynn', admin: 'nyyn', adminKey: 'nynn' },
   // Agency articles: staff read; only the server creates them; an admin in person decides and may delete.
   'submissions': { nobody: 'nnnn', author: 'nynn', authorKey: 'nynn', owner: 'nynn', admin: 'nyyy', adminKey: 'nynn' },
+  // Agency call counts for the hourly limit: written by the server only, never read through the API.
+  'agencyUsage': { nobody: 'nnnn', author: 'nnnn', authorKey: 'nnnn', owner: 'nnnn', admin: 'nnnn', adminKey: 'nnnn' },
   // Fixed 279da24: read only through the API (src/access/jobsCollection.ts).
   'payload-jobs': { nobody: 'nnnn', author: 'nynn', authorKey: 'nynn', owner: 'nynn', admin: 'nynn', adminKey: 'nynn' },
   // Fixed (wave 3): people only, never a key (src/access/internalCollections.ts).
@@ -87,6 +89,8 @@ const EXPECTED_GLOBALS: Record<string, Row> = {
   'whatsappLists': { nobody: 'yn', author: 'yn', authorKey: 'yn', owner: 'yy', admin: 'yy', adminKey: 'yn' },
   // Fixed (wave 3): it holds the review switch and the gates, so an admin in person only, never a key.
   'contentStandards': { nobody: 'nn', author: 'yn', authorKey: 'yn', owner: 'yn', admin: 'yy', adminKey: 'yn' },
+  // Fixed 29 Dec 2026: added by Payload once a task runs on a schedule; written by Payload's scheduler only.
+  'payload-jobs-stats': { nobody: 'nn', author: 'nn', authorKey: 'nn', owner: 'nn', admin: 'nn', adminKey: 'nn' },
 }
 
 const base = { id: '000000000000000000000001', email: 'zz-matrix@example.test', collection: 'users' }

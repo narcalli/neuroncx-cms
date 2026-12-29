@@ -1,5 +1,7 @@
 import type { Payload, PayloadRequest } from 'payload'
 
+import type { FileScanner } from './scanning'
+
 /** Who may do what, decided by the site that installs the plugin. */
 export type RequestRule = (req: PayloadRequest) => boolean
 
@@ -50,6 +52,8 @@ export type AgencyContentOptions = {
   requireManualPublish?: boolean
   /** The article's address on the site, once published. */
   publishedUrl?: (doc: Record<string, unknown>) => string | null
+  /** Scans agency files for malware. Without one, files stay pending until an admin marks them. */
+  scanner?: FileScanner
 }
 
 export const DEFAULT_LIMITS: Limits = {
