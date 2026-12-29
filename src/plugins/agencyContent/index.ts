@@ -1,0 +1,47 @@
+import { s3Storage } from '@payloadcms/storage-s3'
+import type { Config, Plugin } from 'payload'
+
+import { agenciesCollection } from './collections/agencies'
+import { submissionFilesCollection } from './collections/submissionFiles'
+import { postFile } from './endpoints/files'
+import { getTopics } from './endpoints/topics'
+import { SUBMISSION_FILES } from './slugs'
+import type { AgencyContentOptions } from './types'
+
+export type { AgencyContentOptions } from './types'
+
+/**
+ * The agency content API (agency-content-api-spec.md): agencies send
+ * articles and images with an API key; nothing they send is public until
+ * the site accepts and publishes it. Everything specific to a site comes in
+ * through options, so the plugin moves to another Payload project as it is.
+ * It assumes the site's own "signed in" rules already mean staff only
+ * (spec section 4): an agency key is an account of its own collection.
+ */
+export const agencyContentPlugin =
+  (options: AgencyContentOptions): Plugin =>
+  (incoming) => {
+    const { storage } = options
+    if (storage && 'localDir' in storage && process.env.NODE_ENV !== 'test') {
+      throw new Error('agencyContentPlugin: storage.localDir is for tests only (NODE_ENV=test). Set up the private bucket instead.')
+    }
+
+    let config: Config = {
+      ...incoming,
+      collections: [...(incoming.collections ?? []), agenciesCollection(options), submissionFilesCollection(options)],
+      endpoints: [...(incoming.endpoints ?? []), getTopics(options), postFile(options)],
+    }
+
+    // Agency files go to a private bucket of their own, through a second
+    // s3Storage: it keeps one client per bucket and only touches the
+    // collections it is given (@payloadcms/storage-s3 3.84.1).
+    if (storage && 's3' in storage) {
+      const { bucket, region, accessKeyId, secretAccessKey } = storage.s3
+      config = s3Storage({
+        collections: { [SUBMISSION_FILES]: true },
+        bucket,
+        config: { credentials: { accessKeyId, secretAccessKey }, region },
+      })(config) as Config
+    }
+    return config
+  }

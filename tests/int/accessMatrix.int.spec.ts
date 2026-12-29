@@ -60,6 +60,10 @@ const EXPECTED: Record<string, Row> = {
   // Fixed (wave 3): MCP keys run as the user they link to, so an admin in person only, never a key.
   'payload-mcp-api-keys': { nobody: 'nnnn', author: 'nnnn', authorKey: 'nnnn', owner: 'nnnn', admin: 'yyyy', adminKey: 'nnnn' },
   'payload-kv': { nobody: 'nnnn', author: 'nnnn', authorKey: 'nnnn', owner: 'nnnn', admin: 'nnnn', adminKey: 'nnnn' },
+  // Agency content API: agencies and their keys are an admin's, in person; a key never reads one, its own included.
+  'agencies': { nobody: 'nnnn', author: 'nnnn', authorKey: 'nnnn', owner: 'nnnn', admin: 'yyyy', adminKey: 'nnnn' },
+  // Agency files: staff read; only the server creates and deletes; an admin in person may set the scan result.
+  'submissionFiles': { nobody: 'nnnn', author: 'nynn', authorKey: 'nynn', owner: 'nynn', admin: 'nyyn', adminKey: 'nynn' },
   // Fixed 279da24: read only through the API (src/access/jobsCollection.ts).
   'payload-jobs': { nobody: 'nnnn', author: 'nynn', authorKey: 'nynn', owner: 'nynn', admin: 'nynn', adminKey: 'nynn' },
   // Fixed (wave 3): people only, never a key (src/access/internalCollections.ts).

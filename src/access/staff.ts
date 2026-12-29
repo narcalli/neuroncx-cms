@@ -11,3 +11,6 @@ export const isStaff = ({ user }: Pick<PayloadRequest, 'user'>): boolean => user
 
 /** Signed in, but not from users: refused wherever staff would be let in. */
 export const isOutsider = ({ user }: Pick<PayloadRequest, 'user'>): boolean => Boolean(user) && user?.collection !== 'users'
+
+/** Signed in with an agency's API key (src/plugins/agencyContent). */
+export { isAgency } from '@/plugins/agencyContent/access'

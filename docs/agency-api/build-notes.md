@@ -17,8 +17,8 @@ Working notes for building agency-content-api-spec.md. Updated every session.
 | Step (spec section 10) | State | Commit |
 |---|---|---|
 | 1. Section 4 fixes, with tests | Done on fix/staff-only-access, carried into this branch | 6e3e07a |
-| 2. agencies collection and key checks | Not started | |
-| 3. submissionFiles and image upload | Not started | |
+| 2. agencies collection and key checks | Done | see git log |
+| 3. submissionFiles and image upload | Done | see git log |
 | 4. submissions and its endpoints | Not started | |
 | 5. Admin review path and draft post creation | Not started | |
 | 6. Limits, scanning and clean-up | Not started | |
@@ -37,11 +37,26 @@ Section 4, as built:
 
 ## Decisions
 
-- 28 Dec 2026: the spec was saved to the repo root from the copy pasted in chat, unchanged.
+- 29 Dec 2026: the spec was saved to the repo root from the copy pasted in chat, unchanged.
 - 29 Dec 2026: "signed in but not staff" is refused, never treated like a script or job (gate note, Schedule publish).
 - 29 Dec 2026: an author can no longer run jobs by hand. Only an admin in person or the scheduler.
 - 29 Dec 2026: the staff test for the website's draft preview relies on CMS_PREVIEW_API_KEY being a users key.
 - 29 Dec 2026: pnpm test:e2e does not run as configured on the dev machine (global pnpm fails on the pnpmfile, the webServer is only reused when / answers below 400, Playwright's Chromium is not installed). It was run through a temporary config that reuses a corepack pnpm dev server and the installed Chrome. The frontend e2e test expects the Payload template home page and fails on main too.
+
+### Steps 2 and 3 (agencies, key checks, files, topics)
+
+- Plan as agreed: one plugin, src/plugins/agencyContent. The only file in it that imports site code is neuroncx.ts, this site's options (staff rule, admin rule, topics collection, file storage). Another site writes its own.
+- s3Storage can be registered twice in 3.84.1. @payloadcms/plugin-cloud-storage says so in utilities/initClientUploads.js ("to use different buckets for different collections"), storage-s3 keeps one S3 client per bucket, and each instance only touches the collections it is given. So submissionFiles is an ordinary upload collection with a second s3Storage on the private bucket. Tested: the second instance adds its handlers and hooks to submissionFiles and leaves media alone.
+- Agency keys sign in as `agencies API-Key <key>`, labelled 'api-key' like staff keys. Checked every rule that reads the label (adminInPerson, ownerOrAdminInPerson, the publish check, no-delete-with-key, media update, people-only internal collections, Schedule publish): an agency key is refused by all of them, and staff keys behave as before (tests/int/staffAccess.int.spec.ts).
+- Agencies have no password sign-in and no admin screen (access.admin false). Payload signs a key in whatever active and keyExpiresAt say, so withAgency (auth.ts) checks both on every call. A key never reads or changes an agency record, its own included (so it cannot raise its own limit), over REST or GraphQL; /api/agencies/me answers 403.
+- Unknown fields answer 400 bad_request with the field names. Missing or bad values answer 422 validation_failed. Spec section 6 names the codes but not which one an unknown field gets.
+- File types come from the bytes (PNG, JPEG, WebP, AVIF), never the name or the claimed type; Payload checks again on save. A renamed PNG is stored as a PNG; a renamed SVG, GIF or video is refused with 415.
+- Size: a declared Content-Length over 5 MB plus 64 KB is refused before the body is read; a stream that runs past it is cut off; the file itself must be 5 MB or less (413). Payload's own limit is not set, because it would cap media too.
+- Stored names are random ids, with the agency's name kept in originalName. Payload adds -1 to a clashing name, which would have told one agency that another had sent a file of that name.
+- submissionFiles: staff read (files too, through Payload's file route); nothing is created, changed or deleted through generated routes, except the scan result, which an admin in person may set by hand. Every field the agency sent is fixed.
+- With the private bucket's values missing, POST /files answers 503 not_configured and the rest of the CMS starts as usual. Local file storage is allowed only under NODE_ENV=test; the plugin throws at start otherwise.
+- @aws-sdk/client-s3 comes with @payloadcms/storage-s3 (3.1046.0, top level in package-lock.json, so Amplify's npm ci installs it). It is not a direct dependency of the CMS; worth declaring the next time dependencies change.
+- Tests: tests/int/agencyFiles.int.spec.ts; tests/helpers/routes.ts calls Payload's REST and GraphQL routes in the test process. Payload's `like` matches each word separately, so each test file's temporary records use a one-word prefix of their own (ZZAF, ZZSA).
 
 ## Env values needed
 
@@ -51,6 +66,10 @@ Section 4, as built:
 | CRON_SECRET | Amplify (CMS), and the EventBridge connection header | The scheduler runs jobs with `Authorization: Bearer <CRON_SECRET>`. Unset or empty: scheduled publishes and the knowledge base sync stop. |
 | WA_API_KEY | Amplify (CMS), optional | /api/wa for the WhatsApp bot. Now on the amplify.yml allowlist. |
 | CMS_PREVIEW_API_KEY | Netlify (website) | Draft preview. Must be the API key of a users record. |
+| AGENCY_FILES_BUCKET | Amplify (CMS); allowlisted as AGENCY_FILES_* | The private bucket for agency images. All four AGENCY_FILES_ values must be set, or POST /files answers 503. |
+| AGENCY_FILES_REGION | Amplify (CMS) | That bucket's region. |
+| AGENCY_FILES_ACCESS_KEY_ID | Amplify (CMS) | An IAM key that can read, write and delete objects in that bucket only. |
+| AGENCY_FILES_SECRET_ACCESS_KEY | Amplify (CMS) | Its secret. |
 
 ## Setup I must do by hand
 
@@ -58,3 +77,5 @@ Section 4, as built:
 - Set CRON_SECRET in Amplify to a non-empty value, and check the EventBridge connection sends exactly `Bearer <CRON_SECRET>`.
 - Set WA_API_KEY in Amplify if /api/wa should work.
 - Confirm CMS_PREVIEW_API_KEY on Netlify belongs to a users record.
+- Create the private bucket for agency files: Block Public Access on, no public policy, default encryption on. Not the media bucket.
+- Create an IAM user (or role) for it with s3:PutObject, s3:GetObject, s3:DeleteObject and s3:GetObjectTagging on that bucket only, and set the four AGENCY_FILES_ values in Amplify.

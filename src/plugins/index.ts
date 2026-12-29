@@ -10,6 +10,8 @@ import { Page, Post } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 import { pagePath } from '@/collections/Pages/nesting'
 import { revalidateOnSite } from '@/hooks/revalidateOnSite'
+import { agencyContentPlugin } from './agencyContent'
+import { neuroncxAgencyOptions } from './agencyContent/neuroncx'
 import { apiKeysDraftOnlyPlugin } from './apiKeysDraftOnly'
 import { staffOnlyDefaultsPlugin } from './staffOnlyDefaults'
 import { adminInPerson, ownerOrAdminInPerson } from '@/access/adminInPerson'
@@ -148,6 +150,9 @@ export const plugins: Plugin[] = [
     },
   }),
   mcpKeysOnlyForMcp,
+  // Agencies send articles and images with their own keys (agency-content-api-spec.md).
+  // Before the two below, so its collections get the key and staff-only rules too.
+  agencyContentPlugin(neuroncxAgencyOptions()),
   // Last, so it reaches every collection with drafts, including any a plugin
   // above adds: API keys save drafts but never publish.
   apiKeysDraftOnlyPlugin,

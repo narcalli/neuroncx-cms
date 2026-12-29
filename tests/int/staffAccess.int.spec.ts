@@ -1,31 +1,26 @@
 // @vitest-environment node
 // Payload's REST, GraphQL and MCP routes stream Node buffers, which jsdom's own classes reject.
 import 'dotenv/config'
-import { createHmac } from 'crypto'
 
-import { GRAPHQL_POST, REST_DELETE, REST_GET, REST_PATCH, REST_POST } from '@payloadcms/next/routes'
-import { createLocalReq, getPayload, type AuthStrategy, type Payload } from 'payload'
+import { createLocalReq, getPayload, type Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { cronSecretMatches, jobsAccess } from '@/access/jobsRun'
-import { isOutsider, isStaff } from '@/access/staff'
+import { isAgency, isOutsider, isStaff } from '@/access/staff'
 import { noteBenchmarkGate, OUTSIDER_PUBLISH_MESSAGE } from '@/lifecycle/benchmarkGate'
 import config from '@/payload.config'
 import { ragAfterChange, RAG_QUEUE } from '@/rag/hooks'
 import { KEY_SCHEDULE_MESSAGE, schedulePublish, STAFF_SCHEDULE_MESSAGE } from '@/review/schedulePublish'
 
+import { graphql, rest } from '../helpers/routes'
+
 /**
  * "Signed in" is not staff (src/access/staff.ts): an account from any auth
- * collection other than users (agency keys, from the agency content API) gets
- * what a visitor gets, through REST and GraphQL, while staff sign-in, staff
- * API keys, the website's draft preview and MCP keep working. Temporary
- * records: zz-staff-.
- *
- * There is no second auth collection yet, so the outside account here is an
- * MCP key record signed in the way Payload signs in any collection's API key
- * (an HMAC of the key, looked up by apiKeyIndex: payload 3.84.1,
- * auth/strategies/apiKey.js). Payload's own sign-in for MCP keys is removed
- * (src/plugins/index.ts), so this strategy is added for these tests only.
+ * collection other than users gets what a visitor gets, through REST and
+ * GraphQL, while staff sign-in, staff API keys, the website's draft preview
+ * and MCP keep working. The outside account is a real agency API key
+ * (src/plugins/agencyContent), signed in by Payload as it would be live.
+ * Temporary records: zz-staff-.
  */
 
 type Doc = Record<string, any>
@@ -33,49 +28,6 @@ type Doc = Record<string, any>
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }))
 
 const quiet = { overrideAccess: true, depth: 0, context: { disableRevalidate: true } } as const
-const ORIGIN = 'http://localhost:3000'
-const OUTSIDE_STRATEGY = 'zz-staff-outsider-key'
-
-const outsiderSignIn = (payload: Payload): AuthStrategy => ({
-  name: OUTSIDE_STRATEGY,
-  authenticate: async ({ headers }) => {
-    const header = headers.get('authorization') ?? ''
-    const prefix = 'payload-mcp-api-keys API-Key '
-    if (!header.startsWith(prefix)) return { user: null }
-    const apiKeyIndex = createHmac('sha256', payload.secret).update(header.slice(prefix.length)).digest('hex')
-    const found = await payload.find({ collection: 'payload-mcp-api-keys', where: { apiKeyIndex: { equals: apiKeyIndex } }, limit: 1, depth: 0, overrideAccess: true })
-    const doc = found.docs[0]
-    return { user: doc ? ({ ...doc, collection: 'payload-mcp-api-keys', _strategy: 'api-key' } as never) : null }
-  },
-})
-
-type Res = { status: number; body: any }
-const handlers = { GET: REST_GET, POST: REST_POST, PATCH: REST_PATCH, DELETE: REST_DELETE }
-
-/** A request through Payload's REST route, as /api/[...slug]/route.ts serves it. */
-const rest = async (method: keyof typeof handlers, path: string, headers: Record<string, string> = {}, body?: unknown): Promise<Res> => {
-  const url = new URL(`/api/${path}`, ORIGIN)
-  const slug = url.pathname.replace(/^\/api\//, '').split('/')
-  const res = await handlers[method](config)(
-    new Request(url, { method, headers: { 'Content-Type': 'application/json', ...headers }, body: body === undefined ? undefined : JSON.stringify(body) }),
-    { params: Promise.resolve({ slug }) },
-  )
-  const text = await res.text()
-  try {
-    return { status: res.status, body: JSON.parse(text) }
-  } catch {
-    // The MCP endpoint answers as an event stream.
-    return { status: res.status, body: text }
-  }
-}
-
-/** A query through Payload's GraphQL route, as /api/graphql/route.ts serves it. */
-const graphql = async (query: string, headers: Record<string, string> = {}): Promise<{ data?: any; errors?: any[] }> => {
-  const res = await GRAPHQL_POST(config)(
-    new Request(`${ORIGIN}/api/graphql`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify({ query }) }),
-  )
-  return res.json()
-}
 
 describe('isStaff', () => {
   it('counts a users record, as a person, with a key or over MCP, and nothing else', () => {
@@ -84,6 +36,8 @@ describe('isStaff', () => {
       expect(isStaff({ user: { collection, _strategy: 'api-key' } as never })).toBe(false)
       expect(isOutsider({ user: { collection, _strategy: 'api-key' } as never })).toBe(true)
     }
+    expect(isAgency({ user: { collection: 'agencies', _strategy: 'api-key' } as never })).toBe(true)
+    expect(isAgency({ user: { collection: 'users', _strategy: 'api-key' } as never })).toBe(false)
     expect(isStaff({ user: null })).toBe(false)
     expect(isOutsider({ user: null })).toBe(false)
   })
@@ -100,7 +54,7 @@ describe('through REST and GraphQL', () => {
   const outsiderSecret = `zz-staff-outsider-${Date.now()}`
   const staffSecret = `zz-staff-key-${Date.now()}`
   const mcpSecret = `zz-staff-mcp-${Date.now()}`
-  const outsider = { Authorization: `payload-mcp-api-keys API-Key ${outsiderSecret}` }
+  const outsider = { Authorization: `agencies API-Key ${outsiderSecret}` }
   const staffKey = { Authorization: `users API-Key ${staffSecret}` }
   const page = (slug: string, extra: Doc = {}) => ({ title: `ZZ staff ${slug}`, slug, hero: { type: 'none' }, layout: [{ blockType: 'content', columns: [] }], ...extra })
 
@@ -113,6 +67,8 @@ describe('through REST and GraphQL', () => {
       await payload.delete({ ...quiet, collection: 'categories', id: d.id })
     for (const d of (await payload.find({ ...quiet, collection: 'payload-mcp-api-keys', where: { label: { like: 'zz-staff' } }, pagination: false })).docs)
       await payload.delete({ ...quiet, collection: 'payload-mcp-api-keys', id: d.id })
+    for (const d of (await payload.find({ ...quiet, collection: 'agencies', where: { name: { like: 'ZZSA' } }, pagination: false })).docs)
+      await payload.delete({ ...quiet, collection: 'agencies', id: d.id })
     for (const u of (await payload.find({ ...quiet, collection: 'users', where: { email: { like: 'zz-staff-' } }, pagination: false })).docs)
       await payload.delete({ ...quiet, collection: 'users', id: u.id })
   }
@@ -120,14 +76,17 @@ describe('through REST and GraphQL', () => {
   beforeAll(async () => {
     payload = await getPayload({ config: await config })
     await sweep()
-    payload.authStrategies.push(outsiderSignIn(payload))
     author = await payload.create({
       ...quiet,
       collection: 'users',
       data: { email: 'zz-staff-author@example.test', password, role: 'author', enableAPIKey: true, apiKey: staffSecret } as never,
     })
-    // An MCP key record, signed in as itself (the outside account), and one used at the MCP endpoint.
-    await payload.create({ ...quiet, collection: 'payload-mcp-api-keys', data: { user: author.id, label: 'zz-staff outsider', enableAPIKey: true, apiKey: outsiderSecret } as never })
+    // The outside account: an agency with a live key. And an MCP key, used at the MCP endpoint.
+    await payload.create({
+      ...quiet,
+      collection: 'agencies',
+      data: { name: 'ZZSA agency', contactEmail: 'zz-staff-agency@example.test', keyExpiresAt: new Date(Date.now() + 86_400_000).toISOString(), enableAPIKey: true, apiKey: outsiderSecret } as never,
+    })
     await payload.create({
       ...quiet,
       collection: 'payload-mcp-api-keys',
@@ -144,14 +103,11 @@ describe('through REST and GraphQL', () => {
       data: { slug: 'zz-staff-customer', name: 'ZZ Staff Real Client', anonymisedName: 'A ZZ staff group', summary: 'ZZ summary', showName: false, clientName: 'ZZ Staff Client Name', _status: 'published' } as never,
     })
   })
-  afterAll(async () => {
-    payload.authStrategies = payload.authStrategies.filter((s) => s.name !== OUTSIDE_STRATEGY)
-    await sweep()
-  })
+  afterAll(sweep)
 
   it('signs the outside account in, as an account that is not staff', async () => {
     const { user } = await payload.auth({ headers: new Headers(outsider) })
-    expect(user).toMatchObject({ collection: 'payload-mcp-api-keys', _strategy: 'api-key' })
+    expect(user).toMatchObject({ collection: 'agencies', _strategy: 'api-key' })
   })
 
   describe('an account from outside users gets what a visitor gets', () => {
@@ -189,6 +145,19 @@ describe('through REST and GraphQL', () => {
       expect((await rest('GET', 'payload-jobs/run?limit=1', outsider)).status).toBe(401)
       expect((await rest('GET', 'payload-jobs/handle-schedules', outsider)).status).toBe(401)
       expect((await rest('GET', 'payload-jobs?limit=1', outsider)).status).toBe(403)
+    })
+
+    it("never reads or changes an agency record, its own included, nor agency files, over REST or GraphQL", async () => {
+      const own = (await payload.find({ ...quiet, collection: 'agencies', where: { name: { equals: 'ZZSA agency' } } })).docs[0]
+      expect((await rest('GET', 'agencies', outsider)).status).toBe(403)
+      expect((await rest('GET', `agencies/${own.id}`, outsider)).status).toBe(403)
+      expect((await rest('GET', 'agencies/me', outsider)).status).toBe(403)
+      expect((await rest('PATCH', `agencies/${own.id}`, outsider, { hourlyLimit: 100000, keyExpiresAt: '2099-01-01T00:00:00.000Z' })).status).toBe(403)
+      expect((await rest('GET', 'submissionFiles', outsider)).status).toBe(403)
+      expect((await graphql(`{ Agencies { totalDocs } }`, outsider)).errors?.[0]?.message).toMatch(/not allowed/i)
+      expect((await graphql(`mutation { updateAgency(id: "${own.id}", data: { hourlyLimit: 100000 }) { id } }`, outsider)).errors?.[0]?.message).toMatch(/not allowed/i)
+      expect((await graphql(`{ SubmissionFiles { totalDocs } }`, outsider)).errors?.[0]?.message).toMatch(/not allowed/i)
+      expect((await payload.findByID({ ...quiet, collection: 'agencies', id: own.id })).hourlyLimit).toBe(60)
     })
 
     it('over GraphQL: no drafts, no versions, no writes, no real names', async () => {
@@ -260,6 +229,56 @@ describe('through REST and GraphQL', () => {
       // And refused with the wrong key.
       expect((await rest('POST', 'mcp', { Authorization: 'Bearer zz-staff-not-a-key' }, { jsonrpc: '2.0', id: 2, method: 'tools/list' })).status).toBe(401)
     })
+  })
+})
+
+/**
+ * Agency keys sign in with the same 'api-key' label as staff keys (payload
+ * 3.84.1, auth/strategies/apiKey.js). Every rule that reads that label
+ * (src/access/apiKeyRequest.ts) must still refuse an agency key, and still
+ * treat a staff key as it did.
+ */
+describe("rules that read the 'api-key' label", () => {
+  let payload: Payload
+  beforeAll(async () => {
+    payload = await getPayload({ config: await config })
+  })
+  const agencyKey = { id: '000000000000000000000009', collection: 'agencies', _strategy: 'api-key' }
+  const adminKey = { id: '000000000000000000000001', collection: 'users', role: 'admin', _strategy: 'api-key' }
+  const authorKey = { ...adminKey, role: 'author' }
+  const admin = { ...adminKey, _strategy: 'local-jwt' }
+  const reqFor = (user: unknown) => createLocalReq({ user: user as never }, payload)
+
+  it('refuses an agency key, and treats staff keys as before, in every such rule', async () => {
+    const { adminInPerson, ownerOrAdminInPerson } = await import('@/access/adminInPerson')
+    const { isApiKeyRequest } = await import('@/access/apiKeyRequest')
+    const { noPublishWithApiKey, API_KEY_PUBLISH_MESSAGE } = await import('@/fields/publishStatus')
+    const statusOptions = async (user: unknown) => ({ req: await reqFor(user), collectionSlug: 'posts', hasMany: false, options: [{ label: 'Published', value: 'published' }, { label: 'Draft', value: 'draft' }] }) as never
+    const pages = payload.collections.pages.config.access
+    const media = payload.collections.media.config.access
+    const locks = payload.collections['payload-locked-documents'].config.access
+    for (const [user, expected] of [
+      [agencyKey, { key: true, adminInPerson: false, owner: false, publish: API_KEY_PUBLISH_MESSAGE, del: false, mediaUpdate: false, locks: false }],
+      [adminKey, { key: true, adminInPerson: false, owner: false, publish: API_KEY_PUBLISH_MESSAGE, del: false, mediaUpdate: false, locks: false }],
+      [authorKey, { key: true, adminInPerson: false, owner: false, publish: API_KEY_PUBLISH_MESSAGE, del: false, mediaUpdate: false, locks: false }],
+      [admin, { key: false, adminInPerson: true, owner: true, publish: true, del: true, mediaUpdate: true, locks: true }],
+    ] as const) {
+      const req = await reqFor(user)
+      const got = {
+        key: isApiKeyRequest(req),
+        adminInPerson: Boolean(await adminInPerson({ req })),
+        owner: Boolean(await ownerOrAdminInPerson({ req })),
+        publish: await noPublishWithApiKey('published', await statusOptions(user)),
+        del: Boolean(await pages.delete!({ req })),
+        mediaUpdate: Boolean(await media.update!({ req })),
+        locks: Boolean(await locks.create!({ req })),
+      }
+      expect(got, JSON.stringify(user)).toEqual(expected)
+    }
+    // Schedule publish: an agency key is refused as not staff, a staff key as a key.
+    const args = async (user: unknown) => ({ req: await reqFor(user), type: 'publish', date: new Date(), doc: { relationTo: 'pages', value: 'x' } }) as never
+    expect(await schedulePublish(await args(agencyKey))).toEqual({ error: STAFF_SCHEDULE_MESSAGE })
+    expect(await schedulePublish(await args(adminKey))).toEqual({ error: KEY_SCHEDULE_MESSAGE })
   })
 })
 

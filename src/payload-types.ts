@@ -64,6 +64,7 @@ export type SupportedTimezones =
 export interface Config {
   auth: {
     users: UserAuthOperations;
+    agencies: AgencyAuthOperations;
     'payload-mcp-api-keys': PayloadMcpApiKeyAuthOperations;
   };
   blocks: {
@@ -208,6 +209,8 @@ export interface Config {
     benchmarkRuns: BenchmarkRun;
     contentEvents: ContentEvent;
     redirects: Redirect;
+    agencies: Agency;
+    submissionFiles: SubmissionFile;
     'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -248,6 +251,8 @@ export interface Config {
     benchmarkRuns: BenchmarkRunsSelect<false> | BenchmarkRunsSelect<true>;
     contentEvents: ContentEventsSelect<false> | ContentEventsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    agencies: AgenciesSelect<false> | AgenciesSelect<true>;
+    submissionFiles: SubmissionFilesSelect<false> | SubmissionFilesSelect<true>;
     'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -278,7 +283,7 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User | PayloadMcpApiKey;
+  user: User | Agency | PayloadMcpApiKey;
   jobs: {
     tasks: {
       ragSyncDoc: TaskRagSyncDoc;
@@ -293,6 +298,24 @@ export interface Config {
   };
 }
 export interface UserAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
+}
+export interface AgencyAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -12715,6 +12738,69 @@ export interface Redirect {
   createdAt: string;
 }
 /**
+ * Content agencies and their API keys. A key works only while the agency is active and before its expiry date.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "agencies".
+ */
+export interface Agency {
+  id: string;
+  name: string;
+  contactEmail: string;
+  /**
+   * Off: the key is refused at once, and waiting articles are not published.
+   */
+  active?: boolean | null;
+  /**
+   * The key is refused from this moment.
+   */
+  keyExpiresAt: string;
+  /**
+   * Calls to the agency API per hour.
+   */
+  hourlyLimit: number;
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  collection: 'agencies';
+}
+/**
+ * Images sent by agencies. Private: never shown on the site. Copied into Media when an article is accepted.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "submissionFiles".
+ */
+export interface SubmissionFile {
+  id: string;
+  agency: string | Agency;
+  /**
+   * The name the agency gave the file. Stored under a new name, so names never clash between agencies.
+   */
+  originalName?: string | null;
+  alt: string;
+  credit?: string | null;
+  licence: string;
+  showsPeople?: boolean | null;
+  consentConfirmed?: boolean | null;
+  /**
+   * Only clean files are copied into Media. Set by the scanner; an admin can set it by hand.
+   */
+  scanStatus: 'pending' | 'clean' | 'infected' | 'failed';
+  scanDetail?: string | null;
+  scannedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+}
+/**
  * API keys control which collections, resources, tools, and prompts MCP clients can access
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -12982,6 +13068,14 @@ export interface PayloadLockedDocument {
         value: string | Redirect;
       } | null)
     | ({
+        relationTo: 'agencies';
+        value: string | Agency;
+      } | null)
+    | ({
+        relationTo: 'submissionFiles';
+        value: string | SubmissionFile;
+      } | null)
+    | ({
         relationTo: 'payload-mcp-api-keys';
         value: string | PayloadMcpApiKey;
       } | null)
@@ -12994,6 +13088,10 @@ export interface PayloadLockedDocument {
     | {
         relationTo: 'users';
         value: string | User;
+      }
+    | {
+        relationTo: 'agencies';
+        value: string | Agency;
       }
     | {
         relationTo: 'payload-mcp-api-keys';
@@ -13012,6 +13110,10 @@ export interface PayloadPreference {
     | {
         relationTo: 'users';
         value: string | User;
+      }
+    | {
+        relationTo: 'agencies';
+        value: string | Agency;
       }
     | {
         relationTo: 'payload-mcp-api-keys';
@@ -17712,6 +17814,47 @@ export interface RedirectsSelect<T extends boolean = true> {
   type?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "agencies_select".
+ */
+export interface AgenciesSelect<T extends boolean = true> {
+  name?: T;
+  contactEmail?: T;
+  active?: T;
+  keyExpiresAt?: T;
+  hourlyLimit?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "submissionFiles_select".
+ */
+export interface SubmissionFilesSelect<T extends boolean = true> {
+  agency?: T;
+  originalName?: T;
+  alt?: T;
+  credit?: T;
+  licence?: T;
+  showsPeople?: T;
+  consentConfirmed?: T;
+  scanStatus?: T;
+  scanDetail?: T;
+  scannedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
