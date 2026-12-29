@@ -12,6 +12,7 @@ import {
 import { isServerWrite, serverContext } from './context'
 import { shownError } from './errors'
 import { convertArticle } from './markdown'
+import { HELD_FIELD, releaseHeldMedia } from './media'
 import { SUBMISSION_FILES, SUBMISSIONS } from './slugs'
 import { readStoredFile } from './storedFile'
 import type { AgencyContentOptions } from './types'
@@ -167,14 +168,18 @@ export const acceptSteps = async (
       const media = (await payload.create({
         ...as,
         collection: options.media.collection as never,
-        data: options.media.toData({
-          id,
-          alt: String(file.alt ?? ''),
-          credit: file.credit ?? null,
-          licence: String(file.licence ?? ''),
-          showsPeople: file.showsPeople === true,
-          consentConfirmed: file.consentConfirmed === true,
-        }) as never,
+        data: {
+          ...options.media.toData({
+            id,
+            alt: String(file.alt ?? ''),
+            credit: file.credit ?? null,
+            licence: String(file.licence ?? ''),
+            showsPeople: file.showsPeople === true,
+            consentConfirmed: file.consentConfirmed === true,
+          }),
+          // Hidden from visitors until the post is published (media.ts).
+          [HELD_FIELD]: submissionId,
+        } as never,
         file: { data, mimetype: String(file.mimeType), name: String(file.filename), size: data.byteLength },
       })) as Doc
       copied.set(id, String(media.id))
@@ -288,6 +293,7 @@ const finishByHand = async (req: PayloadRequest, options: AgencyContentOptions, 
     const post = (await req.payload.update({ collection: options.target.collection as never, id: postId, data: { _status: 'published' } as never, depth: 0, req: own, user: req.user, overrideAccess: false })) as Doc
     data.status = 'published'
     data.publishedUrl = options.publishedUrl?.(post) ?? null
+    await releaseHeldMedia(req.payload, options, String(original.id))
   }
   return data
 }

@@ -2,6 +2,7 @@ import type { CollectionAfterChangeHook, CollectionBeforeOperationHook, Collecti
 
 import { isAutomaticJob, isServerWrite, serverContext } from './context'
 import { shownError } from './errors'
+import { releaseHeldMedia } from './media'
 import { SKIP_SYNC, SOURCE_FIELD } from './review'
 import { SUBMISSIONS } from './slugs'
 import type { AgencyContentOptions } from './types'
@@ -11,12 +12,13 @@ type Doc = Record<string, any>
 export const LIVE_ADMIN_ONLY_MESSAGE = 'Only an admin signed in to the CMS can publish, unpublish, change the live version of or delete an article that came from an agency.'
 
 /** On the target collection: the agency article a draft came from. Set by the accept steps, never by hand. */
-export const sourceField = (): Field => ({
+export const sourceField = (options: AgencyContentOptions): Field => ({
   name: SOURCE_FIELD,
   type: 'relationship',
   relationTo: SUBMISSIONS as never,
   // Unique, for records that have one: a partial index made on init (ensureOnePostIndex in review.ts).
-  access: { create: ({ req }) => isServerWrite(req.context), update: () => false },
+  // Staff only: visitors neither see it nor filter by it (Payload refuses a where on a field they cannot read).
+  access: { read: ({ req }) => options.isStaff(req), create: ({ req }) => isServerWrite(req.context), update: () => false },
   admin: { position: 'sidebar', readOnly: true, description: 'Sent by an agency. Only an admin publishes it.' },
 })
 
@@ -92,13 +94,14 @@ export const syncPublished =
       req,
       context: serverContext(),
     })
+    await releaseHeldMedia(req.payload, options, String(sourceId))
     return doc
   }
 
 /** The target collection with the source field and both hooks. */
 export const withAgencyTarget = (collection: CollectionConfig, options: AgencyContentOptions): CollectionConfig => ({
   ...collection,
-  fields: [...collection.fields, sourceField()],
+  fields: [...collection.fields, sourceField(options)],
   hooks: {
     ...collection.hooks,
     beforeOperation: [...(collection.hooks?.beforeOperation ?? []), guardAgencyArticles(options)],

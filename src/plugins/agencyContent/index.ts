@@ -13,6 +13,7 @@ import { getTopics } from './endpoints/topics'
 import { processTask } from './automatic'
 import { agencyTasks } from './jobs'
 import { SUBMISSION_FILES } from './slugs'
+import { withAgencyMedia } from './media'
 import { withAgencyTarget } from './target'
 import { settingsOf, type AgencyContentOptions } from './types'
 import { agencyUsageCollection, limitCalls } from './usage'
@@ -48,7 +49,7 @@ export const agencyContentPlugin =
     let config: Config = {
       ...incoming,
       collections: [
-        ...existing.map((c) => (c.slug === options.target.collection ? withAgencyTarget(c, options) : c)),
+        ...existing.map((c) => (c.slug === options.target.collection ? withAgencyTarget(c, options) : c.slug === options.media.collection ? withAgencyMedia(c, options) : c)),
         agenciesCollection(options),
         submissionFilesCollection(options, usersSlug),
         submissionsCollection(options, usersSlug),
