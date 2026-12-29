@@ -110,6 +110,22 @@ The plan, as built:
 - The admins are emailed through SES (src/email/ses.ts) at every users record with the admin role.
 - Tests: tests/int/agencyAutomatic.int.spec.ts builds the endpoints with each combination and signs the agency in as Payload would (createPayloadRequest), then runs the real job through payload.jobs.run.
 
+### Review fixes (29 Dec 2026)
+
+An independent review (no code changes) found these; each was fixed with a test that failed first, and committed on its own.
+
+1. Publish guard. `?draft=true` with `_status: published` published an agency post for any author or content owner: Payload 3.84.1 saves a draft only when draft is set and the status is not published. The guard now uses Payload's own rule, and covers restoring a version to live (by the version's parent) and deletes. Tested through single and bulk REST, autosave, GraphQL and restore, for an author, a content owner and a staff API key.
+2. API keys in linked records. Payload decrypts a key on every read, also when the account is populated into another record, so admin reads of articles and files carried the agency's key, and decidedBy, updatedBy, authors, History, versions and MCP answers carried staff keys. On init the plugin adds a hook to every apiKey field: a linked read (currentDepth 2 or deeper) gets null. GraphQL fetches links as reads of their own, so it never returns a key at all; a direct REST read of the account still does. Checked through REST, GraphQL, versions, History, MCP and the logs.
+3. One post per article. A partial unique index on posts.agencySubmission (a plain unique field would be sparse, which still clashes on null), built on init; a failed build is logged and the CMS still starts. The accept steps reuse an existing post. Claims expire after 10 minutes unless renewed; the work holding one renews it before every step. "Finish now" lets an admin finish an accepted article with no post. Resends move the record in one atomic update, so only one of several at once lands, also with transactions off. Note: the test database had two posts for one article, left by the review's own forced-failure probe; they were removed before the index could be built.
+4. Scan results. The stored file cannot be replaced on update. Infected is final. A hand change to clean needs a reason; every hand change records who and when (server-written). With a scanner set up, no hand changes.
+5. Portability. payload-jobs-stats is closed by the plugin on init (moved out of src/access/internalCollections.ts); restore to live is in the plugin's guard. Tested on a Payload config with only the plugin and none of this site's rules, on its own database.
+6. Copied images. Media copied on accept is held (agencyHeldFor): for anyone but staff, media read access adds "not held", which also covers lists, reads by id, GraphQL and Payload's file route. Publishing the post (by an admin, the job or Finish now) releases them. The link on posts is staff-only.
+   - Would a public S3 bucket bypass this? Yes. The hold works only while files are served through Payload. If the media bucket allowed public reads, a held image's object would be readable at its S3 address (and next.config.ts allows direct S3 image addresses). In local development, media is stored in public/media, which Next serves directly at /media/<file>, so there too the file is reachable by address. Keep the media bucket private (no public policy, Block Public Access on) and serve files through /api/media/file.
+7. Image placement. A line holding only {{image:FILE_ID}} becomes the site's image block (here the posts Media block) at that point, pointing at the copy in media. The file must be in images; any other marker, a file placed twice, or a marker not alone on its line is 422. With manual publishing off, every listed image must be placed or be the cover.
+8. Text and files. HTML in any form (no space after the tag name, no closing bracket) is refused; any "![" is refused; fenced code blocks are refused with a clear 422 (the posts editor has none, so their text became paragraphs); the unsafe-link message names the whole link; a corrupt image with the right first bytes answers 415 (decoded with sharp before it is stored); an exact repeat is checked for unknown fields; JSON over 1 MB answers 413 request_too_large.
+
+Accepted, not fixed (review problem 7): the hourly limit counts per clock hour, so up to twice the limit can pass around the turn of an hour. Accepted for version 1.
+
 ## Env values needed
 
 | Name | Where it is set | Purpose |

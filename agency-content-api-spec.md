@@ -117,9 +117,15 @@ This is a separate upload collection because `media` is readable by anyone as so
 | Size | 5 MB per file. Comments in the repo mention a 6 MB request limit on the host. |
 | Access | Read: staff. Create, update and delete through generated routes: nobody. |
 
-Fields: `agency` (relationship, required, indexed), `alt` (required), `credit`, `licence` (required), `showsPeople` (checkbox), `consentConfirmed` (checkbox), `scanStatus` (`pending`, `clean`, `infected`, `failed`).
+Fields: `agency` (relationship, required, indexed), `alt` (required), `credit`, `licence` (required), `showsPeople` (checkbox), `consentConfirmed` (checkbox), `scanStatus` (`pending`, `clean`, `infected`, `failed`), and for hand changes `manualScanReason`, `manualScanBy`, `manualScanAt`.
 
 If `showsPeople` is true, `consentConfirmed` must also be true.
+
+The stored file can never be replaced after upload, by anyone. Scan results by hand:
+
+- `infected` can never be changed by hand.
+- Any other change to `clean` by hand needs a reason, and records who and when (set by the server).
+- Once a scanner is set up, scan results are not changed by hand at all.
 
 Check whether `s3Storage` can be registered twice in 3.84.1 with different buckets. If not, write these files with the AWS SDK and store the object key on a normal collection.
 
@@ -170,6 +176,10 @@ export const Submissions: CollectionConfig = {
 ```
 
 Make agency-supplied fields read-only for staff, so there is a true record of what was sent. Editing happens on the draft post. `feedback` is shown to the agency; `internalNotes` never is.
+
+As built, the record also keeps the review settings it arrived with (`approvalRequired`, `manualPublishRequired`), the published address (`publishedUrl`), an admin action `finishNow` (section 7.2), and a claim with an expiry (`acceptLock`, `acceptLockUntil`), all set by the server.
+
+An account's API key (an agency's or a staff user's) is never returned through a linked record: only a direct REST read of the account shows it, and GraphQL never does.
 
 ## 6. Endpoints
 
@@ -253,14 +263,19 @@ Rely on the unique index for two requests that arrive together. Catch the duplic
 }
 ```
 
-Codes: 400 bad request, 401 missing, inactive or expired key, 404 not found, 409 conflict, 413 file too large, 415 file type not allowed, 422 validation failed, 429 limit reached.
+Codes: 400 bad request, 401 missing, inactive or expired key, 404 not found, 409 conflict, 413 file too large (`file_too_large`) or JSON body over 1 MB (`request_too_large`), 415 file type not allowed or image unreadable, 422 validation failed, 429 limit reached. Also 503 `not_configured` when the private bucket is not set up, and 500 `server_error`.
+
+Unknown fields are refused with 400 on every request, an exact repeat included.
 
 ### Text rules
 
 - Convert Markdown on arrival to confirm that it works, using the approach in `scripts/test-markdown-paste.ts:80-84` with the `posts` editor config.
-- Refuse raw HTML and any link that is not `https`, `http`, `mailto` or `tel`.
+- Refuse raw HTML in any form (closed or not), and any link that is not `https`, `http`, `mailto` or `tel`.
+- Refuse fenced code blocks (```` ``` ```` or `~~~`): the posts editor has no code blocks. Inline code is fine.
 - Limit the body to 100,000 characters.
-- Refuse image links in Markdown. Images go in `images`, and an editor places them.
+- Refuse image links in Markdown (any `![`). Images go in `images`.
+- A line holding only `{{image:FILE_ID}}` places that image there: it becomes a Media block in the draft. The file must be listed in `images`. A marker for any other file, a file placed twice, or a marker not alone on its line is 422.
+- With `requireManualPublish` off, every image in `images` must be placed or be the `heroImage`, or the article is 422.
 
 ## 7. Review and publishing
 
@@ -287,6 +302,13 @@ These are plugin options set in code, not in the admin screen. An article follow
 
 The job has no signed-in user, so it uses `overrideAccess: true`. Only this job may publish without an admin. Leave `decidedBy` empty and set `decidedAt`.
 
+As built:
+
+- One submission has one post, ever: enforced by a unique index in the database, and the accept steps reuse a post an earlier run made.
+- Claims on an article expire after ten minutes, but never while the work holding them goes on: it renews them before every step.
+- An admin can finish an accepted article that has no post ("Finish now"); it is published too if it arrived with manual publishing off.
+- A resend moves the article in one atomic update, so of several at once only one lands, with or without transactions.
+
 With approval off, `in_review` and `changes_requested` are never used and `PUT` returns 409. Published articles cannot be changed through the API in version 1.
 
 ### 7.3 Admin path
@@ -312,11 +334,16 @@ Run this as the admin with `overrideAccess: false` and `user: req.user`. If `pos
 
 Accepting does not publish when `requireManualPublish` is on. Add a hook so that, apart from the job in 7.2, only an admin can publish or update the live version of a post that came from a submission. Today authors can publish when the review workflow is off. The wider review workflow can stay off for this trial.
 
+As built, "the live version" means any save that is not a real draft (a save with `draft` set but `_status: published` publishes, and counts), a restore of a version to live, an unpublish and a delete. The plugin enforces this itself, on any site.
+
+Images copied into `media` on accept stay hidden from visitors and agencies (lists, reads by id, GraphQL and Payload's file address) until the post is published. This holds only while files are served through Payload: a public bucket, or a folder the web server serves directly, would show them. The link from a post to its submission is readable by staff only.
+
 ## 8. Limits and scanning
 
-- **Per agency:** count calls per hour against `hourlyLimit` in a shared store such as MongoDB, not in server memory.
+- **Per agency:** count calls per hour against `hourlyLimit` in a shared store such as MongoDB, not in server memory. As built, the window is the clock hour, so up to twice the limit can pass around the turn of an hour; accepted for version 1.
 - **Per IP address:** add a limit at the network edge, for example AWS WAF.
-- **Scanning:** scan each file in the private bucket and update `scanStatus`. GuardDuty Malware Protection for S3 is one option. Until scanning is live, only an admin may mark a file `clean`. The plugin must refuse to start with `requireApproval` off unless scanning is configured.
+- **Scanning:** scan each file in the private bucket and update `scanStatus`. GuardDuty Malware Protection for S3 is one option. Until scanning is live, only an admin may mark a file `clean`, with a reason (section 5.2). The plugin must refuse to start with `requireApproval` off unless scanning is configured. A missing, unknown or failed result is never treated as clean; a scan that never finishes is failed after an hour.
+- **Payload internals the plugin brings:** the `payload-jobs-stats` global that its scheduled tasks add is closed to the API by the plugin itself.
 - **Clean-up:** delete files not linked to a submission after 7 days.
 
 ## 9. Tests that must pass
