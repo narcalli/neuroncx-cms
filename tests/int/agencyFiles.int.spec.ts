@@ -251,7 +251,7 @@ describe('agency keys and files', () => {
       const inPerson = { ...admin, collection: 'users', _strategy: 'local-jwt' }
       const author = { ...inPerson, role: 'author' }
       await expect(payload.update({ collection: 'submissionFiles', id: fileA.id, data: { scanStatus: 'clean' } as never, user: author as never, overrideAccess: false })).rejects.toMatchObject({ name: 'Forbidden' })
-      const marked = (await payload.update({ collection: 'submissionFiles', id: fileA.id, data: { scanStatus: 'clean', alt: 'Changed', agency: agencyB.id } as never, user: inPerson as never, overrideAccess: false })) as Doc
+      const marked = (await payload.update({ collection: 'submissionFiles', id: fileA.id, data: { scanStatus: 'clean', manualScanReason: 'Checked by hand for the test.', alt: 'Changed', agency: agencyB.id } as never, user: inPerson as never, overrideAccess: false })) as Doc
       expect(marked.scanStatus).toBe('clean')
       expect(marked.alt).toBe(good.alt)
       expect(String(typeof marked.agency === 'object' ? marked.agency.id : marked.agency)).toBe(String(agencyA.id))

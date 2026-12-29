@@ -64,7 +64,7 @@ describe('agency articles: the admin path', () => {
     expect(res.status).toBe(201)
     return String(res.body.id)
   }
-  const clean = (id: string) => payload.update({ collection: 'submissionFiles', id, data: { scanStatus: 'clean' } as never, user: person(admin) as never, overrideAccess: false })
+  const clean = (id: string) => payload.update({ collection: 'submissionFiles', id, data: { scanStatus: 'clean', manualScanReason: 'Checked by hand for the test.' } as never, user: person(admin) as never, overrideAccess: false })
   const send = async (ref: string, files: { hero?: string; images?: string[] } = {}) => {
     const res = await rest('POST', 'v1/agency/submissions', key, {
       externalRef: ref,

@@ -1406,9 +1406,15 @@ export interface SubmissionFile {
   showsPeople?: boolean | null;
   consentConfirmed?: boolean | null;
   /**
-   * Only clean files are copied into Media. Set by the scanner; an admin can set it by hand.
+   * Only clean files are copied into Media. Set by the scanner. Until a scanner is set up an admin can set it by hand, with a reason for clean; infected is final.
    */
   scanStatus: 'pending' | 'clean' | 'infected' | 'failed';
+  /**
+   * Needed to mark the file clean by hand.
+   */
+  manualScanReason?: string | null;
+  manualScanBy?: (string | null) | User;
+  manualScanAt?: string | null;
   scanDetail?: string | null;
   scannedAt?: string | null;
   updatedAt: string;
@@ -17951,6 +17957,9 @@ export interface SubmissionFilesSelect<T extends boolean = true> {
   showsPeople?: T;
   consentConfirmed?: T;
   scanStatus?: T;
+  manualScanReason?: T;
+  manualScanBy?: T;
+  manualScanAt?: T;
   scanDetail?: T;
   scannedAt?: T;
   updatedAt?: T;

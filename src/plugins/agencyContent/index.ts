@@ -49,7 +49,7 @@ export const agencyContentPlugin =
       collections: [
         ...existing.map((c) => (c.slug === options.target.collection ? withAgencyTarget(c, options) : c)),
         agenciesCollection(options),
-        submissionFilesCollection(options),
+        submissionFilesCollection(options, usersSlug),
         submissionsCollection(options, usersSlug),
         agencyUsageCollection(),
       ],
