@@ -10,7 +10,10 @@ import { Page, Post } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 import { pagePath } from '@/collections/Pages/nesting'
 import { revalidateOnSite } from '@/hooks/revalidateOnSite'
+import { agencyContentPlugin, type AgencyContentOptions } from './agencyContent'
+import { neuroncxAgencyOptions } from './agencyContent/neuroncx'
 import { apiKeysDraftOnlyPlugin } from './apiKeysDraftOnly'
+import { staffOnlyDefaultsPlugin } from './staffOnlyDefaults'
 import { adminInPerson, ownerOrAdminInPerson } from '@/access/adminInPerson'
 import { keepOneDestination, validateRedirectDestination } from '@/redirects/destination'
 
@@ -47,7 +50,12 @@ const mcpKeysOnlyForMcp: Plugin = (config) => ({
   },
 })
 
-export const plugins: Plugin[] = [
+/**
+ * The site's plugins. The agency settings can be changed for a test that
+ * runs the whole app another way (both review settings off); the site
+ * itself always uses its own (src/plugins/agencyContent/neuroncx.ts).
+ */
+export const sitePlugins = (agency: Partial<AgencyContentOptions> = {}): Plugin[] => [
   // Pillar and cluster pages: each page's parent and stored breadcrumbs
   // (src/collections/Pages/nesting.ts). The fields are defined in Pages.
   nestedDocsPlugin({
@@ -120,9 +128,10 @@ export const plugins: Plugin[] = [
     // create one and link it to any user, an admin included, and MCP requests
     // run as the linked user: harmless while MCP only reads, an escalation the
     // day it can write. The MCP endpoint looks keys up itself, unaffected.
+    // unlock too: the plugin hands this over with Payload's default, anyone signed in.
     overrideApiKeyCollection: (collection) => ({
       ...collection,
-      access: { ...collection.access, read: adminInPerson, create: adminInPerson, update: adminInPerson, delete: adminInPerson },
+      access: { ...collection.access, read: adminInPerson, create: adminInPerson, update: adminInPerson, delete: adminInPerson, unlock: adminInPerson },
     }),
     collections: {
       pages: {
@@ -146,7 +155,13 @@ export const plugins: Plugin[] = [
     },
   }),
   mcpKeysOnlyForMcp,
+  // Agencies send articles and images with their own keys (agency-content-api-spec.md).
+  // Before the two below, so its collections get the key and staff-only rules too.
+  agencyContentPlugin({ ...neuroncxAgencyOptions(), ...agency }),
   // Last, so it reaches every collection with drafts, including any a plugin
   // above adds: API keys save drafts but never publish.
   apiKeysDraftOnlyPlugin,
+  staffOnlyDefaultsPlugin,
 ]
+
+export const plugins: Plugin[] = sitePlugins()

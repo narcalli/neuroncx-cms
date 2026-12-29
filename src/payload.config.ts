@@ -2,7 +2,7 @@ import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { s3Storage } from '@payloadcms/storage-s3'
 import sharp from 'sharp'
 import path from 'path'
-import { buildConfig, PayloadRequest } from 'payload'
+import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
@@ -33,7 +33,8 @@ import { Header } from './Header/config'
 import { SiteSettings } from './SiteSettings/config'
 import { WhatsappLists } from './WhatsappLists/config'
 import { ContentStandards } from './ContentStandards/config'
-import { plugins } from './plugins'
+import type { AgencyContentOptions } from './plugins/agencyContent'
+import { sitePlugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 import { withRag } from './rag/with-rag'
@@ -44,13 +45,19 @@ import { serializeTransactionCalls } from './db/serializeTransactionCalls'
 import { EnquiryReads } from './collections/EnquiryReads'
 import { applyReview } from './review'
 import { withJobsAccess } from './access/jobsCollection'
+import { jobsAccess } from './access/jobsRun'
 import { restrictInternalCollections } from './access/internalCollections'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-// Payload's own collections get their access after the build (src/access/internalCollections.ts).
-export default restrictInternalCollections(buildConfig({
+/**
+ * The site's config. agency changes the agency content settings, for tests
+ * that run the whole app with them changed; the site uses buildSiteConfig().
+ * Payload's own collections get their access after the build
+ * (src/access/internalCollections.ts).
+ */
+export const buildSiteConfig = (agency: Partial<AgencyContentOptions> = {}) => restrictInternalCollections(buildConfig({
   admin: {
     components: {
       // The review queue (src/review/ReviewQueue.tsx), linked from the nav.
@@ -133,7 +140,7 @@ export default restrictInternalCollections(buildConfig({
       bucket: process.env.S3_BUCKET || '',
       disableLocalStorage: true,
     }),
-    ...plugins,
+    ...sitePlugins(agency),
   ],
   secret: process.env.PAYLOAD_SECRET,
   sharp,
@@ -141,17 +148,11 @@ export default restrictInternalCollections(buildConfig({
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   jobs: {
-    access: {
-      run: ({ req }: { req: PayloadRequest }): boolean => {
-        if (req.user) return true
-        const secret = process.env.CRON_SECRET
-        if (!secret) return false
-        const authHeader = req.headers.get('authorization')
-        return authHeader === `Bearer ${secret}`
-      },
-    },
+    access: jobsAccess,
     tasks: [ragSyncDocTask, ragPurgeDocTask],
     // No creating, editing or deleting jobs through the API (src/access/jobsCollection.ts).
     jobsCollectionOverrides: ({ defaultJobsCollection }) => withJobsAccess(defaultJobsCollection),
   },
 }))
+
+export default buildSiteConfig()

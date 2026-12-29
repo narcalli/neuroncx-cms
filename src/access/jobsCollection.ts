@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { isStaff } from './staff'
+
 /**
  * Access for Payload's jobs collection (payload-jobs), which has none of its
  * own, so by default anyone signed in, API keys included, could create, edit
@@ -8,7 +10,7 @@ import type { CollectionConfig } from 'payload'
  * draft-only rule, the review workflow and the benchmark gate's roles.
  *
  * Through the API (REST, GraphQL, or the Local API with overrideAccess:
- * false) jobs can now only be read, by someone signed in: the admin's
+ * false) jobs can now only be read, by staff (./staff.ts): the admin's
  * schedule drawer lists upcoming schedules that way. Payload's own job
  * system (scheduling, the knowledge base sync, running jobs, cancelling a
  * schedule) writes through the Local API with access overridden, so it is
@@ -18,7 +20,7 @@ export const withJobsAccess = (jobs: CollectionConfig): CollectionConfig => ({
   ...jobs,
   access: {
     ...jobs.access,
-    read: ({ req }) => Boolean(req.user),
+    read: ({ req }) => isStaff(req),
     create: () => false,
     update: () => false,
     delete: () => false,

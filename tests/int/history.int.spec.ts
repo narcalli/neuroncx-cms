@@ -163,8 +163,9 @@ describe('who saved', () => {
   it('keeps both fields away from visitors and out of editors\' hands', () => {
     for (const f of historyFields() as any[]) {
       expect(f.access.read({ req: { user: null } })).toBe(false)
-      expect(f.access.read({ req: { user: { id: 'u1' } } })).toBe(true)
-      expect(f.access.update({ req: { user: { id: 'u1' } } })).toBe(false)
+      expect(f.access.read({ req: { user: { id: 'u1', collection: 'users' } } })).toBe(true)
+      expect(f.access.read({ req: { user: { id: 'a1', collection: 'agencies' } } })).toBe(false)
+      expect(f.access.update({ req: { user: { id: 'u1', collection: 'users' } } })).toBe(false)
     }
   })
 })

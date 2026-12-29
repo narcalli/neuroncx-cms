@@ -203,7 +203,7 @@ describe('pending rows', () => {
 
   it('reach signed-in readers (and so draft preview) and server code, never anonymous API readers', () => {
     const read = (req: object) => hidePendingRowsFromVisitors({ doc, req } as any) as any
-    expect(read({ user: { id: 'u1' }, payloadAPI: 'REST' }).episodePoints).toHaveLength(3)
+    expect(read({ user: { id: 'u1', collection: 'users' }, payloadAPI: 'REST' }).episodePoints).toHaveLength(3)
     expect(read({ payloadAPI: 'local' }).episodePoints).toHaveLength(3)
     expect(read({ payloadAPI: 'REST' }).episodePoints).toHaveLength(2)
     expect(read({ payloadAPI: 'GraphQL' }).stats).toEqual([])

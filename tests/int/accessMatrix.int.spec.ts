@@ -25,8 +25,9 @@ const EXPECTED: Record<string, Row> = {
   // Wave 3: no key deletes anything in a collection this config defines (src/plugins/apiKeysDraftOnly.ts).
   'pages': { nobody: 'nwnn', author: 'yyyy', authorKey: 'yyyn', owner: 'yyyy', admin: 'yyyy', adminKey: 'yyyn' },
   'posts': { nobody: 'nwnn', author: 'yyyy', authorKey: 'yyyn', owner: 'yyyy', admin: 'yyyy', adminKey: 'yyyn' },
-  // Fixed: a key uploads images only (checked by content) and never replaces or deletes; reading stays open.
-  'media': { nobody: 'nynn', author: 'yyyy', authorKey: 'yynn', owner: 'yyyy', admin: 'yyyy', adminKey: 'yynn' },
+  // Fixed: a key uploads images only (checked by content) and never replaces or deletes. Reading is open,
+  // except images copied from an agency article until its post is published (src/plugins/agencyContent/media.ts).
+  'media': { nobody: 'nwnn', author: 'yyyy', authorKey: 'yynn', owner: 'yyyy', admin: 'yyyy', adminKey: 'yynn' },
   'categories': { nobody: 'nynn', author: 'yyyy', authorKey: 'yyyn', owner: 'yyyy', admin: 'yyyy', adminKey: 'yyyn' },
   'features': { nobody: 'nwnn', author: 'yyyy', authorKey: 'yyyn', owner: 'yyyy', admin: 'yyyy', adminKey: 'yyyn' },
   // Wave 1: only an admin signed in as themselves creates users; a key never does.
@@ -60,6 +61,14 @@ const EXPECTED: Record<string, Row> = {
   // Fixed (wave 3): MCP keys run as the user they link to, so an admin in person only, never a key.
   'payload-mcp-api-keys': { nobody: 'nnnn', author: 'nnnn', authorKey: 'nnnn', owner: 'nnnn', admin: 'yyyy', adminKey: 'nnnn' },
   'payload-kv': { nobody: 'nnnn', author: 'nnnn', authorKey: 'nnnn', owner: 'nnnn', admin: 'nnnn', adminKey: 'nnnn' },
+  // Agency content API: agencies and their keys are an admin's, in person; a key never reads one, its own included.
+  'agencies': { nobody: 'nnnn', author: 'nnnn', authorKey: 'nnnn', owner: 'nnnn', admin: 'yyyy', adminKey: 'nnnn' },
+  // Agency files: staff read; only the server creates and deletes; an admin in person may set the scan result.
+  'submissionFiles': { nobody: 'nnnn', author: 'nynn', authorKey: 'nynn', owner: 'nynn', admin: 'nyyn', adminKey: 'nynn' },
+  // Agency articles: staff read; only the server creates them; an admin in person decides and may delete.
+  'submissions': { nobody: 'nnnn', author: 'nynn', authorKey: 'nynn', owner: 'nynn', admin: 'nyyy', adminKey: 'nynn' },
+  // Agency call counts for the hourly limit: written by the server only, never read through the API.
+  'agencyUsage': { nobody: 'nnnn', author: 'nnnn', authorKey: 'nnnn', owner: 'nnnn', admin: 'nnnn', adminKey: 'nnnn' },
   // Fixed 279da24: read only through the API (src/access/jobsCollection.ts).
   'payload-jobs': { nobody: 'nnnn', author: 'nynn', authorKey: 'nynn', owner: 'nynn', admin: 'nynn', adminKey: 'nynn' },
   // Fixed (wave 3): people only, never a key (src/access/internalCollections.ts).
@@ -81,6 +90,8 @@ const EXPECTED_GLOBALS: Record<string, Row> = {
   'whatsappLists': { nobody: 'yn', author: 'yn', authorKey: 'yn', owner: 'yy', admin: 'yy', adminKey: 'yn' },
   // Fixed (wave 3): it holds the review switch and the gates, so an admin in person only, never a key.
   'contentStandards': { nobody: 'nn', author: 'yn', authorKey: 'yn', owner: 'yn', admin: 'yy', adminKey: 'yn' },
+  // Fixed 29 Dec 2026: added by Payload once a task runs on a schedule; written by Payload's scheduler only.
+  'payload-jobs-stats': { nobody: 'nn', author: 'nn', authorKey: 'nn', owner: 'nn', admin: 'nn', adminKey: 'nn' },
 }
 
 const base = { id: '000000000000000000000001', email: 'zz-matrix@example.test', collection: 'users' }
@@ -138,6 +149,75 @@ describe('the access matrix', () => {
       }
     }
     expect(actual).toEqual(EXPECTED_GLOBALS)
+  })
+})
+
+/**
+ * An account from an auth collection other than users (agency keys, later)
+ * is not staff (src/access/staff.ts): on every collection and global, every
+ * rule gives it exactly what it gives nobody. readVersions and unlock
+ * included, which Payload otherwise opens to anyone signed in
+ * (src/plugins/staffOnlyDefaults.ts). unlock is only an operation on auth
+ * collections, so it is compared there.
+ */
+describe('accounts outside users', () => {
+  let payload: Payload
+  beforeAll(async () => {
+    vi.stubEnv('ENQUIRY_SECRET', 'zz-matrix-secret')
+    payload = await getPayload({ config: await config })
+  })
+  afterAll(() => vi.unstubAllEnvs())
+
+  const OUTSIDERS: Record<string, unknown> = {
+    agencyKey: { id: '000000000000000000000002', collection: 'agencies', _strategy: 'api-key' },
+    agencySession: { id: '000000000000000000000002', collection: 'agencies', _strategy: 'local-jwt' },
+    // With a role field of its own, which must not count either.
+    agencyAdmin: { id: '000000000000000000000002', collection: 'agencies', role: 'admin', _strategy: 'local-jwt' },
+    mcpKeyRecord: { id: '000000000000000000000003', collection: 'payload-mcp-api-keys', _strategy: 'api-key' },
+  }
+  const COLLECTION_OPS = ['create', 'read', 'update', 'delete', 'readVersions', 'admin'] as const
+  const answers = async (access: Record<string, ((a: unknown) => unknown) | undefined>, ops: readonly string[], user: unknown) => {
+    const req = await createLocalReq({ user: user as never }, payload)
+    const out: Record<string, unknown> = {}
+    for (const op of ops) if (access[op]) out[op] = await access[op]!({ req, data: {} })
+    return out
+  }
+
+  it('gives them what nobody gets, on every collection', async () => {
+    const differ: string[] = []
+    for (const c of payload.config.collections) {
+      const access = c.access as Record<string, (a: unknown) => unknown>
+      const ops = c.auth ? [...COLLECTION_OPS, 'unlock'] : COLLECTION_OPS
+      const nobody = await answers(access, ops, null)
+      for (const [who, user] of Object.entries(OUTSIDERS)) {
+        const got = await answers(access, ops, user)
+        for (const op of ops) if (JSON.stringify(got[op]) !== JSON.stringify(nobody[op])) differ.push(`${c.slug}.${op} for ${who}`)
+      }
+    }
+    expect(differ).toEqual([])
+  })
+
+  it('gives them what nobody gets, on every global', async () => {
+    for (const g of payload.config.globals) {
+      const access = g.access as Record<string, (a: unknown) => unknown>
+      const nobody = await answers(access, ['read', 'update', 'readVersions'], null)
+      for (const [who, user] of Object.entries(OUTSIDERS)) expect(await answers(access, ['read', 'update', 'readVersions'], user), `${g.slug} for ${who}`).toEqual(nobody)
+    }
+  })
+
+  it('sets a staff-only readVersions on every collection with versions, and staff keep it', async () => {
+    const versioned = payload.config.collections.filter((c) => c.versions)
+    expect(versioned.length).toBeGreaterThan(10)
+    const author = { ...base, role: 'author', _strategy: 'local-jwt' }
+    const authorKey = { ...author, _strategy: 'api-key' }
+    for (const c of versioned) {
+      const readVersions = c.access.readVersions as (a: unknown) => unknown
+      expect(readVersions, `${c.slug} has no readVersions`).toBeTypeOf('function')
+      for (const [user, may] of [[null, false], [author, true], [authorKey, true], [OUTSIDERS.agencyKey, false]] as const) {
+        const req = await createLocalReq({ user: user as never }, payload)
+        expect(Boolean(await readVersions({ req })), `${c.slug} readVersions for ${JSON.stringify(user)}`).toBe(may)
+      }
+    }
   })
 })
 

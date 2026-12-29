@@ -1,6 +1,7 @@
 import type { Access, CollectionBeforeOperationHook, CollectionConfig, Plugin } from 'payload'
 
 import { isApiKeyRequest } from '@/access/apiKeyRequest'
+import { isStaff } from '@/access/staff'
 import { unpublishOnlyCollection, unpublishOnlyGlobal } from '@/access/unpublishOnly'
 import { publishStatusField } from '@/fields/publishStatus'
 import { isUnpublish, targetsLiveEntry } from '@/review/unpublish'
@@ -14,12 +15,13 @@ const hasDrafts = (c: CollectionConfig): boolean =>
 /**
  * No API key deletes anything. Deleting is never a draft: a key could remove
  * a published page or the media a live page shows, at once. Otherwise the
- * collection's own rule (Payload's default, anyone signed in, when it has none).
+ * collection's own rule, or staff (src/access/staff.ts) when it has none:
+ * Payload's own default would let anyone signed in.
  */
 const noDeleteWithKey =
   (own: Access | undefined): Access =>
   async (args) =>
-    !isApiKeyRequest(args.req) && (own ? await own(args) : Boolean(args.req.user))
+    !isApiKeyRequest(args.req) && (own ? await own(args) : isStaff(args.req))
 
 /** beforeOperation: no API key unpublishes a live entry, one at a time or from a list. */
 const noUnpublishWithKey: CollectionBeforeOperationHook = async ({ args, collection, operation, req }) => {

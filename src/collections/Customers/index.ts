@@ -11,6 +11,7 @@ import type {
 import { checkbox as validateCheckbox, text as validateText } from 'payload/shared'
 
 import { authenticated } from '../../access/authenticated'
+import { isStaff } from '../../access/staff'
 import { seoTab } from '../../fields/seo'
 import { articleLexical, storyLexical } from '../../fields/storyLexical'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
@@ -51,10 +52,10 @@ const slugRule: Validate = (value, options) => {
 // The Story tab's fields only appear for a customer with its own page.
 const whenOwnPage = { condition: (data: { hasOwnPage?: boolean }) => Boolean(data?.hasOwnPage) }
 
-// Logged-in users see everything. Visitors see published customers that are
-// not marked past.
-const publishedAndCurrent: Access = ({ req: { user } }) => {
-  if (user) return true
+// Staff see everything. Visitors, and any other signed-in account, see
+// published customers that are not marked past.
+const publishedAndCurrent: Access = ({ req }) => {
+  if (isStaff(req)) return true
   const where: Where = {
     and: [{ _status: { equals: 'published' } }, { status: { not_equals: 'past' } }],
   }
@@ -90,7 +91,7 @@ export const stripForVisitors = (input: Record<string, any>) => {
 }
 
 const realNameForVisitors: CollectionAfterReadHook = ({ doc, req }) => {
-  if (req.user || req.payloadAPI === 'local') return doc
+  if (isStaff(req) || req.payloadAPI === 'local') return doc
   return stripForVisitors(doc)
 }
 
@@ -113,7 +114,7 @@ const touchesProtected = (where: unknown): boolean => {
 // For visitors: a search on a hidden field only matches customers with Show
 // real name on, and sorting by a hidden field is ignored.
 const noInferenceForVisitors: CollectionBeforeOperationHook = ({ args, operation, req }) => {
-  if (req.user || req.payloadAPI === 'local' || (operation !== 'read' && operation !== 'count')) return args
+  if (isStaff(req) || req.payloadAPI === 'local' || (operation !== 'read' && operation !== 'count')) return args
   // A lookup by id has neither where nor sort; a list or count may have both.
   const a = args as { where?: Where; sort?: string | string[] }
   if (a.where && touchesProtected(a.where)) {
@@ -129,16 +130,16 @@ const noInferenceForVisitors: CollectionBeforeOperationHook = ({ args, operation
 }
 
 /**
- * The client name and the admin title are for people signed in to the CMS
- * only. Field read access leaves them out of every visitor read (REST,
+ * The client name and the admin title are for CMS staff only (src/access/staff.ts).
+ * Field read access leaves them out of every visitor read (REST,
  * GraphQL, populated relationships, page blocks) and Payload refuses a
  * visitor's where on them. It does not check sort, so that is dropped here.
  */
-const signedIn = ({ req: { user } }: { req: PayloadRequest }): boolean => Boolean(user)
+const signedIn = ({ req }: { req: PayloadRequest }): boolean => isStaff(req)
 const PRIVATE = new Set(['clientName', 'adminTitle'])
 
 const noPrivateSortForVisitors: CollectionBeforeOperationHook = ({ args, operation, req }) => {
-  if (req.user || req.payloadAPI === 'local' || operation !== 'read') return args
+  if (isStaff(req) || req.payloadAPI === 'local' || operation !== 'read') return args
   const a = args as { sort?: string | string[] }
   if (a.sort) {
     const keys = (Array.isArray(a.sort) ? a.sort : String(a.sort).split(','))

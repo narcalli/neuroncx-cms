@@ -86,13 +86,13 @@ describe('access', () => {
   })
 
   it('lets logged-in users read everything', async () => {
-    expect(await access.read!({ req: { user: { id: '1' } } } as any)).toBe(true)
+    expect(await access.read!({ req: { user: { id: '1', collection: 'users' } } } as any)).toBe(true)
   })
 
   it('needs a login to create, update and delete', async () => {
     for (const op of ['create', 'update', 'delete'] as const) {
       expect(await access[op]!({ req: { user: null } } as any)).toBe(false)
-      expect(await access[op]!({ req: { user: { id: '1' } } } as any)).toBe(true)
+      expect(await access[op]!({ req: { user: { id: '1', collection: 'users' } } } as any)).toBe(true)
     }
   })
 })

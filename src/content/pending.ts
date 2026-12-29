@@ -1,5 +1,7 @@
 import type { CollectionAfterReadHook, FieldHook, PayloadRequest } from 'payload'
 
+import { isStaff } from '@/access/staff'
+
 /**
  * Rows marked Pending (a `pending` checkbox, such as an episode point or a
  * stat not yet confirmed) are kept for editors and shown with a Pending tag in
@@ -24,9 +26,10 @@ const strip = (value: unknown): unknown => {
 /** The document without its pending rows, in every array at any depth. */
 export const withoutPendingRows = <T>(doc: T): T => strip(doc) as T
 
-// Who gets pending rows: signed-in readers (the website's draft preview) and
-// server code on the Local API, so a read and save never loses one.
-const seesPending = (req: PayloadRequest) => Boolean(req.user) || req.payloadAPI === 'local'
+// Who gets pending rows: staff (the website's draft preview signs in as a
+// users record) and server code on the Local API, so a read and save never
+// loses one.
+const seesPending = (req: PayloadRequest) => isStaff(req) || req.payloadAPI === 'local'
 
 /**
  * afterRead: visitors reading through the API (the website outside draft

@@ -2,6 +2,7 @@ import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, Field, Payl
 import { ValidationError } from 'payload'
 
 import { contentOwnerOrAdmin } from '@/access/contentOwnerOrAdmin'
+import { isStaff } from '@/access/staff'
 import { writeContentEvent } from '@/lifecycle/benchmarkGate'
 import { contentHash } from '@/lifecycle/contentHash'
 
@@ -23,10 +24,10 @@ export const benchmarkStatusField = (): UIField => ({
  * by a content owner or admin, with a reason, and tied to the content it was
  * granted for (gateOverrideHash), so editing the content ends it. Logged in
  * History. Built but not applied while the gate only warns. Read only by
- * signed-in users: the reason is an internal note, and the public API serves
+ * staff: the reason is an internal note, and the public API serves
  * the published entry to visitors.
  */
-const signedIn = ({ req: { user } }: { req: PayloadRequest }): boolean => Boolean(user)
+const signedIn = ({ req }: { req: PayloadRequest }): boolean => isStaff(req)
 
 export const gateOverrideFields = (): Field[] => [
   {

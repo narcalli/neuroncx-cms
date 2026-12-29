@@ -10,9 +10,10 @@
 import type { Access, SanitizedConfig } from 'payload'
 
 import { isApiKeyRequest } from './apiKeyRequest'
+import { isStaff } from './staff'
 
-/** Someone signed in as themselves: never a key. */
-const personSignedIn: Access = ({ req }) => Boolean(req.user) && !isApiKeyRequest(req)
+/** Staff signed in as themselves: never a key, never another auth collection. */
+const personSignedIn: Access = ({ req }) => isStaff(req) && !isApiKeyRequest(req)
 
 /** Only within what the collection's own rule allows, and never for a key. */
 const personWithin =
@@ -25,7 +26,8 @@ const personWithin =
 const RULES: Record<string, (access: Record<string, Access | undefined>) => Record<string, Access>> = {
   // "Being edited by": the admin creates and clears these for the person editing.
   'payload-locked-documents': () => ({ create: personSignedIn, read: personSignedIn, update: personSignedIn, delete: personSignedIn }),
-  'payload-folders': () => ({ create: personSignedIn, read: personSignedIn, update: personSignedIn, delete: personSignedIn }),
+  // readVersions too: Payload sets anyone signed in, though folders have no versions today.
+  'payload-folders': () => ({ create: personSignedIn, read: personSignedIn, update: personSignedIn, delete: personSignedIn, readVersions: personSignedIn }),
   // One's own preferences only: Payload limits reading and deleting to them, and now changing too.
   'payload-preferences': (access) => ({
     create: personSignedIn,

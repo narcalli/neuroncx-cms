@@ -36,7 +36,8 @@ describe('crmFeatures read access', () => {
     expect(visible).toEqual(['Live, published', 'Pilot, published'])
   })
 
-  it('gives a logged-in request everything', () => {
-    expect(read({ id: 'editor', email: 'editor@example.com' })).toBe(true)
+  it('gives staff everything, and another signed-in account only what a visitor gets', () => {
+    expect(read({ id: 'editor', email: 'editor@example.com', collection: 'users' })).toBe(true)
+    expect(read({ id: 'agency', collection: 'agencies' })).toEqual(read(null))
   })
 })

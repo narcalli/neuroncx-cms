@@ -107,11 +107,11 @@ const keepCleanSource: CollectionBeforeChangeHook = ({ data, operation }) =>
  * Whether an enquiry came through the website. The website's enquiry route
  * sends ENQUIRY_SECRET (the same value on both sides) in this header, so a
  * bot posting straight to /api/enquiries cannot skip the website's checks.
- * With no secret set here, every request counts, as before.
+ * With no secret set here, nothing counts: the form is refused until it is set.
  */
 export const fromWebsite = (headers: Headers): boolean => {
   const secret = process.env.ENQUIRY_SECRET
-  if (!secret) return true
+  if (!secret) return false
   const given = Buffer.from(headers.get('x-enquiry-secret') ?? '')
   const expected = Buffer.from(secret)
   return given.length === expected.length && timingSafeEqual(given, expected)
@@ -126,7 +126,8 @@ export const Enquiries: CollectionConfig = {
   // (each one also creates an NCX lead and sends an email).
   access: {
     // The website's contact form (neuroncx-website src/app/(frontend)/api/enquiry),
-    // or an admin. Open to anyone until ENQUIRY_SECRET is set.
+    // with ENQUIRY_SECRET, or an admin. Refused to everyone else, and to the
+    // form too while ENQUIRY_SECRET is unset.
     create: (args) => fromWebsite(args.req.headers) || adminInPerson(args),
     read: adminInPerson,
     update: adminInPerson,

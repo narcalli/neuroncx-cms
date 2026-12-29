@@ -64,6 +64,7 @@ export type SupportedTimezones =
 export interface Config {
   auth: {
     users: UserAuthOperations;
+    agencies: AgencyAuthOperations;
     'payload-mcp-api-keys': PayloadMcpApiKeyAuthOperations;
   };
   blocks: {
@@ -208,6 +209,10 @@ export interface Config {
     benchmarkRuns: BenchmarkRun;
     contentEvents: ContentEvent;
     redirects: Redirect;
+    agencies: Agency;
+    submissionFiles: SubmissionFile;
+    submissions: Submission;
+    agencyUsage: AgencyUsage;
     'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -248,6 +253,10 @@ export interface Config {
     benchmarkRuns: BenchmarkRunsSelect<false> | BenchmarkRunsSelect<true>;
     contentEvents: ContentEventsSelect<false> | ContentEventsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    agencies: AgenciesSelect<false> | AgenciesSelect<true>;
+    submissionFiles: SubmissionFilesSelect<false> | SubmissionFilesSelect<true>;
+    submissions: SubmissionsSelect<false> | SubmissionsSelect<true>;
+    agencyUsage: AgencyUsageSelect<false> | AgencyUsageSelect<true>;
     'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -266,6 +275,7 @@ export interface Config {
     siteSettings: SiteSetting;
     whatsappLists: WhatsappList;
     contentStandards: ContentStandard;
+    'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
@@ -273,16 +283,20 @@ export interface Config {
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     whatsappLists: WhatsappListsSelect<false> | WhatsappListsSelect<true>;
     contentStandards: ContentStandardsSelect<false> | ContentStandardsSelect<true>;
+    'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User | PayloadMcpApiKey;
+  user: User | Agency | PayloadMcpApiKey;
   jobs: {
     tasks: {
       ragSyncDoc: TaskRagSyncDoc;
       ragPurgeDoc: TaskRagPurgeDoc;
+      agencyScanFiles: TaskAgencyScanFiles;
+      agencyCleanUp: TaskAgencyCleanUp;
+      agencyProcessSubmission: TaskAgencyProcessSubmission;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -293,6 +307,24 @@ export interface Config {
   };
 }
 export interface UserAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
+}
+export interface AgencyAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -1040,6 +1072,10 @@ export interface Post {
   readyForReview?: boolean | null;
   reviewRequestedBy?: (string | null) | User;
   reviewRequestedAt?: string | null;
+  /**
+   * Sent by an agency. Only an admin publishes it.
+   */
+  agencySubmission?: (string | null) | Submission;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1066,6 +1102,14 @@ export interface Media {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Copied from an agency article.
+   */
+  agencyHeldFor?: (string | null) | Submission;
+  /**
+   * Hidden from visitors while the article's post is not published.
+   */
+  agencyHidden?: boolean | null;
   folder?: (string | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -1194,30 +1238,80 @@ export interface Media {
   };
 }
 /**
+ * Articles sent by agencies. Nothing here is public. Accepting one creates a draft article.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-folders".
+ * via the `definition` "submissions".
  */
-export interface FolderInterface {
+export interface Submission {
   id: string;
-  name: string;
-  folder?: (string | null) | FolderInterface;
-  documentsAndFolders?: {
-    docs?: (
-      | {
-          relationTo?: 'payload-folders';
-          value: string | FolderInterface;
-        }
-      | {
-          relationTo?: 'media';
-          value: string | Media;
-        }
-    )[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  folderType?: 'media'[] | null;
+  agency: string | Agency;
+  externalRef: string;
+  contentType: 'article';
+  title: string;
+  bodyMarkdown: string;
+  topic?: (string | null) | Category;
+  heroImage?: (string | null) | SubmissionFile;
+  images?: (string | SubmissionFile)[] | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  status: 'in_review' | 'changes_requested' | 'rejected' | 'accepted' | 'published';
+  /**
+   * Shown to the agency. Needed to ask for changes or to reject.
+   */
+  feedback?: string | null;
+  /**
+   * For the site team only. Never shown to the agency.
+   */
+  internalNotes?: string | null;
+  contentHash?: string | null;
+  revision?: number | null;
+  /**
+   * The setting when the article arrived, which it follows.
+   */
+  approvalRequired?: boolean | null;
+  manualPublishRequired?: boolean | null;
+  post?: (string | null) | Post;
+  publishedUrl?: string | null;
+  decidedBy?: (string | null) | User;
+  decidedAt?: string | null;
+  /**
+   * For an accepted article the automatic job could not finish: makes the draft now, as you, and publishes it if it arrived with manual publishing off.
+   */
+  finishNow?: boolean | null;
+  acceptLock?: string | null;
+  acceptLockUntil?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * Content agencies and their API keys. A key works only while the agency is active and before its expiry date.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "agencies".
+ */
+export interface Agency {
+  id: string;
+  name: string;
+  contactEmail: string;
+  /**
+   * Off: the key is refused at once, and waiting articles are not published.
+   */
+  active?: boolean | null;
+  /**
+   * The key is refused from this moment.
+   */
+  keyExpiresAt: string;
+  /**
+   * Calls to the agency API per hour.
+   */
+  hourlyLimit: number;
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  collection: 'agencies';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1241,6 +1335,46 @@ export interface Category {
   slug: string;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * Images sent by agencies. Private: never shown on the site. Copied into Media when an article is accepted.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "submissionFiles".
+ */
+export interface SubmissionFile {
+  id: string;
+  agency: string | Agency;
+  /**
+   * The name the agency gave the file. Stored under a new name, so names never clash between agencies.
+   */
+  originalName?: string | null;
+  alt: string;
+  credit?: string | null;
+  licence: string;
+  showsPeople?: boolean | null;
+  consentConfirmed?: boolean | null;
+  /**
+   * Only clean files are copied into Media. Set by the scanner. Until a scanner is set up an admin can set it by hand, with a reason for clean; infected is final.
+   */
+  scanStatus: 'pending' | 'clean' | 'infected' | 'failed';
+  /**
+   * Needed to mark the file clean by hand.
+   */
+  manualScanReason?: string | null;
+  manualScanBy?: (string | null) | User;
+  manualScanAt?: string | null;
+  scanDetail?: string | null;
+  scannedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1274,6 +1408,32 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-folders".
+ */
+export interface FolderInterface {
+  id: string;
+  name: string;
+  folder?: (string | null) | FolderInterface;
+  documentsAndFolders?: {
+    docs?: (
+      | {
+          relationTo?: 'payload-folders';
+          value: string | FolderInterface;
+        }
+      | {
+          relationTo?: 'media';
+          value: string | Media;
+        }
+    )[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  folderType?: 'media'[] | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -12715,6 +12875,18 @@ export interface Redirect {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "agencyUsage".
+ */
+export interface AgencyUsage {
+  id: string;
+  agency: string;
+  hour: string;
+  count: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * API keys control which collections, resources, tools, and prompts MCP clients can access
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -12834,7 +13006,14 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'ragSyncDoc' | 'ragPurgeDoc' | 'schedulePublish';
+        taskSlug:
+          | 'inline'
+          | 'ragSyncDoc'
+          | 'ragPurgeDoc'
+          | 'agencyScanFiles'
+          | 'agencyCleanUp'
+          | 'agencyProcessSubmission'
+          | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -12867,10 +13046,29 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'ragSyncDoc' | 'ragPurgeDoc' | 'schedulePublish') | null;
+  taskSlug?:
+    | (
+        | 'inline'
+        | 'ragSyncDoc'
+        | 'ragPurgeDoc'
+        | 'agencyScanFiles'
+        | 'agencyCleanUp'
+        | 'agencyProcessSubmission'
+        | 'schedulePublish'
+      )
+    | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
+  meta?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -12982,6 +13180,22 @@ export interface PayloadLockedDocument {
         value: string | Redirect;
       } | null)
     | ({
+        relationTo: 'agencies';
+        value: string | Agency;
+      } | null)
+    | ({
+        relationTo: 'submissionFiles';
+        value: string | SubmissionFile;
+      } | null)
+    | ({
+        relationTo: 'submissions';
+        value: string | Submission;
+      } | null)
+    | ({
+        relationTo: 'agencyUsage';
+        value: string | AgencyUsage;
+      } | null)
+    | ({
         relationTo: 'payload-mcp-api-keys';
         value: string | PayloadMcpApiKey;
       } | null)
@@ -12994,6 +13208,10 @@ export interface PayloadLockedDocument {
     | {
         relationTo: 'users';
         value: string | User;
+      }
+    | {
+        relationTo: 'agencies';
+        value: string | Agency;
       }
     | {
         relationTo: 'payload-mcp-api-keys';
@@ -13012,6 +13230,10 @@ export interface PayloadPreference {
     | {
         relationTo: 'users';
         value: string | User;
+      }
+    | {
+        relationTo: 'agencies';
+        value: string | Agency;
       }
     | {
         relationTo: 'payload-mcp-api-keys';
@@ -15495,6 +15717,7 @@ export interface PostsSelect<T extends boolean = true> {
   readyForReview?: T;
   reviewRequestedBy?: T;
   reviewRequestedAt?: T;
+  agencySubmission?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -15506,6 +15729,8 @@ export interface PostsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
+  agencyHeldFor?: T;
+  agencyHidden?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -17715,6 +17940,93 @@ export interface RedirectsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "agencies_select".
+ */
+export interface AgenciesSelect<T extends boolean = true> {
+  name?: T;
+  contactEmail?: T;
+  active?: T;
+  keyExpiresAt?: T;
+  hourlyLimit?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "submissionFiles_select".
+ */
+export interface SubmissionFilesSelect<T extends boolean = true> {
+  agency?: T;
+  originalName?: T;
+  alt?: T;
+  credit?: T;
+  licence?: T;
+  showsPeople?: T;
+  consentConfirmed?: T;
+  scanStatus?: T;
+  manualScanReason?: T;
+  manualScanBy?: T;
+  manualScanAt?: T;
+  scanDetail?: T;
+  scannedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "submissions_select".
+ */
+export interface SubmissionsSelect<T extends boolean = true> {
+  agency?: T;
+  externalRef?: T;
+  contentType?: T;
+  title?: T;
+  bodyMarkdown?: T;
+  topic?: T;
+  heroImage?: T;
+  images?: T;
+  metaTitle?: T;
+  metaDescription?: T;
+  status?: T;
+  feedback?: T;
+  internalNotes?: T;
+  contentHash?: T;
+  revision?: T;
+  approvalRequired?: T;
+  manualPublishRequired?: T;
+  post?: T;
+  publishedUrl?: T;
+  decidedBy?: T;
+  decidedAt?: T;
+  finishNow?: T;
+  acceptLock?: T;
+  acceptLockUntil?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "agencyUsage_select".
+ */
+export interface AgencyUsageSelect<T extends boolean = true> {
+  agency?: T;
+  hour?: T;
+  count?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-mcp-api-keys_select".
  */
 export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
@@ -17783,6 +18095,7 @@ export interface PayloadJobsSelect<T extends boolean = true> {
   queue?: T;
   waitUntil?: T;
   processing?: T;
+  meta?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -18352,6 +18665,24 @@ export interface ContentStandard {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats".
+ */
+export interface PayloadJobsStat {
+  id: string;
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -18627,6 +18958,16 @@ export interface ContentStandardsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats_select".
+ */
+export interface PayloadJobsStatsSelect<T extends boolean = true> {
+  stats?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -18665,6 +19006,32 @@ export interface TaskRagPurgeDoc {
     unchanged?: number | null;
     archived?: number | null;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskAgencyScanFiles".
+ */
+export interface TaskAgencyScanFiles {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskAgencyCleanUp".
+ */
+export interface TaskAgencyCleanUp {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskAgencyProcessSubmission".
+ */
+export interface TaskAgencyProcessSubmission {
+  input: {
+    submission: string;
+  };
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
