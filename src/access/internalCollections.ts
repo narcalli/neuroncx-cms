@@ -39,22 +39,11 @@ const RULES: Record<string, (access: Record<string, Access | undefined>) => Reco
   'payload-migrations': () => ({ create: () => false, read: () => false, update: () => false, delete: () => false }),
 }
 
-const GLOBAL_RULES: Record<string, Record<string, Access>> = {
-  // When any task runs on a schedule (the agency content API's do), Payload adds this global with its
-  // default access: anyone signed in could read it and rewrite when each schedule last ran. Payload
-  // reads and writes it through the database adapter (queues/operations/handleSchedules), so nobody needs the API.
-  'payload-jobs-stats': { read: () => false, update: () => false, readVersions: () => false },
-}
-
 export const restrictInternalCollections = async (built: Promise<SanitizedConfig>): Promise<SanitizedConfig> => {
   const config = await built
   for (const collection of config.collections) {
     const rule = RULES[collection.slug]
     if (rule) collection.access = { ...collection.access, ...rule(collection.access as Record<string, Access | undefined>) }
-  }
-  for (const global of config.globals) {
-    const rule = GLOBAL_RULES[global.slug]
-    if (rule) global.access = { ...global.access, ...rule } as typeof global.access
   }
   return config
 }

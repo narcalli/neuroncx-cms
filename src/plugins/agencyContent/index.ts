@@ -2,6 +2,7 @@ import { s3Storage } from '@payloadcms/storage-s3'
 import type { Config, Plugin } from 'payload'
 
 import { hideLinkedApiKeys } from './apiKeys'
+import { closeJobsStats } from './internals'
 import { ensureOnePostIndex } from './review'
 import { agenciesCollection } from './collections/agencies'
 import { submissionFilesCollection } from './collections/submissionFiles'
@@ -58,6 +59,7 @@ export const agencyContentPlugin =
       // API keys, the agencies' and every other collection's, never travel with a linked record (apiKeys.ts).
       onInit: async (payload) => {
         hideLinkedApiKeys(payload)
+        closeJobsStats(payload)
         // If existing records break the rule, the index cannot be built: say so, and start anyway (the
         // accept steps still reuse an article's post rather than make another).
         await ensureOnePostIndex(payload, options).catch((err: unknown) =>
