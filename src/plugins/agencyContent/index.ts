@@ -1,6 +1,7 @@
 import { s3Storage } from '@payloadcms/storage-s3'
 import type { Config, Plugin } from 'payload'
 
+import { hideLinkedApiKeys } from './apiKeys'
 import { agenciesCollection } from './collections/agencies'
 import { submissionFilesCollection } from './collections/submissionFiles'
 import { submissionsCollection } from './collections/submissions'
@@ -53,6 +54,11 @@ export const agencyContentPlugin =
       ],
       endpoints: [...(incoming.endpoints ?? []), getTopics(options, limitCalls), postFile(options, limitCalls), ...submissionEndpoints(options, limitCalls)],
       jobs: { ...incoming.jobs, tasks: [...(incoming.jobs?.tasks ?? []), ...agencyTasks(options), processTask(options)] },
+      // API keys, the agencies' and every other collection's, never travel with a linked record (apiKeys.ts).
+      onInit: async (payload) => {
+        hideLinkedApiKeys(payload)
+        await incoming.onInit?.(payload)
+      },
     }
 
     // Agency files go to a private bucket of their own, through a second
