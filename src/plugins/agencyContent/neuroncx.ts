@@ -102,7 +102,8 @@ export const neuroncxAgencyOptions = (): AgencyContentOptions => ({
     collection: 'media',
     toData: (file) => ({ alt: file.alt, ...(file.credit ? { caption: paragraph(`Credit: ${file.credit}`) } : {}) }),
   },
-  // The website's article route (neuroncx-website src/app/(frontend)/posts/[slug]).
+  // The public website address from config (as for preview and revalidation), and the website's article
+  // route (neuroncx-website src/app/(frontend)/posts/[slug]). The plugin refuses a private address in production.
   publishedUrl: (doc) => {
     const site = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '')
     return site && typeof doc.slug === 'string' ? `${site}/posts/${doc.slug}` : null

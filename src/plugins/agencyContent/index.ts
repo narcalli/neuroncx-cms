@@ -12,6 +12,7 @@ import { submissionEndpoints } from './endpoints/submissions'
 import { getTopics } from './endpoints/topics'
 import { processTask } from './automatic'
 import { agencyTasks } from './jobs'
+import { publicAddressOnly } from './publishedUrl'
 import { SUBMISSION_FILES } from './slugs'
 import { withAgencyMedia } from './media'
 import { withAgencyTarget } from './target'
@@ -29,8 +30,10 @@ export type { AgencyContentOptions } from './types'
  * (spec section 4): an agency key is an account of its own collection.
  */
 export const agencyContentPlugin =
-  (options: AgencyContentOptions): Plugin =>
+  (given: AgencyContentOptions): Plugin =>
   (incoming) => {
+    // The address agencies are given is never a private one in production (publishedUrl.ts).
+    const options: AgencyContentOptions = given.publishedUrl ? { ...given, publishedUrl: publicAddressOnly(given.publishedUrl) } : given
     const { storage } = options
     if (storage && 'localDir' in storage && process.env.NODE_ENV !== 'test') {
       throw new Error('agencyContentPlugin: storage.localDir is for tests only (NODE_ENV=test). Set up the private bucket instead.')
