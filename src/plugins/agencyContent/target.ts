@@ -20,30 +20,51 @@ export const sourceField = (): Field => ({
   admin: { position: 'sidebar', readOnly: true, description: 'Sent by an agency. Only an admin publishes it.' },
 })
 
-/** Whether any record this operation touches came from an agency. */
-const touchesAgencyArticle = async (payload: Payload, collection: string, args: Doc): Promise<boolean> => {
-  const marked: Where = { [SOURCE_FIELD]: { exists: true } }
-  const where: Where = args.id != null ? { id: { equals: args.id } } : (args.where ?? {})
-  const { totalDocs } = await payload.count({ collection: collection as never, where: { and: [where, marked] }, overrideAccess: true })
+/** Whether any record this operation touches came from an agency. For a restore, args.id is the version's id. */
+const touchesAgencyArticle = async (payload: Payload, collection: string, operation: string, args: Doc): Promise<boolean> => {
+  let where: Where = args.id != null ? { id: { equals: args.id } } : (args.where ?? {})
+  if (operation === 'restoreVersion') {
+    const version = await payload.db.findVersions({ collection: collection as never, where: { id: { equals: args.id } }, limit: 1, pagination: false })
+    const parent = (version.docs[0] as Doc | undefined)?.parent
+    if (!parent) return false
+    where = { id: { equals: typeof parent === 'object' ? parent.id : parent } }
+  }
+  const { totalDocs } = await payload.count({ collection: collection as never, where: { and: [where, { [SOURCE_FIELD]: { exists: true } }] }, overrideAccess: true })
   return totalDocs > 0
+}
+
+const isTrue = (v: unknown) => v === true || v === 'true'
+
+/**
+ * Whether the operation writes the live version: a delete; a restore without
+ * draft; or an update that is not a draft save. Payload 3.84.1 saves a draft
+ * only when draft is set and the status sent is not published
+ * (collections/operations/utilities/update.js), so draft with published
+ * publishes, through REST, bulk updates, autosave and GraphQL alike.
+ */
+export const writesLiveVersion = (operation: string, args: Doc): boolean => {
+  if (operation === 'delete') return true
+  if (operation === 'restoreVersion') return !isTrue(args.draft)
+  if (operation !== 'update') return false
+  const savesDraft = isTrue(args.draft) && args.data?._status !== 'published'
+  return !savesDraft
 }
 
 /**
  * beforeOperation on the target collection (spec section 7.3): apart from
- * the automatic job, only an admin in person may publish an article that
- * came from an agency, unpublish it, change its live version (any save that
- * is not a draft) or delete it. Draft saves stay open to editors, so the
- * article is edited as usual. Today authors can publish when the review
- * workflow is off; for these articles they cannot.
+ * the automatic job, only an admin in person may write the live version of
+ * an article that came from an agency: publish it, unpublish it, save over
+ * it, restore a version to it or delete it. Real draft saves stay open to
+ * editors, so the article is edited as usual.
  */
 export const guardAgencyArticles =
   (options: AgencyContentOptions): CollectionBeforeOperationHook =>
   async ({ args, collection, operation, req }) => {
     const a = args as Doc
-    const writesLive = operation === 'delete' || (operation === 'update' && !a.draft)
+    if (!writesLiveVersion(operation, a)) return args
     // The plugin's own writes (undoing a failed accept) and the automatic job have checked their own rules.
-    if (!writesLive || options.isAdmin(req) || isAutomaticJob(req.context) || isServerWrite(req.context)) return args
-    if (await touchesAgencyArticle(req.payload, collection.slug, a)) throw shownError(LIVE_ADMIN_ONLY_MESSAGE, 403)
+    if (options.isAdmin(req) || isAutomaticJob(req.context) || isServerWrite(req.context)) return args
+    if (await touchesAgencyArticle(req.payload, collection.slug, operation, a)) throw shownError(LIVE_ADMIN_ONLY_MESSAGE, 403)
     return args
   }
 
