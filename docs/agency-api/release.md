@@ -20,7 +20,7 @@ What goes live, what to set first, how to deploy, how to check it, and how to un
   - limits, scanning and clean-up.
 - **API keys** never come back through a linked record. GraphQL never returns a key. A direct REST read of an account still does.
 - **New collections:**
-  - Agencies, Agency files, Agency articles;
+  - Contributor list, External files, External articles (admin names; the collection slugs are agencies, submissionFiles, submissions);
   - a hidden call counter (`agencyUsage`).
 - **New fields:**
   - posts: `agencySubmission`;
@@ -186,7 +186,7 @@ Use the live site and CMS. Remove anything you create once you are done.
 - [ ] **Staff sign-in:**
   - an admin and an author sign in to the admin;
   - an author can edit a draft;
-  - the Agency content group shows Agencies, Agency files and Agency articles to admins.
+  - the External contributor group shows Contributor list, External files and External articles to admins.
 - [ ] **Draft preview:** open Preview on a page with an unpublished change. The website shows the draft.
 - [ ] **Scheduled publish:** schedule a test draft to publish 2 minutes ahead. Within a few minutes of that time it is live. This shows the scheduler and `CRON_SECRET` work.
 - [ ] **Knowledge base sync:**
@@ -199,7 +199,7 @@ Use the live site and CMS. Remove anything you create once you are done.
   - the media list in the admin opens;
   - one old file address (`/api/media/file/...`) opens without signing in.
 - [ ] **One test article:**
-  1. As an admin, create an agency (Agency content, Agencies) with an API key and an expiry tomorrow.
+  1. As an admin, create an agency (External contributor, Contributor list) with an API key and an expiry tomorrow.
   2. `GET /api/v1/agency/topics` with `Authorization: agencies API-Key <key>` answers 200.
   3. `POST /api/v1/agency/files` with a small PNG answers 201 with `scanStatus: pending`. If the bucket values are not set yet, it answers 503 and you skip the image.
   4. `POST /api/v1/agency/submissions` with an article answers 201 with `status: in_review`.

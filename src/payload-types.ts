@@ -1073,7 +1073,7 @@ export interface Post {
   reviewRequestedBy?: (string | null) | User;
   reviewRequestedAt?: string | null;
   /**
-   * Sent by an agency. Only an admin publishes it.
+   * Sent by an external contributor. Only an admin publishes it.
    */
   agencySubmission?: (string | null) | Submission;
   updatedAt: string;
@@ -1103,7 +1103,7 @@ export interface Media {
     [k: string]: unknown;
   } | null;
   /**
-   * Copied from an agency article.
+   * Copied from an external article.
    */
   agencyHeldFor?: (string | null) | Submission;
   /**
@@ -1238,7 +1238,7 @@ export interface Media {
   };
 }
 /**
- * Articles sent by agencies. Nothing here is public. Accepting one creates a draft article.
+ * Articles sent by external contributors. Nothing here is public. Accepting one creates a draft article.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "submissions".
@@ -1257,11 +1257,11 @@ export interface Submission {
   metaDescription?: string | null;
   status: 'in_review' | 'changes_requested' | 'rejected' | 'accepted' | 'published';
   /**
-   * Shown to the agency. Needed to ask for changes or to reject.
+   * Shown to the contributor. Needed to ask for changes or to reject.
    */
   feedback?: string | null;
   /**
-   * For the site team only. Never shown to the agency.
+   * For the site team only. Never shown to the contributor.
    */
   internalNotes?: string | null;
   contentHash?: string | null;
@@ -1285,7 +1285,7 @@ export interface Submission {
   createdAt: string;
 }
 /**
- * Content agencies and their API keys. A key works only while the agency is active and before its expiry date.
+ * External contributors, such as content agencies, and their API keys. A key works only while the contributor is active and before its expiry date.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "agencies".
@@ -1303,7 +1303,7 @@ export interface Agency {
    */
   keyExpiresAt: string;
   /**
-   * Calls to the agency API per hour.
+   * API calls allowed per hour.
    */
   hourlyLimit: number;
   updatedAt: string;
@@ -1337,7 +1337,7 @@ export interface Category {
   createdAt: string;
 }
 /**
- * Images sent by agencies. Private: never shown on the site. Copied into Media when an article is accepted.
+ * Images sent by external contributors. Private: never shown on the site. Copied into Media when an article is accepted.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "submissionFiles".
@@ -1346,7 +1346,7 @@ export interface SubmissionFile {
   id: string;
   agency: string | Agency;
   /**
-   * The name the agency gave the file. Stored under a new name, so names never clash between agencies.
+   * The name the contributor gave the file. Stored under a new name, so names never clash between contributors.
    */
   originalName?: string | null;
   alt: string;

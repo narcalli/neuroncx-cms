@@ -12,7 +12,7 @@ export type ScanStatus = (typeof SCAN_STATUSES)[number]
 export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/avif'] as const
 
 export const CONSENT_MESSAGE = 'An image that shows people needs consent confirmed.'
-export const NO_REPLACE_MESSAGE = 'An agency file cannot be replaced once uploaded. Ask the agency to send a new one.'
+export const NO_REPLACE_MESSAGE = 'An external file cannot be replaced once uploaded. Ask the contributor to send a new one.'
 export const INFECTED_FINAL_MESSAGE = 'An infected file stays infected: its result cannot be changed by hand.'
 export const SCANNER_ON_MESSAGE = 'A scanner is set up on this site, so scan results are not changed by hand.'
 
@@ -70,12 +70,12 @@ export const submissionFilesCollection = (options: AgencyContentOptions, usersSl
   const local = storage && 'localDir' in storage ? storage.localDir : undefined
   return {
     slug: SUBMISSION_FILES,
-    labels: { singular: 'Agency file', plural: 'Agency files' },
+    labels: { singular: 'External file', plural: 'External files' },
     admin: {
       useAsTitle: 'filename',
-      group: 'Agency content',
+      group: 'External contributor',
       defaultColumns: ['filename', 'agency', 'scanStatus', 'createdAt'],
-      description: 'Images sent by agencies. Private: never shown on the site. Copied into Media when an article is accepted.',
+      description: 'Images sent by external contributors. Private: never shown on the site. Copied into Media when an article is accepted.',
     },
     access: {
       create: () => false,
@@ -93,8 +93,8 @@ export const submissionFilesCollection = (options: AgencyContentOptions, usersSl
       focalPoint: false,
     },
     fields: [
-      { name: 'agency', type: 'relationship', relationTo: AGENCIES as never, required: true, index: true, access: { update: fixed } },
-      { name: 'originalName', type: 'text', access: { update: fixed }, admin: { readOnly: true, description: 'The name the agency gave the file. Stored under a new name, so names never clash between agencies.' } },
+      { name: 'agency', label: 'Contributor', type: 'relationship', relationTo: AGENCIES as never, required: true, index: true, access: { update: fixed } },
+      { name: 'originalName', type: 'text', access: { update: fixed }, admin: { readOnly: true, description: 'The name the contributor gave the file. Stored under a new name, so names never clash between contributors.' } },
       { name: 'alt', type: 'text', required: true, maxLength: 300, access: { update: fixed } },
       { name: 'credit', type: 'text', maxLength: 200, access: { update: fixed } },
       { name: 'licence', type: 'text', required: true, maxLength: 300, access: { update: fixed } },

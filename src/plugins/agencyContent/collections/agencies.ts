@@ -16,13 +16,13 @@ export const agenciesCollection = ({ isAdmin }: AgencyContentOptions): Collectio
   const admin = ({ req }: { req: Parameters<typeof isAdmin>[0] }) => isAdmin(req)
   return {
     slug: AGENCIES,
-    labels: { singular: 'Agency', plural: 'Agencies' },
+    labels: { singular: 'Contributor', plural: 'Contributor list' },
     auth: { useAPIKey: true, disableLocalStrategy: true },
     admin: {
       useAsTitle: 'name',
-      group: 'Agency content',
+      group: 'External contributor',
       defaultColumns: ['name', 'contactEmail', 'active', 'keyExpiresAt', 'hourlyLimit'],
-      description: 'Content agencies and their API keys. A key works only while the agency is active and before its expiry date.',
+      description: 'External contributors, such as content agencies, and their API keys. A key works only while the contributor is active and before its expiry date.',
     },
     // Switched back on: its accepted articles waiting for the automatic job are queued again.
     hooks: { afterChange: [requeueWaiting] },
@@ -55,7 +55,7 @@ export const agenciesCollection = ({ isAdmin }: AgencyContentOptions): Collectio
         defaultValue: 60,
         min: 1,
         required: true,
-        admin: { description: 'Calls to the agency API per hour.' },
+        admin: { description: 'API calls allowed per hour.' },
       },
     ],
   }

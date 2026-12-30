@@ -18,7 +18,8 @@ const fields = (): Field[] => [
     relationTo: SUBMISSIONS as never,
     index: true,
     access: serverOnly,
-    admin: { position: 'sidebar', readOnly: true, description: 'Copied from an agency article.' },
+    label: 'External article',
+    admin: { position: 'sidebar', readOnly: true, description: 'Copied from an external article.' },
   },
   {
     name: HIDDEN_FIELD,

@@ -19,7 +19,8 @@ export const sourceField = (options: AgencyContentOptions): Field => ({
   // Unique, for records that have one: a partial index made on init (ensureOnePostIndex in review.ts).
   // Staff only: visitors neither see it nor filter by it (Payload refuses a where on a field they cannot read).
   access: { read: ({ req }) => options.isStaff(req), create: ({ req }) => isServerWrite(req.context), update: () => false },
-  admin: { position: 'sidebar', readOnly: true, description: 'Sent by an agency. Only an admin publishes it.' },
+  label: 'External article',
+  admin: { position: 'sidebar', readOnly: true, description: 'Sent by an external contributor. Only an admin publishes it.' },
 })
 
 /** Whether any record this operation touches came from an agency. For a restore, args.id is the version's id. */
