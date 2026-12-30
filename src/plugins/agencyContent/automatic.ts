@@ -142,7 +142,7 @@ export const requeueWaiting: CollectionAfterChangeHook = async ({ doc, previousD
 export const processTask = (options: AgencyContentOptions): TaskConfig =>
   ({
     slug: PROCESS_TASK,
-    label: 'Agency articles: accept and publish automatically',
+    label: 'External articles: accept and publish automatically',
     inputSchema: [{ name: 'submission', type: 'text', required: true }],
     retries: { attempts: PROCESS_ATTEMPTS, backoff: { type: 'exponential', delay: 60_000 } },
     handler: async ({ input, req }: { input: { submission: string }; req: PayloadRequest }) => {
@@ -156,8 +156,8 @@ export const processTask = (options: AgencyContentOptions): TaskConfig =>
       const id = String(input?.submission ?? '')
       req.payload.logger.error(`Agency article ${id}: automatic processing failed after ${PROCESS_ATTEMPTS} retries; left as accepted.`)
       await options.notifyAdmins?.(req.payload, {
-        subject: 'An agency article could not be published automatically',
-        text: `The agency article ${id} is accepted, but the automatic job failed after ${PROCESS_ATTEMPTS} retries. Open it under Agency articles and finish it by hand.`,
+        subject: 'An external article could not be published automatically',
+        text: `The external article ${id} is accepted, but the automatic job failed after ${PROCESS_ATTEMPTS} retries. Open it under External contributor > External articles and finish it by hand.`,
       })
     },
   }) as unknown as TaskConfig

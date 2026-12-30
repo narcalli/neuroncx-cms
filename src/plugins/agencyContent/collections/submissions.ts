@@ -38,12 +38,12 @@ export const submissionsCollection = (options: AgencyContentOptions, usersSlug: 
   const sent = (field: Field & { name: string }): Field => ({ ...field, access: { update: fixed }, admin: { ...(field.admin ?? {}), ...readOnly } }) as Field
   return {
     slug: SUBMISSIONS,
-    labels: { singular: 'Agency article', plural: 'Agency articles' },
+    labels: { singular: 'External article', plural: 'External articles' },
     admin: {
       useAsTitle: 'title',
-      group: 'Agency content',
+      group: 'External contributor',
       defaultColumns: ['title', 'agency', 'status', 'updatedAt'],
-      description: 'Articles sent by agencies. Nothing here is public. Accepting one creates a draft article.',
+      description: 'Articles sent by external contributors. Nothing here is public. Accepting one creates a draft article.',
     },
     access: {
       create: () => false,
@@ -54,7 +54,7 @@ export const submissionsCollection = (options: AgencyContentOptions, usersSlug: 
     indexes: [{ fields: ['agency', 'externalRef'], unique: true }],
     hooks: { beforeChange: [decideSubmission(options)], afterChange: [queueAutomaticWork], afterError: [undoFailedAccept(options)] },
     fields: [
-      sent({ name: 'agency', type: 'relationship', relationTo: AGENCIES as never, required: true, index: true }),
+      sent({ name: 'agency', label: 'Contributor', type: 'relationship', relationTo: AGENCIES as never, required: true, index: true }),
       sent({ name: 'externalRef', type: 'text', required: true, maxLength: 100 }),
       sent({ name: 'contentType', type: 'select', options: [{ label: 'Article', value: 'article' }], required: true }),
       sent({ name: 'title', type: 'text', required: true, maxLength: 160 }),
@@ -79,13 +79,13 @@ export const submissionsCollection = (options: AgencyContentOptions, usersSlug: 
         name: 'feedback',
         type: 'textarea',
         access: { update: byAdmin },
-        admin: { description: 'Shown to the agency. Needed to ask for changes or to reject.' },
+        admin: { description: 'Shown to the contributor. Needed to ask for changes or to reject.' },
       },
       {
         name: 'internalNotes',
         type: 'textarea',
         access: { update: byAdmin },
-        admin: { description: 'For the site team only. Never shown to the agency.' },
+        admin: { description: 'For the site team only. Never shown to the contributor.' },
       },
       // Set by the server only.
       { name: 'contentHash', type: 'text', index: true, access: { update: fixed }, admin: { ...readOnly, hidden: true } },

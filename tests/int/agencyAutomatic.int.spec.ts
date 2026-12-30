@@ -249,7 +249,7 @@ describe('agency articles: settings and the automatic path', () => {
       await task.onFail({ input: { submission: 'x' }, req, taskStatus: { totalTried: PROCESS_ATTEMPTS - 1 } })
       expect(told).toEqual([])
       await task.onFail({ input: { submission: 'x' }, req, taskStatus: { totalTried: PROCESS_ATTEMPTS } })
-      expect(told).toEqual(['An agency article could not be published automatically'])
+      expect(told).toEqual(['An external article could not be published automatically'])
     })
   })
 })

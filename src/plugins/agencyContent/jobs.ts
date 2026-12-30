@@ -106,13 +106,13 @@ export const cleanUpFiles = async (payload: Payload, now = new Date(), within?: 
 export const agencyTasks = (options: AgencyContentOptions): TaskConfig[] => [
   {
     slug: 'agencyScanFiles',
-    label: 'Agency files: check scans',
+    label: 'External files: check scans',
     schedule: [{ cron: '*/2 * * * *', queue: AGENCY_QUEUE }],
     handler: async ({ req }: { req: PayloadRequest }) => ({ output: await scanPendingFiles(req.payload, options) }),
   } as unknown as TaskConfig,
   {
     slug: 'agencyCleanUp',
-    label: 'Agency files: delete unused',
+    label: 'External files: delete unused',
     schedule: [{ cron: '17 * * * *', queue: AGENCY_QUEUE }],
     handler: async ({ req }: { req: PayloadRequest }) => ({ output: await cleanUpFiles(req.payload) }),
   } as unknown as TaskConfig,
